@@ -7,6 +7,10 @@
 //   · Mientras habla una voz, el ambiente y la estática bajan (audio.atenuar).
 import MANIFIESTO from './AUDIO_MANIFEST.json';
 
+// acceso para los módulos que no reciben las voces por parámetro (mision.js, examinar.js): voz('clave')
+let instancia = null;
+export function voz(clave, op) { return instancia ? instancia.decir(clave, op) : false; }
+
 export function crearVoces(audio) {
   const porClave = new Map();
   for (const l of MANIFIESTO.lineas) if (l.archivo) porClave.set(l.texto, l);
@@ -37,7 +41,7 @@ export function crearVoces(audio) {
   function decir(clave, { forzar = false } = {}) {
     const l = porClave.get(clave);
     if (!l) return false;
-    if (l.tipo === 'pensamiento' && dichos.has(l.id) && !forzar) return false;
+    if ((l.tipo === 'pensamiento' || l.tipo === 'entidad') && dichos.has(l.id)) return false;   // una vez por partida
     if (actual && actual.linea.prioridad <= l.prioridad && !forzar) return false;
     dichos.add(l.id);
     const pedido = Symbol();
@@ -61,7 +65,7 @@ export function crearVoces(audio) {
     return true;
   }
 
-  return {
+  return instancia = {
     decir,
     // la radio se apaga o cambia de emisora: su voz se corta
     callarRadio() { if (actual && (actual.linea.tipo === 'radio' || actual.linea.tipo === 'noticia')) detener(); },

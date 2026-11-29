@@ -14,6 +14,7 @@ import { crearAudio } from './audio.js';
 import { crearVoces } from './voces.js';
 import { ajustes, alCambiar, montarPanel } from './ajustes.js';
 import { crearRegistro } from './registro.js';
+import { crearCine } from './cine.js';
 import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
@@ -190,6 +191,7 @@ addEventListener('keydown', (e) => {
   // el plano: Tab o Q lo abren y lo cierran (Esc también lo cierra); mientras está abierto, el juego se detiene
   if ((e.code === 'Tab' || e.code === 'KeyQ') && !e.repeat && juego.estado === 'jugando') { abrirPlano(!plano.abierto); return; }
   if (e.code === 'Escape' && plano.abierto) { abrirPlano(false); return; }
+  if (e.code === 'Enter' && cine?.activa) { cine.saltar(); audio.tecla(); return; }
   if (e.code === 'Enter' && tutorial.activo) { tutorial.terminar(); audio.tecla(); return; }
   if (plano.abierto) return;
   if (e.code === 'KeyF' && juego.estado === 'jugando') {
@@ -531,8 +533,9 @@ function colisionesActuales() {
 function actualizarTodo(dt, t) {
   llolleo.actualizar(dt,t,juego,jugador.estado.pos,audio);
   if (juego.estado === 'jugando' || juego.estado === 'portada') {
-    if (juego.estado === 'jugando') leerTeclas(dt);
-    jugador.actualizar(dt, juego.estado === 'jugando' ? entrada : { adelante: 0, lado: 0, giro: 0.12, correr: false, ratonX: 0, ratonY: 0 },
+    const enCine = !!cine?.activa;
+    if (juego.estado === 'jugando' && !enCine) leerTeclas(dt);
+    jugador.actualizar(dt, juego.estado === 'jugando' && !enCine ? entrada : { adelante: 0, lado: 0, giro: enCine ? 0 : 0.12, correr: false, ratonX: 0, ratonY: 0 },
       colisionesActuales(), camara, t);
   }
   const pj = jugador.estado.pos;
@@ -700,6 +703,7 @@ function actualizarTodo(dt, t) {
   }
 
   director.actualizar(dt, t, {enBano, tieneRadio, tutorial: tutorial.activo, peligro});
+  cine?.actualizar(dt);            // las cinemáticas encuadran después del jugador
   sustos.actualizar(dt, camara);   // el temblor va después de mover la cámara
 
   // el portón: con las tres manchas se abre y lleva a la fiesta
@@ -771,6 +775,7 @@ r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
 
 // ajustes de la pausa (volúmenes, sacudidas, distorsión, sustos, sangre, cuerpo) y registro de partida para las pruebas
 const registro = crearRegistro(juego);
+var cine = crearCine({ camara, jugador, registro, ajustes });   // var: el bucle puede consultarla antes de esta línea
 montarPanel(document.getElementById('ajustes-pausa'));
 document.getElementById('exportar-registro')?.addEventListener('click', () => registro.exportar());
 alCambiar((a) => {
@@ -789,7 +794,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

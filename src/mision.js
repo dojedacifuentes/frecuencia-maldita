@@ -8,6 +8,8 @@
 //   3 · EL BAÑO               vuelve a donde despertaste y orina en el muro. La mancha toma tu forma y sangra: «la ciudad
 //       era la mancha del baño». Se abre el portón R9 (lo que sigue es como antes: la fiesta y los pasillos).
 // Si te atrapan, despiertas en el baño pero no pierdes lo que ya recordaste.
+import { voz } from './voces.js';
+import { cine } from './cine.js';
 import * as THREE from 'three';
 import { lienzoTexto } from './ciudad.js';
 import { cuerpoListo, crearCuerpo3d } from './cuerpo.js';
@@ -26,7 +28,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   // la radio anticipa lo que va a pasar, con tu voz, unos segundos antes (una vez por vuelta)
   function anticipar(id, texto) {
     if (m.anticipo.has(id)) return;
-    m.anticipo.add(id); hud.limpiar(); hud.decir(`La radio se enciende sola, con tu voz:\n${texto}`, 4.5);
+    m.anticipo.add(id); hud.limpiar(); hud.decir(`La radio se enciende sola, con tu voz:\n${texto}`, 4.5); voz('anticipo:' + id, { forzar: true });
     audio.voz(0.8); setTimeout(() => audio.voz(0), 3000); audio.susurro?.(1); pulsar(4);
   }
 
@@ -120,6 +122,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
       estadoJuego.susto(1); sustos.temblar(0.9); audio.golpe(1.1); audio.crujido();
       dano.subir();
       m.hallazgoEn = 0.9;
+      cine.empuje('pieza12', 3.4, 1.5, 0.12);   // te acercas a tu cara dormida
       return true;
     }
     if (nombre === 'salio' && m.paso === 2 && m.pieza12) { m.paso = 3; m.fase = 'volver'; m.vomitarEn = 1.1; return true; }
@@ -190,7 +193,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
           for (const k of ['musloI', 'musloD', 'rodillaI', 'rodillaD', 'hombroI', 'codoI']) S[k].rotation.set(0, 0, 0);
         }
         if (m.t > 1.2 && !sangreMuro.activa) { sangreMuro.activar(sangre.t); audio.crujido(); sustos.temblar(0.4); }
-        if (m.t > 1.6 && m.t - dt <= 1.6) { hud.limpiar(); hud.decir(`La radio, en ${DIAL_SOMBRA}, habla con tu voz:\n«Pieza 12. Sanatorio de la Pendiente. Ahí te dejaste».`, 5); audio.voz(0.8); }
+        if (m.t > 1.6 && m.t - dt <= 1.6) { hud.limpiar(); hud.decir(`La radio, en ${DIAL_SOMBRA}, habla con tu voz:\n«Pieza 12. Sanatorio de la Pendiente. Ahí te dejaste».`, 5); audio.voz(0.8); voz('radio:71.3:pieza12', { forzar: true }); }
         if (m.t > 4.4 && m.t - dt <= 4.4) audio.voz(0);
         if (m.t > 5.0 && m.t - dt <= 5.0) { vomito.empezar(jugador); dano.subir(); }
         if (m.t > 8.6) {
@@ -208,7 +211,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
       if (m.t > 1.2 && !sangreBano.activa) { sangreBano.activar(sangre.t); audio.crujido(); }
       bano.luz.intensity = m.t < 5 ? (Math.random() < 0.3 ? 0.4 : 5) : 5;
       if (l) { const s = 1 + Math.sin(m.t * 3) * 0.04 * Math.min(1, m.t / 2); l.plano.scale.set(s, s, 1); }   // respira
-      if (m.t > 2.4 && m.t - dt <= 2.4) { hud.limpiar(); hud.decir('La mancha respira. Tiene tu forma.\nLa radio, sola, en 31.7: «La ciudad era la mancha del baño».', 5); estadoJuego.susto(0.7); sustos.temblar(0.5); }
+      if (m.t > 2.4 && m.t - dt <= 2.4) { hud.limpiar(); hud.decir('La mancha respira. Tiene tu forma.\nLa radio, sola, en 31.7: «La ciudad era la mancha del baño».', 5); voz('mancha:31.7', { forzar: true }); cine.empuje('mancha', 3.8, 0.9, 0.05); estadoJuego.susto(0.7); sustos.temblar(0.5); }
       if (m.t > 7.4) {
         m.paso = 4; m.fase = 'listo';
         estadoJuego.hallazgo('Recordaste las tres veces.');

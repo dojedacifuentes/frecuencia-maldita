@@ -7,6 +7,7 @@
 //     respiración y el vómito con sangre (una sola vez, tras huir de la pieza 12).
 // No cambia misiones ni condiciones: sólo mira el estado y reacciona.
 import * as THREE from 'three';
+import { cine } from './cine.js';
 import { HITOS } from './llolleo-topologia.js';
 import { SO } from './sanatorio.js';
 import { CO } from './cerro.js';
@@ -210,6 +211,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     const sangre = op.sangre ?? (!vomitoSangre && mision.depurar.pieza12 && juego.zona === 'cerro');
     if (sangre) vomitoSangre = true;
     const ok = empezarOriginal(j, { ...op, sangre });
+    if (ok && sangre) cine.orbita('vomito-sangre', 4.6, 1.7, 0.7, 80);   // de frente y bajo, sin música
     if (ok) pensar(sangre ? 'Es sangre. No me duele nada.\nComo si no fuera mía.' : 'Después de vomitar el mundo queda más quieto. Un rato.', { id: sangre ? 'vomito:sangre' : 'vomito:1' });
     return ok;
   };

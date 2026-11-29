@@ -133,3 +133,12 @@ kbd.ancha { padding: 0 .45em; }
 .ajustes input[type=range] { width: 110px; accent-color: #b83a3a; }
 .aj-boton { margin-top: 6px; background: #1a1414; color: #e8dccb; border: 1px solid #5a3a3a; padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; }
 .aj-boton:hover, .aj-boton:focus-visible { border-color: #b83a3a; }
+
+/* cinemáticas (cine.js): franjas negras y «Enter: saltar» */
+#cine { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+#cine .cine-barra { position: absolute; left: 0; right: 0; height: 11%; background: #000; transition: transform .45s ease; }
+#cine .arriba { top: 0; } #cine .abajo { bottom: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 18px; }
+#cine .abajo span { font: 11px monospace; letter-spacing: .12em; color: #8a7f70; }
+#cine.fuera .arriba { transform: translateY(-100%); } #cine.fuera .abajo { transform: translateY(100%); }
+@media (prefers-reduced-motion: reduce) { #cine .cine-barra { transition: none; } }
+body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine #objetivo { visibility: hidden; }

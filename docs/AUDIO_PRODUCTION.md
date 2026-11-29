@@ -66,13 +66,22 @@ se usa.
 - **Fallos:** si falta un archivo o falla, sigue el subtítulo.
 - **Volúmenes independientes** en la pausa: voces, ambiente, interferencias y cuerpo (buses de `audio.js`).
 
+## Lote 2 (29-11-2026)
+
+- **23 líneas más:**
+  - 12 pensamientos de la historia: la sombra, su voz en la radio, el primer vómito, la pieza 12, el regreso, la mancha,
+    la fiesta, la foto, el teléfono, los abrigos y la persecución;
+  - su voz en la radio: 71.3 «Pieza 12…», los anticipos de la pieza 12 y del baño, y 31.7 «La ciudad era la mancha del
+    baño»;
+  - dos de 94.3, dos de 13.9 y dos noticias del capítulo 5;
+  - una vieja: «No mires la pared, mijito. Mira lo que hay detrás». Se oye la primera vez que se le toca el hombro.
+- **Claves nuevas:** `radio:71.3:pieza12`, `anticipo:pieza12`, `anticipo:bano`, `mancha:31.7` y `vieja:hombro`. Se usan
+  desde `mision.js` y `examinar.js` con `voz()` de `voces.js`.
+- **Totales:** 58 líneas, 232 s y 1,5 MB. Créditos: 763 → unos 740.
+
 ## Pendiente
 
 - Escuchar el lote completo y repetir sólo las tomas que no funcionen. Hasta ahora nadie las ha escuchado; sólo se
   comprobó que existen, se cargan y suenan.
-- Segundo lote, con esta prioridad:
-  1. la sombra (71.3), la pieza 12 y el regreso al baño;
-  2. las viejas sin rostro;
-  3. más pensamientos de las etapas 3 a 5;
-  4. las noticias del capítulo 5.
+- Tercer lote, si hace falta: las pistas de Llolleo (cartel, cuaderno, estación), las salas de R9 y más líneas de la vieja.
 - Sonidos del cuerpo y del ambiente de Llolleo con archivos. Hoy son sintéticos, hechos con Web Audio.

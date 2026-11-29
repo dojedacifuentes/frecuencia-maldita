@@ -216,3 +216,31 @@ disparadores).
      vómito con sangre y sala de nacimiento;
   4. paletas por sala de R9 (los colores del encargo) en `r9.js`, usando `PERFILES` de `paletas.js`;
   5. sonidos de Llolleo (viento, bocina portuaria, zinc, perros).
+
+## Producción, fase B (Claude Code, PC 1, 29-11-2026) · segundo lote de voces y cinemáticas
+- **Voces, lote 2:** 23 líneas, con lo que el total llega a 58 (ver `docs/AUDIO_PRODUCTION.md`).
+  `herramientas/voces.sh` tiene tratamientos nuevos:
+  - `q`: pensamiento;
+  - `s`: su voz en la radio;
+  - `v`: las viejas, en una pieza.
+- **Cinemáticas** (`src/cine.js`):
+  - sólo mueven la cámara: no hay videos;
+  - llevan franjas negras y esconden el minimapa, los avisos y el objetivo;
+  - **Enter** las salta y queda anotado en `registro.omitida`; mientras duran, el jugador no se mueve.
+
+  Son cuatro:
+  - **Pieza 12:** un empuje hacia tu cara dormida (`mision.evento('pieza12')`). La persecución sólo empieza al salir al
+    pasillo, así que no hay riesgo.
+  - **La mancha del baño:** un empuje lento en el tercer recuerdo.
+  - **Vómito con sangre:** una órbita baja, de frente (`conciencia.js`).
+  - **Sala de nacimiento en R9:** un travelling por los baños 0313 a 0317, al entrar a la sala 3 (`r9.js`), y un susurro
+    sin cuerpo al final.
+- **Probado:**
+  - la cinemática termina sola, se salta con Enter y deja al jugador quieto;
+  - el travelling y la órbita, con capturas;
+  - la misión, la captura, R9 y el final; `npm test` pasa 4 de 4.
+- **Próxima acción:**
+  1. el propietario escucha el audio (`fuentes/voces/escucha_lote1.mp3` y el juego);
+  2. paletas por sala de R9 (fiesta, producción, geografía, archivo, nacimiento, núcleo), con los colores del encargo;
+  3. ambiente de Llolleo (viento marítimo, bocina portuaria, zinc, perros);
+  4. cinemática de despertar inicial, coordinada con el tutorial.
