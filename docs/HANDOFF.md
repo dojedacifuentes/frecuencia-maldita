@@ -19,3 +19,6 @@ Chrome en localhost:5181 tras empezar y caminar con teclado: es3d=true, figura.m
 
 ## Fase 2 · desde 08c7d1d
 Se recortó el asfalto al casco, se abrieron las orillas del estero hasta la cota del agua original, se separaron las alturas de calzada y acera, se cerró el borde sureste y se corrigió Kumon en el mapa. Se amplió el cielo. Durante la revelación que exige quedarse quieto se difiere la captura. Verificación reproducible: npm run dev y en otra consola node herramientas/capturas.mjs recorrido. Chrome usó interacción por cercanía, colisiones y simulación reales con reposición entre hitos. Pasó inicio, radio, sombra 71.3, boca del cerro, funicular, ficha, pieza 12, regreso, micción, tres recuerdos, R9, fiesta, persecución y RECONSTRUCCIÓN. No se recorrieron a pie todas las calles. Prueba manual pendiente: mando físico y partida continua con enemigos. Próxima tarea: ampliar el sanatorio conservando estas pruebas.
+
+## Fase 3a · desde 6d4d75e
+Patio exterior en cerro.js: dos galerías transitables junto a la fachada, rejas y vanos, cerchas quemadas y una cubierta intacta. El paso central y la cancha quedan libres. Próxima tarea: prolongar escalera de servicio a subterráneo y azotea.

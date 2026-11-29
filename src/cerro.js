@@ -248,6 +248,21 @@ export function crearCerro(escena, suelo) {
   const edificio = new THREE.Mesh(new THREE.BoxGeometry(40, 16, 16), fachadaMat);
   edificio.position.set(0, ALTO_CERRO + 8, FACHADA_Z - 8); grupo.add(edificio);
   bloquear(-20, 20, FACHADA_Z - 16, FACHADA_Z);
+  // Dos galerías abiertas enmarcan el patio. Se atraviesan entre pilares.
+  for (const lado of [-1, 1]) {
+    const x = lado * 12, z = FACHADA_Z + 5, quemada = lado < 0;
+    const pared = quemada ? 0x52493f : 0xb1ab91;
+    lote.caja(concreto, .4, 4, 10, x+lado*2.7, ALTO_CERRO+2, z, {tile:2,color:pared});
+    bloquear(x+lado*2.7-.2,x+lado*2.7+.2,z-5,z+5);
+    for (let i=0;i<4;i++) {
+      const cz=z-4+i*2.6;
+      lote.caja(concreto,.35,3.8,.35,x-lado*2.5,ALTO_CERRO+1.9,cz,{color:pared});
+      bloquear(x-lado*2.5-.18,x-lado*2.5+.18,cz-.18,cz+.18);
+      lote.caja(oxido,5.6,.22,.18,x,ALTO_CERRO+3.9,cz,{rz:quemada?(i-1)*.08:0,color:0x625749});
+      lote.caja(vidrioOscuro,.06,1.4,1.5,x+lado*2.46,ALTO_CERRO+2.3,cz,{color:0x2f3837});
+    }
+    if (!quemada) lote.caja(calamina,5.8,.16,10.4,x,ALTO_CERRO+4.2,z,{color:0x8c9288,rz:.05});
+  }
   // torre central y antenas con luz roja
   lote.caja(concreto, 8, 8, 8, 0, ALTO_CERRO + 20, FACHADA_Z - 8, { tile: 3, color: 0x7a7a70 });
   const rojas = [];
