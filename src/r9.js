@@ -151,7 +151,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   const dial = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), new THREE.MeshBasicMaterial({ color: 0xd48a58 })); dial.position.set(RO.x, 1.0, RO.z - 73.38); grupo.add(dial);
 
   // luces: pocas, cálidas y rojas
-  for (const [x, z, c, i] of [[0, -4, 0xd66b42, 6], [0, -38, 0x8fa0a0, 4], [0, -56, 0xb92336, 7], [0, -72, 0xe9a86d, 6]]) { const l = new THREE.PointLight(c, i * 2.2, 22, 1.2); l.position.set(RO.x + x, 4.2, RO.z + z); grupo.add(l); }
+  for (const [x, z, c, i] of [[0, -4, 0xa95642, 6], [0, -22, 0x5e96a1, 4.5], [0, -38, 0x7e9c55, 4], [-4, -56, 0xcbcdb7, 4.5], [4, -56, 0xa0b3ac, 4.5], [0, -72, 0xd66b4f, 7]]) { const l = new THREE.PointLight(c, i * 2.9, 24, 1.1); l.position.set(RO.x + x, 4.2, RO.z + z); grupo.add(l); }
   lote.construir(grupo);
 
   // ---------------------------------------------------------------- vivo

@@ -244,3 +244,25 @@ disparadores).
   2. paletas por sala de R9 (fiesta, producción, geografía, archivo, nacimiento, núcleo), con los colores del encargo;
   3. ambiente de Llolleo (viento marítimo, bocina portuaria, zinc, perros);
   4. cinemática de despertar inicial, coordinada con el tutorial.
+
+## Producción, fase C (Claude Code, PC 1, 29-11-2026) · colores de R9 y sonido de Llolleo
+- **R9, una paleta por sala** (`paletas.js`, perfiles `fiesta`, `produccion`, `geografia`, `archivo`, `nacimiento` y
+  `nucleo`, con los colores del encargo):
+  - en R9 la paleta cambia según la z del jugador, con mezcla de 3 m en cada umbral (`SALAS_R9`);
+  - la niebla toma el tono medio de cada sala;
+  - las luces de `r9.js` usan el acento de su sala, hay una nueva en geografía y dos en la sala de nacimiento;
+  - los pasillos usan la paleta del núcleo y la fiesta la suya.
+- **Sonido de Llolleo** (`audio.js`, todo sintético, sin archivos):
+  - lechos que crecen según dónde estás (`lechosLlolleo`): mar grave hacia el poniente, agua del estero y de las
+    lagunas, zumbido de 50 Hz en los tendidos (ex estación, portón R9) y fluorescentes que parpadean en los locales;
+  - el perro ahora ladra de verdad (`ladrido`) y el puerto tiene bocina con eco de bahía (`bocinaPuerto`);
+  - `llolleo.js` elige los sonidos sueltos al azar, sin repetir el anterior.
+- **Probado:**
+  - capturas de las cinco salas;
+  - el sonido, sin errores y con el contexto de audio andando; nadie lo ha escuchado todavía;
+  - la misión y `npm test`.
+- **Próxima acción:**
+  1. que el propietario juegue y escuche;
+  2. ajustar volúmenes de los lechos si molestan (constantes en `lechosLlolleo`);
+  3. cinemática de despertar inicial, coordinada con el tutorial;
+  4. tercer lote de voces, sólo si hace falta.

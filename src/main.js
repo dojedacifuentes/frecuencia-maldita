@@ -532,6 +532,7 @@ function colisionesActuales() {
 
 function actualizarTodo(dt, t) {
   llolleo.actualizar(dt,t,juego,jugador.estado.pos,audio);
+  audio.lechosLlolleo?.(jugador.estado.pos, juego.zona === 'ciudad' && juego.estado === 'jugando');
   if (juego.estado === 'jugando' || juego.estado === 'portada') {
     const enCine = !!cine?.activa;
     if (juego.estado === 'jugando' && !enCine) leerTeclas(dt);
@@ -671,7 +672,7 @@ function actualizarTodo(dt, t) {
     amenaza: Math.max(enCaza ? 0.5 : 0, peligro * 0.45, juego.estado === 'captura' ? 0.55 : 0),
     psico: (mision.fase === 'revela' ? 0.45 : 0) + (juego.estado === 'final' ? 0.6 : 0),
   });
-  const propia = juego.zona === 'ciudad' || juego.zona === 'cerro' || juego.zona === 'sanatorio';
+  const propia = juego.zona === 'ciudad' || juego.zona === 'cerro' || juego.zona === 'sanatorio' || juego.zona === 'r9';
   escena.fog.color.lerp(propia ? pal.horizonte : nz.color, Math.min(1, dt * 3)); escena.background.copy(escena.fog.color);
   hemi.color.copy(pal.cielo); hemi.groundColor.copy(pal.suelo); ambiente.color.copy(pal.ambiente); luzDeCalle.color.copy(pal.calle);
   luces.forEach((l) => l.color.copy(pal.calle));   // los faroles, del acento de la zona (sodio, rosado, químico…)
