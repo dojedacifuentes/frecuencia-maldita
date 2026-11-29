@@ -398,3 +398,11 @@ el final siguen pasando; `npm test` pasa 4 de 4.
   «Nadie tenía la llave. Alguien la abrió desde adentro». La foto sigue adentro (`puerta.estado.sola` y `fotoDada` en
   `examinar.js`), así que no se pierde el camino a los finales.
 - **Probado:** objetos, puerta, misión, captura, R9 y final; `npm test` pasa 4 de 4.
+
+## Fase 6, R9 (Claude Code, PC 1, 29-11-2026)
+- **El núcleo lee el cuerpo** (`r9.js`, `pintarNucleo`): en la pantalla de la consola se ve «SUJETO 0317 · DETERIORO
+  ####. · APTO / NO INVALIDA» (según `conciencia.estadoCuerpo`) y «CONTINUIDAD: PENDIENTE». Cambia a «CONFIRMADA» o «SIN
+  RESPUESTA» según lo que decidas.
+- **La cinta reacciona a la foto:** si entras a la línea de producción con la foto, se detiene, suena un golpe y el
+  protagonista piensa «La estaban esperando». `main.js` le pasa `foto` a `r9.actualizar`.
+- **Probado:** el recorrido de R9 con la foto llega a RECONOCIMIENTO, y hay captura de la consola.

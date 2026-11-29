@@ -148,7 +148,19 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
 
   // ---------- 5 · núcleo: la consola y la pregunta
   caja(M.metal, 3.4, 1.2, 1.2, 0, 0.6, -74, { color: 0x2a2622 }); choque(-1.8, 1.8, -74.7, -73.3);
-  const dial = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), new THREE.MeshBasicMaterial({ color: 0xd48a58 })); dial.position.set(RO.x, 1.0, RO.z - 73.38); grupo.add(dial);
+  // la pantalla de la consola: el núcleo «lee» el cuerpo del sujeto (estado 0–5) y espera la respuesta
+  const lienzoNucleo = document.createElement('canvas'); lienzoNucleo.width = 208; lienzoNucleo.height = 40;
+  const texNucleo = new THREE.CanvasTexture(lienzoNucleo); texNucleo.magFilter = THREE.NearestFilter; texNucleo.minFilter = THREE.NearestFilter; texNucleo.colorSpace = THREE.SRGBColorSpace;
+  function pintarNucleo(cuerpo = 0, respuesta = 'PENDIENTE') {
+    const c = lienzoNucleo.getContext('2d'); c.fillStyle = '#2a120e'; c.fillRect(0, 0, 208, 40);
+    c.fillStyle = '#ffc28c'; c.font = 'bold 9px monospace';
+    c.fillText('SUJETO 0317', 6, 12);
+    c.fillText('DETERIORO ' + '#'.repeat(cuerpo) + '.'.repeat(5 - cuerpo) + (cuerpo >= 4 ? '  NO INVALIDA' : '  APTO'), 6, 24);
+    c.fillStyle = respuesta === 'PENDIENTE' ? '#d66b4f' : '#ffc28c'; c.fillText('CONTINUIDAD: ' + respuesta, 6, 36);
+    texNucleo.needsUpdate = true;
+  }
+  pintarNucleo();
+  const dial = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), new THREE.MeshBasicMaterial({ map: texNucleo })); dial.position.set(RO.x, 1.0, RO.z - 73.38); grupo.add(dial);
 
   // luces: pocas, cálidas y rojas
   for (const [x, z, c, i] of [[0, -4, 0xa95642, 6], [0, -22, 0x5e96a1, 4.5], [0, -38, 0x7e9c55, 4], [-4, -56, 0xcbcdb7, 4.5], [4, -56, 0xa0b3ac, 4.5], [0, -72, 0xd66b4f, 7]]) { const l = new THREE.PointLight(c, i * 2.9, 24, 1.1); l.position.set(RO.x + x, 4.2, RO.z + z); grupo.add(l); }
@@ -158,13 +170,16 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   const est = { decision: null, abierta: false, salas: new Set(), preguntaT: 0 };
   function actualizar(dt, t, jugador, ctx) {
     armarCuerpos();
-    for (const g of cinta) { g.position.z += dt * 0.25; if (g.position.z > RO.z + 4.5) g.position.z -= 18; }
+    // la cinta se detiene si entras con la foto: la estaban esperando
+    if (!est.cintaQuieta) for (const g of cinta) { g.position.z += dt * 0.25; if (g.position.z > RO.z + 4.5) g.position.z -= 18; }
     estatica.offset.set(Math.random(), Math.random());
     figurita.visible = Math.sin(t * 3) > -0.6;
     const p = jugador.pos, z = p.z - RO.z;
     // un pensamiento al entrar a cada sala (la primera vez)
     const sala = SALAS.findIndex(([z0, z1]) => z <= z0 && z > z1);
-    if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); if (sala === 3) nacimiento(); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
+    if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); if (sala === 3) nacimiento();
+      if (sala === 0 && ctx.foto) { est.cintaQuieta = true; audioR9?.golpe?.(0.5); ctx.conciencia?.pensar('La cinta se detuvo cuando entré.\nLlevo la foto. La estaban esperando.', { id: 'r9:foto', ya: true }); }
+      if (sala === 4) pintarNucleo(Math.min(5, ctx.conciencia?.estadoCuerpo ?? 0)); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
     return { peligro: 0 };
   }
   const PENSAMIENTOS = [
@@ -192,11 +207,11 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     en({ pos: A(-3.6, -58), radio: 2.6, etiqueta: 'mirar los cuerpos', accion: () => 'Cuatro cuerpos, cuatro baños. El primero parece dormido.\nEl cuarto tiene tus heridas. Y una que todavía no tienes.' });
     // la pregunta
     en({ pos: A(-0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'contestar «sí»', accion: () => {
-      est.decision = 'si'; juego.eleccion = 'continuar'; abrir(); audio.pulsos3?.();
+      est.decision = 'si'; juego.eleccion = 'continuar'; abrir(); pintarNucleo(conciencia?.estadoCuerpo ?? 0, 'CONFIRMADA'); audio.pulsos3?.();
       return '«Continuidad confirmada. Gracias, sujeto 0317».\nSe abre la puerta del fondo.';
     } });
     en({ pos: A(0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'quedarte callado', accion: () => {
-      est.decision = 'no'; juego.eleccion = 'callar'; abrir(); audio.silencioAnomalo?.(true); setTimeout(() => audio.silencioAnomalo?.(false), 2500);
+      est.decision = 'no'; juego.eleccion = 'callar'; abrir(); pintarNucleo(conciencia?.estadoCuerpo ?? 0, 'SIN RESPUESTA'); audio.silencioAnomalo?.(true); setTimeout(() => audio.silencioAnomalo?.(false), 2500);
       conciencia?.pensar('No contesté. Por primera vez, nadie terminó la frase por mí.', { id: 'r9:callar', ya: true });
       return 'No contestas. La radio espera. Nadie había esperado tanto.\nSe abre la puerta del fondo, como si no supiera qué hacer.';
     } });
@@ -204,7 +219,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   }
 
   function reiniciar() {
-    est.decision = null; est.abierta = false; est.salas.clear(); puertaFondo.visible = true;
+    est.decision = null; est.abierta = false; est.salas.clear(); est.cintaQuieta = false; pintarNucleo(); puertaFondo.visible = true;
     if (!col.includes(choquePuerta)) col.push(choquePuerta);
   }
   function objetivo(pj) {
