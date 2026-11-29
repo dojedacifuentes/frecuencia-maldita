@@ -57,7 +57,8 @@ export function crearCiudad(escena) {
   const borde0 = -MITAD - 1, borde1 = MITAD;
   for (const [z0, z1] of [[borde0, CANAL.z0], [CANAL.z1, borde1]]) {
     const largo = z1 - z0;
-    const asfalto = plano(LADO, largo, material('t_asfalto', [(LADO) / 6, largo / 6]));
+    // asfalto mojado: brilla bajo los faroles (Phong con un brillo bajo; fase 3 de arte)
+    const asfalto = plano(LADO, largo, new THREE.MeshPhongMaterial({ map: textura('t_asfalto', [(LADO) / 6, largo / 6]), specular: 0x3a464c, shininess: 38 }));
     asfalto.rotation.x = -Math.PI / 2;
     asfalto.position.z = (z0 + z1) / 2;
     grupo.add(asfalto);

@@ -44,6 +44,7 @@ import { juntarQuietas } from './lote.js';
 import { crearPaletas } from './paletas.js';
 import { crearCielo } from './cielo.js';
 import { crearCostura } from './costura.js';
+import { crearFachadas } from './fachadas.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -720,7 +721,8 @@ function actualizarTodo(dt, t) {
     dial: juego.dial, afuera: juego.afuera });
 }
 
-const costura = crearCostura(escena, ciudad);   // charcos que reflejan el horizonte y la orilla de tierra del casco
+const costura = crearCostura(escena, ciudad);
+const casasPareadas = crearFachadas(escena, ciudad);   // las caras del casco pintadas como casas de colores (fachadas.js)   // charcos que reflejan el horizonte y la orilla de tierra del casco
 
 // lo quieto de la ciudad (edificios, techos, muros, baño, bocas del metro, fachadas de los interiores) en una malla por
 // material; la radio de la repisa y el portón se mueven: quedan aparte

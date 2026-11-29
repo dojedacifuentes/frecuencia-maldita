@@ -74,3 +74,12 @@ Siguiente: fase 3 (costura casco–Llolleo) y materiales (variación de hormigó
 Pendiente de la fase 3: bordes blandos en las manzanas de la orilla (casas bajas con antejardín) sin mover las
 fachadas que usan otras cosas; variación de texturas (hormigón, pavimento mojado de verdad, ventanas cálidas).
 Fase 4: escenas de la tabla del prompt (calle que regresa, ventanas que cambian, afiche, huellas, ciudad duplicada).
+
+## Dirección de arte · fase 3b, casas pareadas y asfalto mojado (Claude Code, PC 1, 29-11-2026)
+- `src/fachadas.js`: cada cara de las manzanas del casco (alto ≤ 8, no cercadas) se pinta como tres casas de un piso,
+  cada una de su color (8 colores de estuco chileno en `COLORES`), con zócalo oscuro, pilastras, una ventana alta con
+  reja y marco (40 % encendidas, cálidas) y humedad en la textura. Se pinta encima del muro existente, con
+  `polygonOffset`: no se mueve ninguna fachada (de ellas cuelgan manchas, frases y viejas). Un lote: ~5 piezas.
+- `src/ciudad.js`: el asfalto es Phong con un brillo bajo: brilla bajo los faroles como si estuviera mojado.
+- Medido: ≤ 333 piezas por cuadro en las vistas de prueba; pruebas y recorrido en verde.
+Siguiente: fase 4 (escenas de terror de la tabla del prompt).

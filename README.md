@@ -251,6 +251,9 @@ grano leve. Violeta, rojo y psicodelia sólo llegan con acontecimientos que ya e
 Tres pasos abiertos en el muro de nichos donde empalman las calles; charcos que reflejan el color del horizonte en toda
 la ciudad y una orilla de tierra que rompe el borde recto del asfalto (`costura.js`); el plano ya no muestra un cuadrado.
 
+Además, las caras del casco se pintan como casas pareadas de colores con ventanas con reja, algunas encendidas
+(`fachadas.js`), y el asfalto brilla bajo los faroles como si estuviera mojado.
+
 ## Peso
 Unos 7 MB en total (`npm run build` → `dist/`): código ~900 KB, protagonista 3D 633 KB, la que gatea 720 KB, imágenes y
 texturas ~4 MB, trocitos de video 0,3 MB. El sonido no pesa: se genera en vivo.
