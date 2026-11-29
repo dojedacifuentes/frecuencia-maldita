@@ -137,16 +137,16 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     const o = { x: 0, z: 300 };
     const g = new THREE.Group(); g.userData.zona = 'depto'; escena.add(g);
     const verde = new THREE.MeshLambertMaterial({ color: 0x2f3a22 });
-    const abrigo = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.12), verde); abrigo.position.set(o.x + 1.6, 0.85, o.z - 1.0); abrigo.rotation.x = -0.2;
-    const charco = new THREE.Mesh(new THREE.CircleGeometry(0.35, 10), new THREE.MeshBasicMaterial({ color: 0x10140f, transparent: true, opacity: 0.6, depthWrite: false })); charco.rotation.x = -Math.PI / 2; charco.position.set(o.x + 1.6, 0.02, o.z - 0.8);
+    const abrigo = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.8), verde); abrigo.position.set(o.x - 1.55, 0.78, o.z + 2.2); abrigo.rotation.z = -0.5;   // tirado sobre el brazo del sofá
+    const charco = new THREE.Mesh(new THREE.CircleGeometry(0.35, 10), new THREE.MeshBasicMaterial({ color: 0x10140f, transparent: true, opacity: 0.6, depthWrite: false })); charco.rotation.x = -Math.PI / 2; charco.position.set(o.x - 1.3, 0.02, o.z + 2.0);
     const taza = new THREE.CylinderGeometry(0.05, 0.04, 0.09, 8), loza = new THREE.MeshLambertMaterial({ color: 0xd8d0bc });
-    const t1 = new THREE.Mesh(taza, loza); t1.position.set(o.x + 2.1, 0.83, o.z - 1.5);
-    const t2 = new THREE.Mesh(taza, loza); t2.position.set(o.x + 2.6, 0.83, o.z - 1.7);
-    marcoFoto = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.2), new THREE.MeshBasicMaterial({ map: escenas?.foto?.textura || null, color: 0xb0a890 }));
-    marcoFoto.position.set(o.x + 2.85, 0.92, o.z - 1.95); marcoFoto.rotation.y = -0.4; marcoFoto.visible = false;
+    const t1 = new THREE.Mesh(taza, loza); t1.position.set(o.x + 1.75, 0.935, o.z - 1.2);
+    const t2 = new THREE.Mesh(taza, loza); t2.position.set(o.x + 3.05, 0.935, o.z - 1.2);
+    marcoFoto = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.2), new THREE.MeshBasicMaterial({ map: escenas?.foto?.textura || null, color: 0xffffff }));
+    marcoFoto.position.set(o.x + 3.1, 0.99, o.z - 2.05); marcoFoto.rotation.y = -0.5; marcoFoto.visible = false;
     // el reloj con tus iniciales que perdiste en la feria: está en la mesa, dando las 03:17
-    relojDepto = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.015, 12), new THREE.MeshLambertMaterial({ color: 0xb8a060 }));
-    relojDepto.position.set(o.x + 2.35, 0.8, o.z - 1.35); relojDepto.visible = false;
+    relojDepto = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.015, 12), new THREE.MeshBasicMaterial({ color: 0x9a8448 }));   // brilla apenas en la penumbra
+    relojDepto.position.set(o.x + 2.85, 0.895, o.z - 1.5); relojDepto.visible = false;
     g.add(abrigo, charco, t1, t2, marcoFoto, relojDepto); g.visible = false;
     return g;
   }
