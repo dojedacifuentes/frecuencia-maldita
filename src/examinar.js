@@ -1,3 +1,4 @@
+import { voz } from './voces.js';
 // Todo lo que se puede examinar con E, con sus textos. Las viejas y el charco revelan dónde está una mancha (queda
 // anotada en el plano); los televisores, el teléfono y los afiches mandan a las emisoras; la basura guarda hojas de un
 // diario que cuentan quién es el hombre del abrigo verde. Además: pilas (basura y autos), el casete (auto de la radio),
@@ -87,7 +88,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
           return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica».\nTe marca en el plano todas las manchas que faltan.';
         }
         const r = revelarSiguiente();
-        audio.chirrido();
+        audio.chirrido(); voz('vieja:hombro');   // la primera vez, se le oye
         if (!r) return 'Murmura contra la pared:\n«El portón ya te espera. Al norte».';
         return `Murmura contra la pared:\n«La mancha ${r.n} está ${r.donde}».\n(Quedó anotada en el plano: Tab)`;
       },

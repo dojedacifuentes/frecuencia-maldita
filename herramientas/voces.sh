@@ -9,10 +9,12 @@ RECORTE="silenceremove=start_periods=1:start_threshold=-50dB,areverse,silencerem
 for f in fuentes/voces/brutos/*.mp3; do
   id=$(basename "$f" .mp3)
   case "$id" in
-    p*) FX="highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,loudnorm=I=-17:TP=-2:LRA=9" ;;                       # pensamiento: seco y cercano
+    p*|q*) FX="highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,loudnorm=I=-17:TP=-2:LRA=9" ;;                       # pensamiento: seco y cercano
     d*) FX="highpass=f=320,lowpass=f=3200,acrusher=bits=10:mix=0.25,aecho=0.7:0.5:55:0.22,loudnorm=I=-19:TP=-2" ;;    # 94.3: radio vieja, él mismo
     r*) FX="highpass=f=180,lowpass=f=6500,aecho=0.8:0.6:9|17:0.35|0.2,acompressor=threshold=-24dB:ratio=6,loudnorm=I=-18:TP=-2" ;; # 13.9: clínica, metálica
     n*) FX="highpass=f=250,lowpass=f=4200,acompressor=threshold=-22dB:ratio=4,loudnorm=I=-18:TP=-2" ;;              # 101.7: AM local
+    s*) FX="highpass=f=240,lowpass=f=4600,aecho=0.7:0.6:70|140:0.3|0.15,loudnorm=I=-18:TP=-2" ;;                    # su voz en la radio (71.3, anticipos, 31.7)
+    v*) FX="highpass=f=110,lowpass=f=6500,aecho=0.6:0.5:35|80:0.25|0.12,loudnorm=I=-19:TP=-2" ;;                    # viejas: cerca, en una pieza
     t*) FX="highpass=f=380,lowpass=f=2900,acrusher=bits=12:mix=0.15,loudnorm=I=-19:TP=-2" ;;                        # teléfono
   esac
   ffmpeg -v error -y -i "$f" -af "$RECORTE,$FX,apad=pad_dur=0.15" -ac 1 -ar 32000 -b:a 48k "$SAL/$id.mp3"
