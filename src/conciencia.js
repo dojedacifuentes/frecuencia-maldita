@@ -233,6 +233,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     }
     // mostrar: nunca en peligro ni en persecución; los de ambiente esperan su turno
     const caza = juego.zona === 'sanatorio' && sanatorio.depurar.s.caza !== 'dormida';
+    if (mostrando > 0 && voces?.hablando('pensamiento')) mostrando = Math.max(mostrando, 0.8);   // el subtítulo dura lo que la voz
     if (mostrando > 0) { mostrando -= dt; if (mostrando <= 0) { caja.classList.remove('dentro'); caja.classList.add('fuera'); } }
     espera -= dt;
     for (const p of cola) p.edad += dt;

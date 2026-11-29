@@ -1,3 +1,4 @@
+import { glifo, alCambiarDispositivo } from './mando.js';
 // Examinar con E: cada cosa rara de la ciudad y de la fiesta se puede tocar, mirar o leer. Cuando hay una cerca y
 // delante, abajo aparece «E · mirar el charco»; al pulsar E responde con un texto (a veces una pista, a veces un susto).
 //   agregar({ zona, pos, radio, etiqueta, accion, activo })
@@ -33,7 +34,7 @@ export function crearInteraccion(hud) {
     if (texto !== mostrado) {
       mostrado = texto;
       aviso.hidden = !texto;
-      if (texto) aviso.innerHTML = `<kbd>E</kbd> ${texto}`;
+      if (texto) aviso.innerHTML = `<kbd>${glifo('examinar')}</kbd> ${texto[0].toUpperCase()}${texto.slice(1)}`;
     }
   }
 
@@ -45,5 +46,6 @@ export function crearInteraccion(hud) {
     return true;
   }
 
+  alCambiarDispositivo(() => { mostrado = null; });
   return { agregar, actualizar, usar, get hay() { return !!elegida; }, depurar: cosas };
 }
