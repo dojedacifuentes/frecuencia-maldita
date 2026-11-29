@@ -20,7 +20,15 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   const m0 = fr[0];   // el muro de la sombra (frente a la plaza del baño)
   const ry0 = m0.fija.rotation.y, n0 = new THREE.Vector3(Math.sin(ry0), 0, Math.cos(ry0)), t0 = new THREE.Vector3(Math.cos(ry0), 0, -Math.sin(ry0));
   const bano = ciudad.sitios.bano;
-  const m = { paso: 1, fase: 'ir', t: 0, vomitarEn: 0, lamina: null, avisoDial: false };
+  const m = { paso: 1, fase: 'ir', t: 0, vomitarEn: 0, lamina: null, avisoDial: false, pulso: 0, anticipo: new Set() };
+  // un pulso de anomalía (violeta) de unos segundos
+  const pulsar = (seg) => { m.pulso = Math.max(m.pulso, seg); };
+  // la radio anticipa lo que va a pasar, con tu voz, unos segundos antes (una vez por vuelta)
+  function anticipar(id, texto) {
+    if (m.anticipo.has(id)) return;
+    m.anticipo.add(id); hud.limpiar(); hud.decir(`La radio se enciende sola, con tu voz:\n${texto}`, 4.5);
+    audio.voz(0.8); setTimeout(() => audio.voz(0), 3000); audio.susurro?.(1); pulsar(4);
+  }
 
   // ---------- lo que se ve
   // la frecuencia, escrita con sangre sobre el muro
@@ -70,7 +78,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   function reiniciar(motivo) {
     const antes = m.paso;
     sangreMuro.apagar(); sangreBano.apagar(); sangrePieza.forEach((s) => s.apagar());
-    m.t = 0; m.vomitarEn = 0; m.lamina = null; m.hallazgoEn = 0;
+    m.t = 0; m.vomitarEn = 0; m.lamina = null; m.hallazgoEn = 0; m.pulso = 0; m.anticipo.clear();
     if (motivo === 'captura' && antes > 1) {
       // lo ya recordado se queda: si te atraparon en el sanatorio después de la pieza 12, despiertas en el último paso
       m.paso = antes === 2 && m.pieza12 ? 3 : antes;
@@ -136,6 +144,12 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
     columna.visible = !!destino;
     if (destino) { columna.position.set(destino.x, 23, destino.z); columna.material.opacity = 0.22 + Math.pow(Math.max(0, Math.sin(t * 2.4)), 4) * 0.25; }
 
+    if (m.pulso > 0) m.pulso -= dt;
+    // la radio que anticipa: frente a la puerta de la pieza 12, y al volver al baño
+    if (juego.zona === 'sanatorio' && m.paso === 2 && !m.pieza12 && pj.y > 7.5 && Math.hypot(pj.x - SO.x, pj.z - (SO.z - 2)) < 6.5)
+      anticipar('pieza12', '«Vas a abrir la puerta del 12.\nAdentro vas a abrir los ojos».');
+    if (juego.zona === 'ciudad' && m.paso === 3 && m.fase === 'volver' && Math.hypot(pj.x - bano.puerta.x, pj.z - bano.puerta.z) < 15)
+      anticipar('bano', '«Vas a volver al mismo muro.\nSiempre vuelves al mismo muro».');
     if (m.hallazgoEn > 0) { m.hallazgoEn -= dt; if (m.hallazgoEn <= 0) estadoJuego.hallazgo('Eres tú, en la pieza 12: abres los ojos al mismo tiempo.\nLas paredes empiezan a sangrar. Afuera, en el pasillo, algo se levanta.'); }
     // vomitar al salir del sanatorio (un segundo después de llegar al patio)
     if (m.vomitarEn > 0 && juego.zona === 'cerro' && juego.estado === 'jugando') {
@@ -203,5 +217,5 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   }
 
   ocultarOtras();
-  return { reiniciar, objetivo, evento, orino, actualizar, extras, get paso() { return m.paso; }, get fase() { return m.fase; }, depurar: m, cartel };
+  return { get anomalia() { return (m.pulso > 0 ? 0.3 : 0) + (m.fase === 'revela' ? 0.33 : 0); }, reiniciar, objetivo, evento, orino, actualizar, extras, get paso() { return m.paso; }, get fase() { return m.fase; }, depurar: m, cartel };
 }

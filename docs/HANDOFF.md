@@ -25,3 +25,20 @@ Patio exterior en cerro.js: dos galerías transitables junto a la fachada, rejas
 
 ## Fase 3b · desde 64cee80
 Sanatorio: al este del pasillo de admisión una escalera de 24 peldaños baja a la sala de tuberías R9; desde aislamiento otra sube a la azotea. Rampas físicas continuas, pretiles, cota -4/+12, interacciones por altura. Próximo: validar en Chrome ida y vuelta y revisar cromática piloto.
+
+## Dirección de arte · fase 1 (Claude Code, PC 1, 28-11-2026)
+Sigue `docs/PROMPT-DIRECCION-ARTE.md`. Hecho:
+- `src/paletas.js`: perfiles por zona con las siete paletas de la propietaria (residencial, Plaza La Estrella,
+  sanatorio, estación, humedal, R9 y anomalía). En la ciudad se mezclan por distancia a los hitos (transición de media
+  radio); en el cerro, por altura hacia el sanatorio; en metro, fiesta y pasillos, por `juego.zona`. Tiñen la niebla
+  (sólo ciudad, cerro y sanatorio; las demás conservan su `NIEBLAS`), la luz hemisférica, la ambiente y la de calle.
+- `src/ps1.js`: el mismo shader de pantalla, ahora con grado de color por zona (saturación, contraste y tinte que
+  conserva el brillo), color de 15 bits con tramado Bayer 4×4 y una ondulación que sólo aparece con la anomalía.
+  Resolución interna de 854×480 con escalado sin suavizar (`#lienzo { image-rendering: pixelated }`).
+- Anomalía violeta (`anomaliaPedida` en `main.js`): 31.7, recuerdos, la revelación de la sombra, la persecución del
+  sanatorio, el final y los sustos; el máximo de mezcla es 0,35.
+- `mision.js`: la radio que anticipa (frente a la pieza 12 y al volver al baño), con un pulso violeta de 4 s.
+- Medido (Chrome invisible): las mismas piezas y triángulos que antes (la paleta no agrega mallas). `npm test`,
+  `capturas.mjs recorrido` (hasta RECONSTRUCCIÓN) y la misión completa, en verde.
+Siguiente: fase 2 del prompt (props compartidos y reglas), luego la costura casco–Llolleo (fase 3).
+Ojo: el servidor de Codex quedó encendido en 5181 (copia en Documents\ChatGPT\…\llolleo); probé en 5182.

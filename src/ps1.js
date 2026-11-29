@@ -1,29 +1,40 @@
 // Render a 16:9. La geometría, las texturas y la luz construyen la estética del barrio.
 import * as THREE from 'three';
 
-const ANCHO_MAX = 1280;
+const ANCHO_MAX = 854;   // 480p: la imagen se agranda sin suavizar (estilo PS1; ver #lienzo en estilo.css)
 
 export function crearRender(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const objetivo = new THREE.WebGLRenderTarget(1, 1, {
-    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true,
+    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true,
   });
   const post = new THREE.ShaderMaterial({
     uniforms: {
       tEscena: { value: objetivo.texture }, uTiempo: { value: 0 }, uCroma: { value: 0 },
       uDestello: { value: 0 }, uRasgado: { value: 0 }, uRojo: { value: 0 },
       uRes: { value: new THREE.Vector2(1, 1) },
+      // paleta de la zona (paletas.js): tono de sombras y de luces, cuánto se mezcla, saturación y contraste
+      uSombra: { value: new THREE.Color(0x24373d) }, uLuz: { value: new THREE.Color(0xd9c7a2) },
+      uMezcla: { value: 0 }, uSat: { value: 1 }, uContraste: { value: 1 },
+      uTramado: { value: 1 }, uOnda: { value: 0 },
     },
     vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D tEscena; uniform float uTiempo, uCroma, uDestello, uRasgado, uRojo;
+      uniform sampler2D tEscena; uniform float uTiempo, uCroma, uDestello, uRasgado, uRojo, uMezcla, uSat, uContraste, uTramado, uOnda;
+      uniform vec3 uSombra, uLuz;
       uniform vec2 uRes; varying vec2 vUv;
       float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uTiempo * 7.13) * 43758.5453); }
+      // matriz de Bayer 4×4 (tramado ordenado, como el de la consola)
+      float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+      float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
       void main(){
-        vec2 uv = vUv; vec2 px = uv * uRes;
+        vec2 uv = vUv;
+        // la frecuencia deforma el espacio (sólo en momentos de la historia: uOnda viene de la anomalía)
+        if (uOnda > 0.0) uv += vec2(sin(uv.y * 17.0 + uTiempo * 1.3), cos(uv.x * 13.0 + uTiempo * 0.9)) * 0.0045 * uOnda;
+        vec2 px = uv * uRes;
         float fila = floor(px.y / 3.0);
         if (uRasgado > 0.0 && rnd(vec2(fila, floor(uTiempo * 12.0))) < uRasgado) {
           uv.x += (rnd(vec2(fila, 3.0)) - 0.5) * 0.06;
@@ -33,6 +44,17 @@ export function crearRender(canvas) {
         c = pow(max(c, 0.0), vec3(1.0 / 2.2));   // la escena viene en lineal: pasar a sRGB para la pantalla
         // Viñeta suave, sin grano ni tramado permanente.
         vec2 d = vUv - 0.5; c *= clamp(1.12 - dot(d, d) * 1.5, 0.45, 1.0);
+        // grado de color de la zona: saturación, contraste y un tinte que va de las sombras a las luces
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        c = mix(vec3(l), c, uSat);
+        c = (c - 0.5) * uContraste + 0.5;
+        vec3 tono = mix(uSombra, uLuz, smoothstep(0.04, 0.85, l));
+        // el tinte cambia el color, no el brillo (así la paleta no oscurece la escena)
+        vec3 tn = tono / max(dot(tono, vec3(0.299, 0.587, 0.114)), 0.05);
+        c = mix(c, clamp(tn * l, 0.0, 1.0), uMezcla);
+        // color de 15 bits con tramado suave
+        float b = (bayer4(gl_FragCoord.xy) - 0.5) * uTramado;
+        c = floor(clamp(c, 0.0, 1.0) * 31.0 + 0.5 + b) / 31.0;
 
         c = mix(c, vec3(1.0), uDestello);
         float g = dot(c, vec3(0.299, 0.587, 0.114));

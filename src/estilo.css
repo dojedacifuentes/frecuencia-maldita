@@ -5,7 +5,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color:
   font-family: "Courier New", Courier, monospace; }
 #marco { position: fixed; inset: 0; display: grid; place-items: center; }
 #lienzo { width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
-  image-rendering: auto; background: #000; }
+  image-rendering: pixelated; background: #000; }
 #hud { position: absolute; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
   pointer-events: none; font-family: "OCR A Extended", "OCR A Std", "Lucida Console", monospace; }
 #reloj { position: absolute; left: 2.2%; top: 3%; font-size: clamp(14px, 2.2vw, 30px); opacity: .85; letter-spacing: .05em; }
