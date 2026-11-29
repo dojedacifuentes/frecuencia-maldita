@@ -427,3 +427,16 @@ el final siguen pasando; `npm test` pasa 4 de 4.
   de calle delante de la mirada, con la línea de vista despejada. El que repite tus pasos aparece a 8–20 m.
 - **Visibilidad:** tiene un brillo tenue (emisivo 0x1c2016, con su propio material).
 - **Probado:** en la captura aparece la silueta de espaldas al fondo de la calle; la misión y la captura pasan.
+
+## Fase 6, revisión con capturas (Claude Code, PC 1, 29-11-2026)
+Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosas no se veían. Corregido:
+- **La micro** pasaba por una calle paralela, tapada por los edificios. Ahora cruza la calle transversal que está a
+  10–22 m en la dirección en que miras (`lanzarMicro`). En la captura se ve pasar con las ventanas encendidas.
+- **El espejo estaba repetido.** El baño ya tenía uno (`rarezas.js`: reflejo a saltos y la mujer detrás). Se quitó el
+  `Reflector` de `comienzo.js`. El vaho con «0317» y el «NO LES DIGAS» ahora van encima del espejo original (muro
+  este), y su interacción sólo se activa en esos estados; si no, manda la de `rarezas.js`. El espejo duplicado subía
+  las llamadas de dibujo, así que el costo vuelve a ser el de antes.
+- **Rayas y cartel:** las rayas pasaron al muro oeste, más grandes y oscuras. El cartel se corrió para que no toque el
+  marco del espejo.
+- **Se ve en las capturas:** el abrigo colgado, el cartel «SE BUSCA» junto al espejo, el cuaderno en el suelo, el doble
+  en la niebla y la micro.

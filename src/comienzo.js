@@ -3,13 +3,12 @@
 //     hombro del protagonista, que se mira las manos (pose «jadea»); «¿Dónde estoy?» y el control vuelve. Se salta
 //     con Enter / Menú (como toda cinemática). Sólo la primera vez de la partida.
 //   · El tubo sigue parpadeando a ratos (más con cada vuelta).
-//   · El espejo: un reflejo real (Reflector de Three, chico y sólo dentro del baño). Con la historia cambia: se
-//     empaña con «0317» escrito con el dedo (tras la pieza 12) y, después de un final, ya no refleja: tiene escrito
-//     «NO LES DIGAS». Mirarlo da un pensamiento breve, no un párrafo.
+//   · El espejo es el que ya existía (rarezas.js: el reflejo que llega tarde). Con la historia, encima de él: se
+//     empaña con «0317» escrito con el dedo (tras la pieza 12) y, después de un final, deja de reflejar y tiene escrito
+//     «NO LES DIGAS». Mirarlo en esos estados da un pensamiento breve.
 //   · El baño guarda rastros de las vueltas: un abrigo verde colgado que no es el tuyo (después de morir), rayas en
 //     la pared (una por muerte) y pisadas de sangre hacia el urinario (tras la pieza 12).
 import * as THREE from 'three';
-import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { cine } from './cine.js';
 
 function lienzo(w, h, pintar) {
@@ -20,19 +19,12 @@ function lienzo(w, h, pintar) {
 
 export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, alguien, velo }) {
   const b = ciudad.sitios.bano, g = new THREE.Group(); ciudad.grupo.add(g);
-  const xO = b.centro.x - b.W / 2 + 0.11, zM = b.centro.z - 0.2;   // muro oeste, por dentro
+  const xE = b.centro.x + b.W / 2 - 0.118, zM = b.centro.z - 0.4;   // delante del espejo de rarezas.js (muro este)
+  const xO = b.centro.x - b.W / 2 + 0.11;                           // muro oeste, por dentro (las rayas)
   // el espejo: marco + reflejo + dos láminas que lo reemplazan según la historia
-  const marco = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 0.75), new THREE.MeshLambertMaterial({ color: 0x3a342c }));
-  marco.position.set(xO, 1.62, zM);
-  const reflejo = new Reflector(new THREE.PlaneGeometry(0.66, 0.86), { textureWidth: 192, textureHeight: 256, color: 0x8a948c, clipBias: 0.003 });
-  reflejo.rotation.y = Math.PI / 2; reflejo.position.set(xO + 0.03, 1.62, zM);
-  // el reflejo vuelve a dibujar toda la escena: sólo cuando el espejo está en cuadro (Three lo descarta si no) y un
-  // cuadro sí y otro no (a 30 fps sigue pareciendo un espejo, con el costo a la mitad)
-  { const orig = reflejo.onBeforeRender; let n = 0; reflejo.onBeforeRender = function (...a) { if ((n++ & 1) === 0) orig.apply(this, a); }; }
-  const lamina = (pintar) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.86), new THREE.MeshBasicMaterial({ map: lienzo(66, 86, pintar), transparent: true })); m.rotation.y = Math.PI / 2; m.position.set(xO + 0.035, 1.62, zM); m.visible = false; g.add(m); return m; };
+  const lamina = (pintar) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.2), new THREE.MeshBasicMaterial({ map: lienzo(66, 86, pintar), transparent: true })); m.rotation.y = -Math.PI / 2; m.position.set(xE, 1.6, zM); m.visible = false; g.add(m); return m; };
   const vaho = lamina((c, w, h) => { c.fillStyle = 'rgba(190,200,195,.55)'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(40,46,44,.9)'; c.font = 'bold 18px monospace'; c.textAlign = 'center'; c.fillText('0317', w / 2, h / 2); for (let i = 0; i < 6; i++) c.fillRect(w / 2 - 22 + i * 8, h / 2 + 4, 1, 6 + Math.random() * 14); });
   const vacio = lamina((c, w, h) => { c.fillStyle = '#0d0f0e'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a1410'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText('NO LES', w / 2, h / 2 - 4); c.fillText('DIGAS', w / 2, h / 2 + 8); });
-  g.add(marco, reflejo);
 
   // el abrigo colgado (después de la primera muerte): de otro, igual al tuyo
   const abrigo = new THREE.Group();
@@ -42,9 +34,9 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
   const gancho = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), new THREE.MeshLambertMaterial({ color: 0x555b50 })); gancho.position.set(-0.04, 0.08, 0);
   abrigo.add(cuerpo, hombros, gancho); abrigo.position.set(b.centro.x + b.W / 2 - 0.16, 2.05, b.centro.z + 0.9); abrigo.visible = false; g.add(abrigo);
   // rayas en la pared este: una por muerte
-  const rayasTex = (n) => lienzo(64, 32, (c, w, h) => { c.strokeStyle = 'rgba(30,22,18,.85)'; c.lineWidth = 1.4; for (let i = 0; i < n; i++) { const x = 6 + (i % 5) * 9 + Math.floor(i / 5) * 4; c.beginPath(); c.moveTo(x, 6); c.lineTo(x + (i % 5 === 4 ? -34 : 1), 26); c.stroke(); } });
-  const rayas = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.3), new THREE.MeshBasicMaterial({ transparent: true, map: rayasTex(1) }));
-  rayas.rotation.y = -Math.PI / 2; rayas.position.set(b.centro.x + b.W / 2 - 0.11, 1.15, b.centro.z - 0.6); rayas.visible = false; g.add(rayas);
+  const rayasTex = (n) => lienzo(64, 32, (c, w, h) => { c.strokeStyle = 'rgba(18,12,10,.95)'; c.lineWidth = 2.2; for (let i = 0; i < n; i++) { const x = 6 + (i % 5) * 9 + Math.floor(i / 5) * 4; c.beginPath(); c.moveTo(x, 6); c.lineTo(x + (i % 5 === 4 ? -34 : 1), 26); c.stroke(); } });
+  const rayas = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.48), new THREE.MeshBasicMaterial({ transparent: true, map: rayasTex(1) }));
+  rayas.rotation.y = Math.PI / 2; rayas.position.set(xO, 1.15, b.centro.z - 0.6); rayas.visible = false; g.add(rayas);
   let rayasN = 0;
   // pisadas de sangre hacia el urinario del medio
   const pisadas = new THREE.Group(); pisadas.visible = false; g.add(pisadas);
@@ -60,7 +52,7 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
   const cartel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.56), new THREE.MeshBasicMaterial({ transparent: true, map: lienzo(42, 56, (c, w, h) => {
     c.fillStyle = '#d6ccae'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1612'; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.fillText('SE BUSCA', w / 2, 9);
     c.fillStyle = '#3a4430'; c.fillRect(13, 14, 16, 22); c.fillStyle = '#c9b89a'; c.fillRect(17, 15, 8, 8); c.fillStyle = '#1a1612'; c.font = '5px monospace'; c.fillText('31 FEB', w / 2, 46); }) }));
-  cartel.rotation.y = -Math.PI / 2; cartel.position.set(b.centro.x + b.W / 2 - 0.115, 1.55, b.centro.z + 0.3); cartel.visible = false; g.add(cartel);
+  cartel.rotation.y = -Math.PI / 2; cartel.position.set(b.centro.x + b.W / 2 - 0.115, 1.55, b.centro.z + 0.42); cartel.visible = false; g.add(cartel);
   // ---------------- el despertar
   let intro = null;
   function despertarInicial() {
@@ -91,13 +83,10 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
     if ((h?.has('cartel2') || h?.has('cartel')) && motivo) cartel.visible = true;   // el cartel de Los Aromos, pegado aquí
     const cambio = juego.mensaje || motivo === 'final' ? 'vacio' : mision.depurar.pieza12 ? 'vaho' : null;
     vaho.visible = cambio === 'vaho'; vacio.visible = cambio === 'vacio';
-    reflejo.visible = !cambio;
   }
 
   let parpadeo = 0, proximo = 3;
   function actualizar(dt, enBano) {
-    // el reflejo sólo se dibuja dentro del baño
-    reflejo.visible = enBano && !vaho.visible && !vacio.visible;
     // el tubo: ráfagas de parpadeo (en el despertar, seguidas)
     proximo -= dt;
     if (proximo <= 0) { parpadeo = 0.5 + Math.random() * 1.2; proximo = intro ? 0.8 : 6 + Math.random() * Math.max(4, 22 - 3 * (juego.vueltas || 0)); }
@@ -121,13 +110,12 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
   function registrar(interaccion) {
     interaccion.agregar({ zona: 'ciudad', pos: { x: cuaderno.position.x, z: cuaderno.position.z }, radio: 1.2, activo: () => cuaderno.visible, etiqueta: 'mirar el cuaderno', accion: () => { conciencia.pensar('El cuaderno de Kumon.\nLo dejé en Llolleo. Alguien lo trajo antes que yo.', { id: 'obj:cuaderno', ya: true }); return null; } });
     interaccion.agregar({ zona: 'ciudad', pos: { x: cartel.position.x - 0.5, z: cartel.position.z }, radio: 1.2, activo: () => cartel.visible, etiqueta: 'mirar el cartel', accion: () => { conciencia.pensar('El mismo cartel de Los Aromos.\nPegado del lado de adentro, para que lo vea al despertar.', { id: 'obj:cartel', ya: true }); return null; } });
-    interaccion.agregar({ zona: 'ciudad', pos: { x: xO + 0.5, z: zM }, radio: 1.4, etiqueta: 'mirarte', prioridad: 1, accion: () => {
+    interaccion.agregar({ zona: 'ciudad', pos: { x: xE - 1.1, z: zM }, radio: 1.9, prioridad: 2, activo: () => vaho.visible || vacio.visible, etiqueta: 'mirarte', accion: () => {
       if (vacio.visible) conciencia.pensar('Ya no me refleja.\nAlguien escribió en el vidrio desde adentro.', { id: 'espejo:vacio', ya: true });
-      else if (vaho.visible) conciencia.pensar('Alguien escribió mi número con el dedo.\nDel otro lado del vidrio.', { id: 'espejo:vaho', ya: true });
-      else conciencia.pensar((juego.muertes || 0) > 0 ? 'Me veo más cansado que la vez anterior.\n¿Cuál vez anterior?' : 'Esa cara es la mía.\nCreo.', { id: 'espejo:' + Math.min(1, juego.muertes || 0), ya: true });
+      else conciencia.pensar('Alguien escribió mi número con el dedo.\nDel otro lado del vidrio.', { id: 'espejo:vaho', ya: true });
       return null;
     } });
   }
 
-  return { despertarInicial, alDespertar, actualizar, registrar, get enIntro() { return !!intro; }, depurar: { reflejo, vaho, vacio, abrigo, rayas, pisadas } };
+  return { despertarInicial, alDespertar, actualizar, registrar, get enIntro() { return !!intro; }, depurar: { vaho, vacio, abrigo, rayas, pisadas } };
 }

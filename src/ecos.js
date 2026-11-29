@@ -86,17 +86,23 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
   }
   let bus = null;
   function lanzarMicro(pj) {
-    // una calle paralela a 8–26 m, de punta a punta, en el sentido en que se ve mejor
-    const zs = CALLES.filter((z) => Math.abs(z - pj.z) > 8 && Math.abs(z - pj.z) < 26);
-    if (!zs.length) return false;
-    const z = zs[Math.floor(Math.random() * zs.length)], dir = Math.random() < 0.5 ? 1 : -1;
-    bus = { z, x: -dir * 70, dir, v: 10 };
-    micro.position.set(bus.x, 0, z); micro.rotation.y = dir > 0 ? 0 : Math.PI; micro.visible = true;
-    audio.costa?.('tren', { x: pj.x, y: 1, z }, 0);
+    // cruza por delante: la calle transversal que está a 10–22 m en la dirección en que miras
+    camara.getWorldDirection(vista); vista.y = 0; vista.normalize();
+    const porZ = Math.abs(vista.z) >= Math.abs(vista.x);            // miras a lo largo de z → la micro va por x
+    const eje = porZ ? vista.z : vista.x, yo = porZ ? pj.z : pj.x, lado = porZ ? pj.x : pj.z;
+    const lineas = CALLES.filter((c) => { const d = (c - yo) * Math.sign(eje); return d > 10 && d < 22; });
+    if (!lineas.length) return false;
+    const c = lineas[0], dir = Math.random() < 0.5 ? 1 : -1;
+    bus = { porZ, c, s: lado - dir * 45, dir, v: 9, fin: lado + dir * 45 };
+    micro.rotation.y = porZ ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? -Math.PI / 2 : Math.PI / 2);
+    colocarMicro(); micro.visible = true;
+    audio.costa?.('tren', { x: porZ ? lado : c, y: 1, z: porZ ? c : lado }, 0);
     registro?.acontecimiento('micro');
     conciencia.pensar('Una micro a esta hora. Vacía.\nCon las luces prendidas, como esperando a alguien.', { id: 'micro' });
     return true;
   }
+  function colocarMicro() { if (bus.porZ) micro.position.set(bus.s, 0, bus.c); else micro.position.set(bus.c, 0, bus.s); }
+
 
   // ---------------- el cine: una vista de otro lugar en la pantalla
   const rtCine = new THREE.WebGLRenderTarget(256, 128, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
@@ -162,8 +168,8 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
 
     // la micro
     if (bus) {
-      bus.x += bus.dir * bus.v * dt; micro.position.x = bus.x;
-      if (Math.abs(bus.x) > 75 || juego.zona !== 'ciudad') { bus = null; micro.visible = false; }
+      bus.s += bus.dir * bus.v * dt; colocarMicro();
+      if ((bus.s - bus.fin) * bus.dir > 0 || juego.zona !== 'ciudad') { bus = null; micro.visible = false; }
     }
 
     // el farol que se apaga cuando te detienes
