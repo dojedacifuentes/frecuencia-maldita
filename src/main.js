@@ -801,7 +801,8 @@ r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
 const registro = crearRegistro(juego);
 var comienzo = crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, alguien, velo: document.getElementById('velo') });
 comienzo.registrar(interaccion);
-var ecos = crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo: r9.grupo, alguien });
+var ecos = crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo: r9.grupo, alguien, registro });
+hud.mantenerMientras(() => voces.hablando() && !voces.hablando('pensamiento'));   // el subtítulo dura lo que la voz (radio, finales, teléfono)
 var cine = crearCine({ camara, jugador, registro, ajustes, audio });   // var: el bucle puede consultarla antes de esta línea
 montarPanel(document.getElementById('ajustes-pausa'));
 document.getElementById('exportar-registro')?.addEventListener('click', () => registro.exportar());
