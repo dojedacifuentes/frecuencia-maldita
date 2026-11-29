@@ -479,3 +479,12 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
 - **Pensamientos:** se recortaron los genéricos («Tengo la ropa húmeda», «Me duele la mandíbula», «¿Cuántas veces he
   tenido este pensamiento?»…). Los que quedan nombran cosas de esta historia: 03:17, el abrigo verde, la sombra que
   señala, las dos voces de la radio, la ficha 0317. Salen sólo tras 9 s quieto, y como mucho uno cada 40 s.
+
+## Objetivos en el plano (Claude Code, PC 1, 29-11-2026)
+- **Plano grande de la pausa** (`plano.js`, `dibujarGrande`):
+  - el objetivo actual: anillo rojo, «OBJETIVO», su frase breve y una línea punteada desde «yo»;
+  - en la ciudad, los tres recuerdos numerados en su lugar: 1 · tu sombra · 71.3, 2 · la boca del muro (al sanatorio),
+    3 · el baño. Los que ya tienes van tachados con ✓;
+  - el portón R9 con «n/3» o «abierto».
+- **Datos:** `main.js` le pasa a `plano.actualizar` el objetivo breve y `halladas`. El plano chico ya tenía la flecha
+  roja hacia el objetivo.

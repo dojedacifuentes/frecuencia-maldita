@@ -315,8 +315,10 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
   }
 
   // anota lo que está cerca y dibuja el minimapa
-  function actualizar(jugador, zona, porton, destino = null) {
+  let ultimo = { destino: null, texto: '', halladas: 0 };   // para el plano grande (se dibuja al abrir la pausa)
+  function actualizar(jugador, zona, porton, destino = null, extra = {}) {
     estadoPorton.abierto = porton;
+    ultimo = { destino, texto: extra.objetivo || '', halladas: extra.halladas ?? 0 };
     const p = jugador.pos, z = zona === 'pasillos' ? 'fiesta' : zona;
     for (const l of lugares) {
       if (!l.visto && l.zona === z && Math.hypot(l.pos.x - p.x, l.pos.z - p.z) < VER) l.visto = true;
@@ -360,6 +362,32 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
     grande.drawImage(base, 0, 0);
     marcas(grande, vista, z, false);
     const [x, y] = vista.aPx(jugador.pos.x, jugador.pos.z);
+    // los tres recuerdos, numerados en su lugar (en la ciudad), y el portón
+    if (z === 'ciudad') {
+      const sit = ciudad.sitios, h = ultimo.halladas;
+      const R3 = [[siniestro.frecuencias[0].pos, 'tu sombra · 71.3'], [sit.bocaCerro, 'al sanatorio (boca del muro)'], [sit.bano.centro, 'el baño: los urinarios']];
+      R3.forEach(([p, t], i) => {
+        if (!p) return;
+        const [rx, ry] = vista.aPx(p.x, p.z), hecho = i < h;
+        grande.fillStyle = hecho ? 'rgba(40,30,20,.55)' : ROJO; grande.strokeStyle = '#f0e0d0'; grande.lineWidth = 2;
+        grande.beginPath(); grande.arc(rx, ry, 11, 0, Math.PI * 2); grande.fill(); grande.stroke();
+        texto(grande, String(i + 1), rx, ry + 5, { tam: 14, color: '#f0e0d0', negrita: true });
+        texto(grande, (hecho ? '✓ ' : '') + t, rx, ry + 27, { tam: 12, color: hecho ? 'rgba(40,30,20,.7)' : ROJO, negrita: !hecho, cursiva: true });
+      });
+      const pp = sit.porton.position, [qx, qy] = vista.aPx(pp.x, pp.z);
+      texto(grande, h >= 3 ? 'PORTÓN R9 · abierto' : `PORTÓN R9 · ${h}/3`, qx, qy - 16, { tam: 13, color: h >= 3 ? ROJO : 'rgba(40,30,20,.75)', negrita: true });
+    }
+    // el objetivo de ahora: anillo rojo, línea desde donde estás y su frase
+    if (ultimo.destino) {
+      const [ox, oy] = vista.aPx(ultimo.destino.x, ultimo.destino.z);
+      grande.save(); grande.setLineDash([6, 6]); grande.strokeStyle = 'rgba(160,30,20,.7)'; grande.lineWidth = 2;
+      grande.beginPath(); grande.moveTo(x, y); grande.lineTo(ox, oy); grande.stroke(); grande.restore();
+      grande.strokeStyle = ROJO; grande.lineWidth = 3; grande.beginPath(); grande.arc(ox, oy, 16, 0, Math.PI * 2); grande.stroke();
+      grande.beginPath(); grande.arc(ox, oy, 4, 0, Math.PI * 2); grande.fillStyle = ROJO; grande.fill();
+      const t = ultimo.texto.length > 46 ? ultimo.texto.slice(0, 44) + '…' : ultimo.texto;
+      texto(grande, 'OBJETIVO', ox, oy - 26, { tam: 12, color: ROJO, negrita: true });
+      if (t) texto(grande, t, Math.max(150, Math.min(S - 150, ox)), oy + 36, { tam: 12, color: ROJO, cursiva: true });
+    }
     flecha(grande, x, y, jugador.rumbo, 12);
     texto(grande, 'yo', x + 20, y - 14, { tam: 14, color: ROJO, negrita: true, cursiva: true });
   }

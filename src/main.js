@@ -18,6 +18,7 @@ import { crearCine } from './cine.js';
 import { crearComienzo } from './comienzo.js';
 import { crearEcos } from './ecos.js';
 import { crearGuia } from './guia.js';
+import { breve } from './hud.js';
 import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
@@ -813,7 +814,7 @@ function actualizarTodo(dt, t) {
 
   audio.setOyente(camara);
   hud.actualizar(dt, t, juego.dial, juego.modo317, juego.halladas, tieneRadio);
-  plano.actualizar(jugador.estado, juego.zona, juego.porton, destino);
+  plano.actualizar(jugador.estado, juego.zona, juego.porton, destino, { objetivo: breve(objTexto || ''), halladas: juego.halladas });
   interaccion.actualizar(jugador.estado, juego.zona, juego.estado === 'jugando');
   tutorial.actualizar(dt, { pos: jugador.estado.pos, yaw: jugador.estado.yawCam, linterna: jugador.estado.linternaOn,
     dial: juego.dial, afuera: juego.afuera, tieneRadio, corriendo: jugador.estado.corriendo });
