@@ -1,3 +1,4 @@
+import { cine } from './cine.js';
 // El interior de la fábrica R9 (historia, fase 5, 29-11-2026). Entre la puerta norte de la fiesta (donde se va el doble)
 // y los pasillos que se cierran: cinco salas sin persecución, para mirar y entender a medias. Al final, el núcleo: una
 // pregunta por la radio. Después, la puerta del fondo devuelve a los pasillos y todo sigue como antes (la garganta, la
@@ -125,6 +126,14 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     if (k < 4) sangre.agregar(null, RO.x + x, 1.5, RO.z + z - 1.48, 0, 1.2 + k * 0.5, 2.6, -30 - k * 40, grupo);   // cada uno sangra más
     cubiculos.push({ x, z, k });
   }
+  // la sala de nacimiento: la cámara recorre los cinco baños, del 0313 al 0317 vacío; una respiración sin cuerpo
+  let audioR9 = null;
+  function nacimiento() {
+    const y = 1.55, zc = RO.z - 55.5;
+    const ok = cine.travelling('sala-nacimiento', 8.5, new THREE.Vector3(RO.x - 7.2, y, zc), new THREE.Vector3(RO.x + 7.2, y + 0.1, zc + 0.6),
+      (u, v) => v.set(RO.x - 7.2 + 14.4 * u, 1.1, RO.z - 61.4));
+    if (ok) setTimeout(() => audioR9?.susurro?.(1.2), 5200);
+  }
   const cuerpos = [];
   function armarCuerpos() {
     if (cuerpos.length || !cuerpoListo()) return;
@@ -155,7 +164,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     const p = jugador.pos, z = p.z - RO.z;
     // un pensamiento al entrar a cada sala (la primera vez)
     const sala = SALAS.findIndex(([z0, z1]) => z <= z0 && z > z1);
-    if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
+    if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); if (sala === 3) nacimiento(); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
     return { peligro: 0 };
   }
   const PENSAMIENTOS = [
@@ -168,6 +177,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
 
   function abrir() { est.abierta = true; puertaFondo.visible = false; const i = col.indexOf(choquePuerta); if (i >= 0) col.splice(i, 1); }
   function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien }) {
+    audioR9 = audio;
     const en = (c) => interaccion.agregar({ zona: Z, radio: 2.4, ...c });
     en({ pos: A(0, -2), etiqueta: 'mirar la cinta', accion: () => 'Bajo las sábanas hay hombres sin terminar.\nUno tiene la boca. Otro, las manos. Ninguno los ojos.' });
     en({ pos: A(3.2, -2), etiqueta: 'mirar los abrigos', accion: () => `Abrigos verdes, cada uno con un número: 0301, 0302…\nEl último que cuelga dice 03${String(17 + (juego.vueltas || 0)).padStart(2, '0')}.` });
