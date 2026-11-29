@@ -508,3 +508,13 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
 - **Probado caminando de verdad, sin teletransporte** (toma `r9_entero` de la prueba): de la entrada al núcleo.
 - **Lección:** las pruebas de R9 se teletransportaban de sala en sala y nunca detectaron el bloqueo. Toda zona nueva
   hay que recorrerla caminando.
+
+## Texturas en WebP (Claude Code, PC 1, 29-11-2026)
+- **Qué cambió:** las 51 texturas PNG de `public/assets/` pasaron a WebP (calidad 84, con alfa donde la había):
+  4.141 KB → 686 KB. El juego construido baja de 8,8 MB a 5,4 MB.
+- **Originales:** los PNG quedaron en `fuentes/texturas/` y no se publican.
+- **Cómo rehacerlo:** `python herramientas/texturas.py` convierte cualquier PNG nuevo que se deje en `public/assets/`.
+  `textura()` en `ps1.js` carga `.webp`.
+- **Probado:** capturas de antes y después (el muro de la sombra y el baño) sin diferencia visible; la misión completa y
+  `npm test` pasan.
+- **Quedó fuera a pedido del propietario:** las calcomanías y la luz pintada en los vértices.
