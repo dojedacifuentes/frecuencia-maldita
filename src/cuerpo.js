@@ -124,6 +124,7 @@ export function crearCuerpo3d() {
         H.columna.rotation.x += 0.16 * w; H.cuello.rotation.x += 0.12 * w; H.cuello.rotation.z += 0.12 * w;
         H.hombroD.rotation.x = -0.35 * w; H.codoD.rotation.x = -1.45 * w;
         H.rodillaD.rotation.x = 0.12 * w; H.cadera.position.y -= 0.02 * w;
+        H.codoD.rotation.z = Math.sin(t * 23) * 0.035 * w; H.codoI.rotation.z = Math.sin(t * 19 + 1) * 0.03 * w;   // temblor
       }
     } else if (modo === 'baila') {
       // codos arriba a la altura de la cara, rodillas al ritmo, la cadera gira
@@ -147,6 +148,18 @@ export function crearCuerpo3d() {
       H.cadera.position.y = alturaCadera - 0.1 * e;
       H.hombroI.rotation.x = -0.85 * e; H.hombroD.rotation.x = -0.85 * e; H.codoI.rotation.x = -0.2 * e; H.codoD.rotation.x = -0.2 * e;
       H.hombroI.rotation.z = -0.12 * e; H.hombroD.rotation.z = 0.12 * e;
+    } else if (modo === 'tose') {
+      // dos golpes de tos, con la mano a la boca
+      const e = suave(0, 0.15, extra) * (1 - suave(0.8, 1, extra)), golpe = Math.abs(Math.sin(extra * Math.PI * 4)) * e;
+      H.columna.rotation.x = (0.15 + 0.25 * golpe) * e; H.cabeza.rotation.x = 0.25 * golpe;
+      H.hombroD.rotation.x = -1.2 * e; H.hombroD.rotation.z = 0.25 * e; H.codoD.rotation.x = -1.6 * e;
+    } else if (modo === 'jadea') {
+      // se apoya en las rodillas a recuperar el aliento
+      const e = suave(0, 0.2, extra) * (1 - suave(0.82, 1, extra)), resp = Math.sin(t * 9) * 0.05;
+      H.columna.rotation.x = (0.5 + resp) * e; H.pecho.rotation.x = 0.12 * e; H.cabeza.rotation.x = -0.15 * e;
+      H.musloI.rotation.x = -0.3 * e; H.musloD.rotation.x = -0.3 * e; H.rodillaI.rotation.x = 0.4 * e; H.rodillaD.rotation.x = 0.4 * e;
+      H.cadera.position.y = alturaCadera - 0.07 * e;
+      H.hombroI.rotation.x = -0.7 * e; H.hombroD.rotation.x = -0.7 * e; H.codoI.rotation.x = -0.15 * e; H.codoD.rotation.x = -0.15 * e;
     } else if (modo === 'mira') {
       // se detiene en seco, rígido, con la cabeza ladeada
       H.cabeza.rotation.z = 0.28; H.cabeza.rotation.x = 0.12;

@@ -46,6 +46,7 @@ import { crearCielo } from './cielo.js';
 import { crearCostura } from './costura.js';
 import { crearFachadas } from './fachadas.js';
 import { crearEscenas } from './escenas.js';
+import { crearConciencia } from './conciencia.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -97,7 +98,7 @@ const danoTextura = jugador.figura?.estado ? crearDano(jugador.figura.malla.mate
 const dano = {
   nivel: 1,
   poner(n) { this.nivel = Math.max(0, Math.min(4, n)); danoTextura?.poner(this.nivel); if (jugador.figura?.estado) jugador.figura.estado.herida = HERIDA[this.nivel]; },
-  subir() { this.poner(this.nivel + 1); },
+  subir() { /* el cuerpo lo maneja conciencia.js según la historia */ },
 };
 dano.poner(1);
 const vomito = crearVomito(escena, audio);
@@ -467,7 +468,7 @@ function despertar() {
   for (const f of siniestro.frecuencias) f.hallada = false;
   siniestro.reiniciar(juego.vueltas);
   mision.reiniciar(juego.motivo); manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
-  dano.poner(juego.motivo === 'captura' ? dano.nivel + 1 : 1); juego.motivo = null;
+  conciencia.despertar(juego.motivo); juego.motivo = null;
   // el baño se pudre con cada vuelta
   b.luz.color.setHex([0xdfe8ff, 0xffb27a, 0xff6a5a, 0x9cff9c][Math.min(3, juego.vueltas)]);
   hud.limpiar();
@@ -598,7 +599,8 @@ function actualizarTodo(dt, t) {
   }
 
   const cercaDe317 = Math.max(0, 1 - Math.abs(juego.dial - 31.7) / 6);
-  const emisora = emisoras.actualizar(dt, tieneRadio ? juego.dial : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal });
+  const emisora = emisoras.actualizar(dt, tieneRadio ? juego.dial : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
+    capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo });
   let senal = null;
   if (juego.zona === 'ciudad' && juego.modo317 && juego.halladas < 3) {
     const x = pistas.masCercana(pj);
@@ -647,6 +649,7 @@ function actualizarTodo(dt, t) {
   cielo.actualizar(camara, pal, t, juego.zona === 'ciudad' || juego.zona === 'cerro');
   costura.actualizar(pal, juego.zona);
   escenas.actualizar(dt, t);
+  conciencia.actualizar(dt, t, peligro);
   if (juego.zona === 'ciudad') casasPareadas.actualizar(dt, pj, camara);
   post.uSombra.value.copy(pal.sombra); post.uLuz.value.copy(pal.luz);
   post.uMezcla.value = pal.mezcla; post.uSat.value = pal.saturacion; post.uContraste.value = pal.contraste;
@@ -727,7 +730,9 @@ function actualizarTodo(dt, t) {
 const costura = crearCostura(escena, ciudad);
 const casasPareadas = crearFachadas(escena, ciudad);   // las caras del casco pintadas como casas de colores (fachadas.js)
 // escenas de terror de la fase 4: la calle que regresa, la foto donde ya estás, huellas en el sanatorio, la ciudad al revés
-const escenas = crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, juego, mision, interaccion, estadoJuego, sustos });   // charcos que reflejan el horizonte y la orilla de tierra del casco
+const escenas = crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, juego, mision, interaccion, estadoJuego, sustos });
+// la conciencia: capítulos, pensamientos y el cuerpo que se deteriora con la historia (conciencia.js)
+const conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director });   // charcos que reflejan el horizonte y la orilla de tierra del casco
 
 // lo quieto de la ciudad (edificios, techos, muros, baño, bocas del metro, fachadas de los interiores) en una malla por
 // material; la radio de la repisa y el portón se mueven: quedan aparte
@@ -739,7 +744,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

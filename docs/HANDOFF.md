@@ -98,3 +98,34 @@ despertar (`escenas.reiniciar`, `casasPareadas.barajar(vueltas)`):
 - La ciudad al revés: en el cerro, con la radio en 31.7 o desde el paso 3, una copia violeta y al revés de la ciudad
   (las mismas geometrías del casco) cuelga del cielo; frase la primera vez.
 - Medido: las mismas piezas por cuadro; pruebas, recorrido y misión en verde.
+
+## Historia, fases 0–3 (Claude Code, PC 1, 29-11-2026) · rama `historia/conciencia`
+Encargo: «Rediseño integral del storytelling, las misiones y el deterioro». Referencias: `docs/STORY_BIBLE.md` (canon,
+capítulos, etapas de la conciencia, cuerpo, radio, entidades, evidencias) y `docs/MISSION_FLOW.md` (estados y
+disparadores).
+- **Fase 1 · `src/conciencia.js`.**
+  - Capítulos 0–6 deducidos del estado (rótulo `#capitulo` con la pregunta).
+  - Pensamientos (`#pensamiento`, cursiva clara) por hechos de la historia, lugares (casco, Llolleo, sanatorio,
+    cerro), quietud de 5 s, primeras emisoras, cuerpo y vómito.
+  - Cola con prioridad (los de la historia primero, los de ambiente caducan), espera de 14 s, nunca en peligro ni en la
+    persecución. `vistos` se conserva entre muertes; al morir, frases de despertar («Otra vez.»).
+- **Fase 2 · el cuerpo.**
+  - Estado 0–5: `narrativo` + (muertes ≥ 2 ? 1 : 0); maneja `dano.poner` (`dano.subir` quedó sin efecto).
+  - Tos (`tose`) desde 1, jadeo tras correr desde 2 (`jadea`), pausa para respirar desde 4, temblor de manos,
+    respiración audible (`audio.tos/jadeo/respirar`).
+  - Vómito con sangre una sola vez: el del patio tras la pieza 12 (`vomito.empezar(j, { sangre })`).
+- **Fase 3 · `src/emisoras.js`.**
+  - 13.9 (`R9`) y 94.3 (`DISIDENTE`) por capítulo, a veces contradictorias. 94.3 insinúa la puerta imposible y que hay
+    que guardar la foto: pistas del final secreto.
+  - 101.7 suma `NOTICIAS_LUEGO`; 77.3 repite el último pensamiento (`eco`).
+  - El contexto de las emisoras recibe `capitulo`, `muertes` y `eco`. El registro de `archivo` en 13.9 sigue igual.
+- **Probado** (Chrome invisible): capítulos 0→4, pensamientos, radio por capítulo, jadeo, vómito con sangre y «Otra
+  vez.» al morir. `npm test`, `capturas.mjs recorrido` (RECONSTRUCCIÓN) y la misión con captura, en verde.
+- **Pendiente** (fases 4–6 del encargo):
+  - Llolleo, «Alguien te esperaba»: teléfono en La Estrella, cartel en Los Aromos, cuaderno en Kumon, registro de la
+    estación, figura en el estero, agua de Ojos de Mar.
+  - Interiores con sentido: la cena del depto 317, la película del Cine Rex, la confesión de la capilla, la feria y el
+    metro.
+  - Ampliar R9: línea de producción, archivo de iteraciones, sala de nacimiento con baños repetidos.
+  - Registro de inconsistencias en el plano.
+  - Finales con su estado corporal. Opciones de accesibilidad.

@@ -417,12 +417,38 @@ export function crearAudio() {
     }
     setTimeout(()=>{g.disconnect();pan.disconnect();},(dur+.3)*1000);
   }
+  // tos seca (más ronca con más deterioro)
+  function tos(n = 1) {
+    const t = ctx.currentTime;
+    for (const d of [0, 0.32]) {
+      const s = fuenteRuido(false); const f = filtro('bandpass', 900 - n * 60, 1.4); const g = ganancia(0);
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.16, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22);
+      s.connect(f).connect(g).connect(salida); s.start(t + d); s.stop(t + d + 0.3);
+    }
+  }
+  // jadeo: tres respiraciones rápidas
+  function jadeo(n = 2) {
+    const t = ctx.currentTime;
+    for (let k = 0; k < 4; k++) {
+      const s = fuenteRuido(false); const f = filtro('bandpass', k % 2 ? 1300 : 700, 0.9); const g = ganancia(0); const d = k * 0.38;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.05 + n * 0.008, t + d + 0.08); g.gain.linearRampToValueAtTime(0, t + d + 0.34);
+      s.connect(f).connect(g).connect(salida); s.start(t + d); s.stop(t + d + 0.4);
+    }
+  }
+  // respiración continua (0..1): un ruido suave que entra y sale
+  let resp = null;
+  function respirar(v) {
+    if (!resp) { const s = fuenteRuido(); const f = filtro('bandpass', 650, 0.8); const g = ganancia(0); s.connect(f).connect(g).connect(salida); s.start(); resp = { g, f }; }
+    const ciclo = 0.5 + 0.5 * Math.sin(ctx.currentTime * (2.2 + v * 3));
+    resp.g.gain.setTargetAtTime(v * 0.028 * ciclo, ctx.currentTime, 0.08);
+  }
+
   function silencioAnomalo(v) {
     // No suspende el contexto: el control M y el foco siguen funcionando.
     salida.gain.setTargetAtTime(v ? 0.001 : 0.9, ctx.currentTime, 0.18);
   }
 
   return { costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
-    tecla, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada,
+    tecla, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
     lechoCiudad(v) { if (lechos.ok) { lechos.viento.gain.setTargetAtTime(0.07 * v, ctx.currentTime, 0.4); } } };
 }

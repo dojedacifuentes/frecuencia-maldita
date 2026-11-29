@@ -76,15 +76,20 @@ export function crearVomito(escena, audio) {
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(N * 3).fill(-999), vel = new Float32Array(N * 3), vivo = new Uint8Array(N);
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const puntos = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x7a7030, size: 0.07, sizeAttenuation: true }));
+  const matPuntos = new THREE.PointsMaterial({ color: 0x7a7030, size: 0.07, sizeAttenuation: true });
+  const puntos = new THREE.Points(geo, matPuntos);
   puntos.frustumCulled = false; escena.add(puntos);
   const charcoMat = new THREE.MeshLambertMaterial({ color: 0x4a4420, emissive: 0x1a1606, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+  // con sangre (una sola vez en la historia: tras huir de la pieza 12): otro color para el chorro y el charco
+  const charcoSangre = charcoMat.clone(); charcoSangre.color.setHex(0x3a0806); charcoSangre.emissive.setHex(0x1a0202);
+  let matCharco = charcoMat;
   const charcos = [];
   let sig = 0, piso = 0;
   const v = { activo: false, t: 0, dur: 3.4, lanzado: [false, false], charco: null };
   const ARCADAS = [1.05, 2.15];
 
-  function empezar(jugador) {
+  function empezar(jugador, op = {}) {
+    matPuntos.color.setHex(op.sangre ? 0x6a0a08 : 0x7a7030); matCharco = op.sangre ? charcoSangre : charcoMat;
     if (v.activo) return false;
     Object.assign(v, { activo: true, t: 0, lanzado: [false, false], jugador });
     jugador.estado.accion = { tipo: 'vomita', t: 0, dur: v.dur };
@@ -107,7 +112,7 @@ export function crearVomito(escena, audio) {
       pos[i * 3 + 1] += k * 0.004;
     }
     // el charco, delante de los pies
-    const c = new THREE.Mesh(new THREE.CircleGeometry(1, 10), charcoMat);
+    const c = new THREE.Mesh(new THREE.CircleGeometry(1, 10), matCharco);
     c.rotation.x = -Math.PI / 2; c.position.set(j.estado.pos.x + fx * 0.75, piso + 0.025, j.estado.pos.z + fz * 0.75);
     c.scale.setScalar(0.01); c.userData.crece = 0;
     escena.add(c); charcos.push(c);
