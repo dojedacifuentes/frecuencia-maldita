@@ -92,7 +92,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   }
 
   // ---------- 2 · geografía: la ciudad en una mesa
-  caja(M.metal, 7, 0.9, 7, 0, 0.45, -22, { color: 0x4a3a2e }); choque(-3.6, 3.6, -25.6, -18.4);
+  caja(M.metal, 6, 0.9, 6.4, 0, 0.45, -22, { color: 0x4a3a2e }); choque(-3.05, 3.05, -25.25, -18.75);   // 1,5 m libres a cada lado para pasar
   const maqueta = new THREE.Group(); maqueta.position.set(RO.x, 0.92, RO.z - 22); maqueta.scale.setScalar(0.05); grupo.add(maqueta);
   const matMaqueta = new THREE.MeshLambertMaterial({ color: 0xcfc6b0 });
   let maquetaArmada = false;
@@ -116,11 +116,12 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   const cubiculos = [];
   for (let k = 0; k < 5; k++) {
     const x = -7.2 + k * 3.6, z = -60;
-    caja(M.azulejo, 3.2, 3, 0.2, x, 1.5, z - 1.6, { tile: 1.2, color: [0xb0ab9c, 0xa8a090, 0x9a8a78, 0x8a6a5a, 0xb8b4a8][k] });
+    // el 0317 (el vacío, el tuyo) no tiene pared del fondo ni urinario: es el paso hacia el núcleo
+    if (k < 4) caja(M.azulejo, 3.2, 3, 0.2, x, 1.5, z - 1.6, { tile: 1.2, color: [0xb0ab9c, 0xa8a090, 0x9a8a78, 0x8a6a5a, 0xb8b4a8][k] });
     for (const sx of [-1, 1]) caja(M.azulejo, 0.2, 3, 3.2, x + sx * 1.6, 1.5, z, { tile: 1.2, color: 0xa8a294 });
     caja(M.azulejo, 3.2, 0.06, 3.2, x, 0.03, z, { tile: 1.2, color: 0x9a9a8a });
-    caja(M.metal, 0.5, 0.8, 0.35, x, 0.9, z - 1.35, { color: 0xb4b2a4 });   // el urinario
-    choque(x - 1.7, x + 1.7, z - 1.8, z - 1.5); for (const sx of [-1, 1]) choque(x + sx * 1.6 - 0.1, x + sx * 1.6 + 0.1, z - 1.6, z + 1.6);
+    if (k < 4) caja(M.metal, 0.5, 0.8, 0.35, x, 0.9, z - 1.35, { color: 0xb4b2a4 });   // el urinario
+    if (k < 4) choque(x - 1.7, x + 1.7, z - 1.8, z - 1.5); for (const sx of [-1, 1]) choque(x + sx * 1.6 - 0.1, x + sx * 1.6 + 0.1, z - 1.6, z + 1.6);
     const n = lienzo(96, 32, (g, w, h) => { g.fillStyle = '#d8d0b8'; g.fillRect(0, 0, w, h); g.fillStyle = k === 4 ? '#7a1510' : '#1a1612'; g.font = 'bold 20px monospace'; g.textAlign = 'center'; g.fillText('0' + (313 + k), w / 2, 24); });
     const cartel = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.3), new THREE.MeshBasicMaterial({ map: n })); cartel.position.set(RO.x + x, 3.25, RO.z + z + 1.7); grupo.add(cartel);
     if (k < 4) sangre.agregar(null, RO.x + x, 1.5, RO.z + z - 1.48, 0, 1.2 + k * 0.5, 2.6, -30 - k * 40, grupo);   // cada uno sangra más
@@ -225,7 +226,9 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   function objetivo(pj) {
     const z = pj.z - RO.z;
     if (est.abierta) return ['Cruza la puerta del fondo del núcleo (E). Después, corre.', A(0, -77)];
-    if (z > -66) return ['Atraviesa la fábrica R9 hasta el núcleo, al fondo. Mira lo que quieras: aquí nada te persigue.', A(0, -70)];
+    if (z > -46) return ['Atraviesa la fábrica R9 hasta el núcleo, al fondo. Mira lo que quieras: aquí nada te persigue.', A(0, -44)];
+    if (z > -61.4) return ['Los baños tapan el fondo. El 0317, el vacío, no tiene pared: entra en él y sigue.', A(7.2, -60.5)];
+    if (z > -66) return ['Detrás de los baños, la puerta del núcleo, al centro.', A(0, -67)];
     return ['La radio pregunta. Contesta «sí» (izquierda) o quédate callado (derecha) frente a la consola.', A(0, -72.6)];
   }
   const llegadas = { r9: { entrada: { x: RO.x, z: RO.z + 4.2, rumbo: Math.PI } } };

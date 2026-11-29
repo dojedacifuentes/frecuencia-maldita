@@ -498,3 +498,13 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
 - **Plano:** «recuerdo n» y «(cerrado: 3 recuerdos)».
 - **La guía del sanatorio** decía que la ficha estaba en la recepción. Está en el archivo: la segunda puerta del lado
   norte.
+
+## R9 se podía bloquear (Claude Code, PC 1, 29-11-2026) · lo encontró el propietario jugando
+- **Sala de nacimiento:** los cinco baños ocupaban todo el ancho y tapaban la puerta del núcleo, así que no se podía
+  seguir. Ahora el 0317 (el vacío) no tiene pared del fondo ni urinario y es el paso. El objetivo de esa sala dice: «Los
+  baños tapan el fondo. El 0317, el vacío, no tiene pared: entra en él y sigue». Detrás de los baños: «la puerta del
+  núcleo, al centro».
+- **Geografía:** la mesa de la maqueta dejaba 0,9 m por lado. Ahora mide 6 m y deja 1,5 m.
+- **Probado caminando de verdad, sin teletransporte** (toma `r9_entero` de la prueba): de la entrada al núcleo.
+- **Lección:** las pruebas de R9 se teletransportaban de sala en sala y nunca detectaron el bloqueo. Toda zona nueva
+  hay que recorrerla caminando.
