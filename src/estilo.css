@@ -142,3 +142,40 @@ kbd.ancha { padding: 0 .45em; }
 #cine.fuera .arriba { transform: translateY(-100%); } #cine.fuera .abajo { transform: translateY(100%); }
 @media (prefers-reduced-motion: reduce) { #cine .cine-barra { transition: none; } }
 body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine #objetivo { visibility: hidden; }
+
+/* fase 6: HUD mínimo */
+#ayuda, #tutorial { display: none !important; }
+#reloj, #dial { font-size: clamp(12px, 1.5vw, 20px); opacity: .7; transition: opacity 1.2s; }
+#dial.tenue, #barras.tenue { opacity: .12; }
+#barras { transition: opacity 1.2s; width: 10%; }
+#manchas { transition: opacity 1.5s; } #manchas.tenue { opacity: 0; }
+#inventario { top: 8%; font-size: clamp(9px, 1vw, 13px); opacity: .7; letter-spacing: .1em; }
+#objetivo { top: 3.2%; max-width: 46%; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+  font-family: Georgia, serif; font-style: italic; font-size: clamp(12px, 1.25vw, 17px); color: #e6dcc6; text-shadow: 0 0 6px #000, 0 0 2px #000;
+  transition: opacity 1.6s; opacity: .9; }
+#objetivo .obj-titulo { display: none; }
+#objetivo.oculto { opacity: 0; }
+#texto { left: 50%; right: auto; bottom: 7.5%; transform: translateX(-50%); width: min(70%, 54rem); text-align: center; font-size: calc(clamp(12px, 1.25vw, 17px) * var(--sub-tam, 1));
+  line-height: 1.35; font-weight: normal; text-shadow: 0 0 4px #000, 0 1px 2px #000; }
+#texto span { background: none; padding: 0 .2em; }
+#hud.sub-fondo #texto span { background: rgba(0, 0, 0, .62); }
+#hud.sin-subtitulos #texto { display: none; }
+#pensamiento { bottom: 17%; font-size: calc(clamp(13px, 1.35vw, 19px) * var(--sub-tam, 1)); }
+#hud.sub-fondo #pensamiento { background: rgba(0, 0, 0, .45); }
+#accion { bottom: 13.5%; background: none !important; border: 0 !important; font-size: clamp(11px, 1.1vw, 15px); opacity: .85; text-shadow: 0 0 4px #000; }
+#accion kbd, #pista kbd { font-size: .9em; padding: 0 .35em; border: 1px solid rgba(230,220,200,.55); border-radius: 3px; background: rgba(0,0,0,.35); }
+#emisora { font-size: clamp(10px, 1vw, 14px); max-width: 24%; background: none !important; border: 0 !important; text-shadow: 0 0 4px #000; }
+#minimapa { width: 9%; opacity: .55; }
+#pista { position: absolute; left: 50%; bottom: 3.2%; transform: translateX(-50%); font-size: clamp(10px, 1vw, 13px); opacity: .75;
+  letter-spacing: .06em; transition: opacity .8s; white-space: nowrap; text-shadow: 0 0 4px #000; }
+#pista.fuera { opacity: 0; }
+#aviso-mando { font-size: 12px; opacity: .7; }
+.diario { display: grid; gap: 4px; font-size: 12px; margin-bottom: 6px; }
+.diario .ahora { color: #efe5cf; } .diario .viejo { opacity: .5; text-decoration: line-through; }
+#portada .intro { font-family: Georgia, serif; font-style: italic; opacity: .85; }
+#portada button:focus-visible, .panel-final button:focus-visible, .ajustes input:focus-visible, .aj-boton:focus-visible { outline: 2px solid #b83a3a; outline-offset: 2px; }
+#ajustes-pausa.controles { display: grid !important; grid-template-columns: 1fr !important; }
+#ajustes-pausa .aj-fila { grid-template-columns: minmax(0,1fr) 110px; }
+#ajustes-pausa .aj-casilla { grid-template-columns: auto minmax(0,1fr); }
+.plano-lado { overflow-x: clip; }
+.controles .diario { grid-column: 1 / -1; }

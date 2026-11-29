@@ -19,14 +19,14 @@ const DURACION = 150;   // segundos de linterna encendida con pilas nuevas
 export function crearInventario(audio, hud) {
   const caja = document.getElementById('inventario');
   const lleva = { pilas: 0, casete: false, llave: false, foto: false, radio: false };
-  let bateria = 1, pintado = '';
+  let bateria = 1, pintado = '', encendidaAhora = false;
 
   function pintar() {
     const n = Math.ceil(bateria * 5);
     const cosas = Object.keys(OBJETOS).filter((k) => lleva[k])
       .map((k) => (k === 'pilas' && lleva.pilas > 1 ? `pilas ×${lleva.pilas}` : OBJETOS[k].nombre));
-    const html = `<div class="inv-linterna${bateria < 0.2 ? ' baja' : ''}">LINTERNA ${'▮'.repeat(n)}${'▯'.repeat(5 - n)}</div>`
-      + `<div class="inv-lleva">LLEVAS: ${cosas.length ? cosas.join(' · ') : 'nada'}</div>`;
+    // en pantalla sólo la batería, y sólo cuando importa (encendida o baja); lo que llevas está en la pausa
+    const html = (encendidaAhora || bateria < 0.2) ? `<div class="inv-linterna${bateria < 0.2 ? ' baja' : ''}">${'▮'.repeat(n)}${'▯'.repeat(5 - n)}</div>` : '';
     if (html !== pintado) { pintado = html; caja.innerHTML = html; }
   }
 
@@ -48,6 +48,7 @@ export function crearInventario(audio, hud) {
 
   // gasta la linterna; devuelve cuánto alumbra (0..1), con parpadeo cuando le queda poco
   function actualizar(dt, encendida) {
+    encendidaAhora = encendida;
     if (encendida) {
       bateria = Math.max(0, bateria - dt / DURACION);
       if (bateria <= 0 && !cambiarPilas()) {

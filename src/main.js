@@ -15,6 +15,7 @@ import { crearVoces } from './voces.js';
 import { ajustes, alCambiar, montarPanel } from './ajustes.js';
 import { crearRegistro } from './registro.js';
 import { crearCine } from './cine.js';
+import { crearComienzo } from './comienzo.js';
 import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
@@ -189,7 +190,7 @@ addEventListener('keydown', (e) => {
   teclas.add(e.code);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   // el plano: Tab o Q lo abren y lo cierran (Esc también lo cierra); mientras está abierto, el juego se detiene
-  if ((e.code === 'Tab' || e.code === 'KeyQ') && !e.repeat && juego.estado === 'jugando') { abrirPlano(!plano.abierto); return; }
+  if ((e.code === 'Tab' || e.code === 'KeyQ' || e.code === 'KeyJ') && !e.repeat && juego.estado === 'jugando') { abrirPlano(!plano.abierto, e.code === 'KeyJ'); return; }
   if (e.code === 'Escape' && plano.abierto) { abrirPlano(false); return; }
   if (e.code === 'Enter' && cine?.activa) { cine.saltar(); audio.tecla(); return; }
   if (e.code === 'Enter' && tutorial.activo) { tutorial.terminar(); audio.tecla(); return; }
@@ -222,12 +223,14 @@ addEventListener('wheel', (e) => { if (juego.estado === 'jugando' && inventario.
 function capturarRaton() { try { const r = canvas.requestPointerLock?.(); r?.catch?.(() => {}); } catch { /* el navegador no lo permite aquí */ } }
 canvas.addEventListener('click', () => { if (juego.estado === 'jugando') capturarRaton(); });
 
-function abrirPlano(v) {
+function abrirPlano(v, alDiario = false) {
   director.pausa(v);
-  if (v) document.getElementById('inventario-pausa').innerHTML = inventario.listaPausa() + alguien.listaPausa();
+  if (v) document.getElementById('inventario-pausa').innerHTML = hud.diarioHtml() + inventario.listaPausa() + alguien.listaPausa();
+  if (v && alDiario) document.querySelector('#inventario-pausa .diario')?.scrollIntoView({ block: 'start' });
+  if (!v) hud.recordarObjetivo(4);
   if (!v) document.activeElement?.blur?.();
   plano.abrir(v, jugador.estado, juego.zona);
-  plano.mostrarMini(!v);
+  plano.mostrarMini(!v && ajustes.minimapa);
   audio.tecla();
   entrada.ratonX = 0; entrada.ratonY = 0;   // que la cámara no salte al cerrarlo
   if (!v) tutorial.planoCerrado();
@@ -268,8 +271,9 @@ const director = crearDirector({escena, ciudad, camara, audio, hud, leerJuego: (
 const estadoJuego = {
   get tiempoAfuera() { return juego.tiempoAfuera; },
   get modo317() { return juego.modo317; },
-  susto(v) { juego.susto = Math.max(juego.susto, v); audio.golpe(v); audio.chirrido(); },
+  susto(v) { juego.susto = Math.max(juego.susto, v); audio.golpe(v); audio.chirrido(); mando.vibrar(Math.min(0.6, v * 0.5), 140 + v * 200); },
   capturado() {
+    mando.vibrar(0.9, 450);
     if (juego.estado !== 'jugando' || (juego.zona === 'ciudad' && mision.fase === 'revela')) return;
     juego.estado = 'captura'; juego.captura = 0;
     plano.marcarCaida(jugador.estado.pos, juego.zona);
@@ -490,7 +494,9 @@ function despertar() {
   mision.reiniciar(juego.motivo); manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
   if (juego.motivo !== 'captura') alguien.reiniciar();
   if (juego.motivo === 'captura') registro.muerte();
+  const motivoDesp = juego.motivo;
   conciencia.despertar(juego.motivo); juego.motivo = null;
+  comienzo?.alDespertar(motivoDesp);
   // el baño se pudre con cada vuelta
   b.luz.color.setHex([0xdfe8ff, 0xffb27a, 0xff6a5a, 0x9cff9c][Math.min(3, juego.vueltas)]);
   hud.limpiar();
@@ -509,6 +515,7 @@ document.getElementById('empezar').addEventListener('click', () => {
   document.getElementById('portada').hidden = true;
   hud.mostrar(true);
   despertar();
+  tutorialVisto = true; tutorial.empezar(); comienzo.despertarInicial();
   // El teclado basta para jugar. El ratón sólo se captura si se pulsa la imagen.
 });
 
@@ -653,7 +660,8 @@ function actualizarTodo(dt, t) {
   if (tieneRadio) audio.radio((emisora ? 0.4 : 1) * (0.016 + peligro * 0.32 + (1 - cercaDe317) * 0.016 + (juego.modo317 ? 0.035 : 0)),
     juego.modo317 ? 0.4 + 0.6 * (senal ?? 0.4) : cercaDe317 * 0.25, juego.dial);
   else audio.radio(0, 0, juego.dial);
-  audio.bano(enBano ? 1 : 0);
+  if (!comienzo?.enIntro) audio.bano(enBano ? 1 : 0);
+  comienzo?.actualizar(dt, enBano);
   if (peligro > 0.35) {
     juego.latidoT -= dt;
     if (juego.latidoT <= 0) { audio.latido(peligro); juego.latidoT = 1.1 - peligro * 0.75; }
@@ -740,14 +748,14 @@ function actualizarTodo(dt, t) {
       post.uDestello.value = 0;
       if (juego.desenlace === 'RECHAZO DEL PROTOCOLO') {
         juego.estado = 'epilogo'; audio.silencioAnomalo(true); hud.mostrar(false);
-        const panel = document.createElement('div'); panel.id = 'epilogo-r9';
+        const panel = document.createElement('div'); panel.id = 'epilogo-r9'; panel.className = 'panel-final';
         panel.style.cssText = 'position:absolute;inset:0;z-index:9;background:#090b0a;color:#c9c2ae;display:grid;place-content:center;text-align:center;font-family:monospace;padding:2em';
         const titulo = document.createElement('h1'); titulo.textContent = '03:18';
         const texto = document.createElement('p'); texto.textContent = 'R9 · TRANSMISIÓN INTERRUMPIDA / SUJETO NO LOCALIZADO';
         const marcas = document.createElement('p'); marcas.style.cssText = 'font-family:Georgia,serif;font-style:italic;opacity:.8'; marcas.textContent = 'Las marcas siguen ahí. El reloj dice 03:18. Nadie sabe si eso es salir.';
         texto.after?.(marcas);
         const boton = document.createElement('button'); boton.textContent = 'Volver al inicio'; boton.onclick = () => location.reload();
-        panel.append(titulo, texto, marcas, boton); document.getElementById('marco').append(panel);
+        panel.append(titulo, texto, marcas, boton); document.getElementById('marco').append(panel); setTimeout(() => boton.focus(), 50);
       } else { juego.vueltas++; juego.motivo = 'final'; despertar(); }
     }
   } else {
@@ -759,7 +767,7 @@ function actualizarTodo(dt, t) {
   plano.actualizar(jugador.estado, juego.zona, juego.porton, destino);
   interaccion.actualizar(jugador.estado, juego.zona, juego.estado === 'jugando');
   tutorial.actualizar(dt, { pos: jugador.estado.pos, yaw: jugador.estado.yawCam, linterna: jugador.estado.linternaOn,
-    dial: juego.dial, afuera: juego.afuera });
+    dial: juego.dial, afuera: juego.afuera, tieneRadio, corriendo: jugador.estado.corriendo });
 }
 
 const costura = crearCostura(escena, ciudad);   // charcos que reflejan el horizonte y la orilla de tierra del casco
@@ -776,12 +784,15 @@ r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
 
 // ajustes de la pausa (volúmenes, sacudidas, distorsión, sustos, sangre, cuerpo) y registro de partida para las pruebas
 const registro = crearRegistro(juego);
+var comienzo = crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, velo: document.getElementById('velo') });
+comienzo.registrar(interaccion);
 var cine = crearCine({ camara, jugador, registro, ajustes });   // var: el bucle puede consultarla antes de esta línea
 montarPanel(document.getElementById('ajustes-pausa'));
 document.getElementById('exportar-registro')?.addEventListener('click', () => registro.exportar());
 alCambiar((a) => {
   audio.volumenes({ voces: a.voces, ambiente: a.ambiente, cuerpo: a.cuerpo, interferencia: a.interferencia });
   vomito.visible(a.sangre); sangre.material.visible = a.sangre;
+  if (!plano.abierto && juego.estado !== 'portada') plano.mostrarMini(a.minimapa);
   dano.limite = a.cuerpoIntenso ? 5 : 2; dano.reintentar();
 });
 
@@ -795,7 +806,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

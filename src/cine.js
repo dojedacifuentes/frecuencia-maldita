@@ -11,6 +11,7 @@ export const cine = {
   empuje: (...a) => instancia?.empuje(...a) ?? false,
   orbita: (...a) => instancia?.orbita(...a) ?? false,
   travelling: (...a) => instancia?.travelling(...a) ?? false,
+  libre: (...a) => instancia?.libre(...a) ?? false,
   get activa() { return !!instancia?.activa; },
 };
 
@@ -60,6 +61,8 @@ export function crearCine({ camara, jugador, registro, ajustes }) {
         mira.set(c.x, c.y + 1.35, c.z); cam.lookAt(mira);
       });
     },
+    // una pose libre: pose(u, camara) pone la cámara como quiera (el despertar)
+    libre(id, seg, pose) { return empezar(id, seg, pose); },
     // de a hasta b, mirando a mirar(u) (un punto que también se mueve)
     travelling(id, seg, a, b, mirar) {
       return empezar(id, seg, (u, cam) => {

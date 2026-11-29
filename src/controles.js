@@ -9,10 +9,11 @@ const CONTROLES = [
   { teclas: [['Z', 'X'], ['rueda']], que: 'radio: mueve el dial hasta el número que pida el objetivo', corto: 'radio' },
   { teclas: [['E']], que: 'examinar lo raro y recoger cosas (también orinar)', corto: 'examinar' },
   { teclas: [['Tab'], ['Q']], que: 'plano de la ciudad (pausa)', corto: 'plano' },
+  { teclas: [['J']], que: 'diario: tus objetivos y lo que no cuadra', corto: null },
   { teclas: [['M']], que: 'silencio', corto: 'silencio' },
   { teclas: [['P']], que: 'pantalla completa (también el botón de la esquina)', corto: 'pantalla' },
-  { teclas: [['Enter']], que: 'saltar el tutorial', corto: null },
-  { teclas: [['mando Xbox']], que: 'por USB: palanca izq. camina, der. mira; A examinar, X linterna, Y plano, B centrar, LB/RB radio, gatillos correr, Menú entrar', corto: null },
+  { teclas: [['Enter']], que: 'saltar una escena', corto: null },
+  { teclas: [['mando']], que: 'Xbox o PlayStation: palanca izq. camina, der. mira; A/✕ examinar y aceptar, X/□ linterna, Y/△ plano, B/○ centrar y volver, LB RB / L1 R1 radio, gatillos correr, Vista/Share diario, Menú/Options saltar escena, R3 pantalla completa. Los menús se recorren con la cruceta.', corto: null },
 ];
 
 const kbd = (t) => `<kbd${t.length > 1 ? ' class="ancha"' : ''}>${t}</kbd>`;
