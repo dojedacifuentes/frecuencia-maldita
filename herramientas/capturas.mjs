@@ -1,7 +1,7 @@
 // Capturas del juego con Chrome invisible y en silencio (sirve aunque el panel del navegador esté oculto).
 // Requiere el servidor de desarrollo en http://127.0.0.1:5181.  Uso:  node herramientas/capturas.mjs
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,15 +10,16 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = join(RAIZ, 'capturas');
 mkdirSync(SALIDA, { recursive: true });
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const PUERTO = 9333;
+
 const perfil = mkdtempSync(join(tmpdir(), 'frecuencia-'));
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PUERTO}`, `--user-data-dir=${perfil}`,
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`,
   '--window-size=1280,720', '--mute-audio', '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function conectar() {
   for (let k = 0; k < 40; k++) {
     try {
+      const PUERTO = Number(readFileSync(join(perfil, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
       const lista = await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json();
       const pag = lista.find((t) => t.type === 'page');
       if (pag) return pag.webSocketDebuggerUrl;
@@ -49,6 +50,12 @@ async function foto(nombre) {
   console.log('foto', nombre);
 }
 
+process.on('exit', () => chrome.kill());
+await cdp('Runtime.enable');
+ws.addEventListener('message', (ev) => {
+  const m=JSON.parse(ev.data);
+  if(m.method==='Runtime.exceptionThrown') console.error(m.params.exceptionDetails.exception?.description);
+});
 await cdp('Page.enable');
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
 await cdp('Page.navigate', { url: 'http://127.0.0.1:5181/?mudo=1' });
@@ -58,6 +65,14 @@ for (let k = 0; k < 120; k++) {
   const listo = await cdp('Runtime.evaluate', { expression: '!!(window.__juego && document.getElementById("empezar"))', returnByValue: true });
   if (listo.result?.result?.value) break;
   if (k === 119) { console.log('el juego no cargó en 60 s'); }
+}
+if (process.argv[2] === 'recorrido') {
+  try {
+    console.log(await js(`document.getElementById('empezar').click();
+      const {verificarRecorrido}=await import('/herramientas/verificar-recorrido.js');
+      return verificarRecorrido(window.__juego);`));
+  } finally { ws.close(); chrome.kill(); }
+  process.exit(0);
 }
 await espera(800);
 await foto('00_portada');

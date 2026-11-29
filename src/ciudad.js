@@ -54,18 +54,18 @@ export function crearCiudad(escena) {
 
   // suelo y cielo
   // el asfalto, en dos paños: al norte y al sur del canal
-  const borde0 = -MITAD - 20, borde1 = MITAD + 20;
+  const borde0 = -MITAD - 1, borde1 = MITAD;
   for (const [z0, z1] of [[borde0, CANAL.z0], [CANAL.z1, borde1]]) {
     const largo = z1 - z0;
-    const asfalto = plano(LADO + 40, largo, material('t_asfalto', [(LADO + 40) / 6, largo / 6]));
+    const asfalto = plano(LADO, largo, material('t_asfalto', [(LADO) / 6, largo / 6]));
     asfalto.rotation.x = -Math.PI / 2;
     asfalto.position.z = (z0 + z1) / 2;
     grupo.add(asfalto);
   }
   sitios.canal = CANAL;
-  const cielo = new THREE.Mesh(new THREE.BoxGeometry(LADO + 60, 60, LADO + 60),
+  const cielo = new THREE.Mesh(new THREE.BoxGeometry(280, 86, 250),
     ps1Material(new THREE.MeshBasicMaterial({ map: textura('t_cielo', [10, 10]), side: THREE.BackSide, color: 0x8a8f99 })));
-  cielo.position.y = 28;
+  cielo.position.set(-46, 40, 12);
   grupo.add(cielo);
   sitios.cielo = cielo;
 

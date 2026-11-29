@@ -11,7 +11,7 @@ export const HITOS = [
   { id: 'humedal', nombre: 'OJOS DE MAR', x: -124, z: 78 },
   { id: 'cristo', nombre: 'MIRADOR DEL MAIPO', x: -66, z: 87 },
   { id: 'providencia', nombre: 'DIVINA PROVIDENCIA', x: 0, z: -44 },
-  { id: 'kumon', nombre: 'KUMON', x: -22, z: 41.3 },
+  { id: 'kumon', nombre: 'KUMON', x: -22, z: 50.44 },
 ];
 
 // Vías explícitas: el mapa, el suelo y las pruebas leen la misma topología.

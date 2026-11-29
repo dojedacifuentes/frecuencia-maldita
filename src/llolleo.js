@@ -51,18 +51,19 @@ export function crearLlolleo(escena, ciudad, suelo) {
     const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));
     q.position.set(x,y,z);q.rotation.y=ry;sector(x,z).g.add(q);impresos.push(q);return q;
   }
-  function tramo(a,b,ancho,mat=M.tierra,tono=0x555c5c) {
+  function tramo(a,b,ancho,mat=M.tierra,tono=0x555c5c,nivel=.035) {
     const distancia=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(distancia/2);
     for(let k=0;k<n;k++){
       const t0=k/n,t1=(k+1)/n,x0=a[0]+(b[0]-a[0])*t0,z0=a[1]+(b[1]-a[1])*t0,x1=a[0]+(b[0]-a[0])*t1,z1=a[1]+(b[1]-a[1])*t1;
       const y0=alturaLlolleo(x0,z0),y1=alturaLlolleo(x1,z1),l=Math.hypot(x1-x0,z1-z0);
-      caja(mat,ancho,.045,Math.hypot(l,y1-y0)+.06,(x0+x1)/2,(y0+y1)/2+.035,(z0+z1)/2,{ry:Math.atan2(x1-x0,z1-z0),rx:-Math.atan2(y1-y0,l),color:tono,tile:2});
+      caja(mat,ancho,.045,Math.hypot(l,y1-y0)+.06,(x0+x1)/2,(y0+y1)/2+nivel,(z0+z1)/2,{ry:Math.atan2(x1-x0,z1-z0),rx:-Math.atan2(y1-y0,l),color:tono,tile:2});
     }
   }
   // Borde exterior real: el jugador nunca puede caer fuera de la maqueta.
   const {x0,x1,z0,z1}=LIMITES;
   bloquear(x0-1,(z0+z1)/2,2,z1-z0+4,{bajo:true});bloquear((x0+x1)/2,z1+1,x1-x0+4,2,{bajo:true});
   bloquear((x0-58)/2,z0-1,-58-x0,2,{bajo:true});
+  bloquear(x1+1,81,2,46,{bajo:true});
   // Terreno facetado; dos paños no cubren el casco original ni el estero.
   function terreno(ax,bx,az,bz){
     const pos=[],uv=[],cols=[],step=2;
@@ -74,11 +75,11 @@ export function crearLlolleo(escena, ciudad, suelo) {
     // Paños por franja: la niebla puede recortar terreno lejano.
     const q=new THREE.Mesh(geo,M.tierra);raiz.add(q);
   }
-  terreno(-151,-58,-59,104);terreno(-58,59,58,104);
+  terreno(-151,-58,-59,-36);terreno(-151,-58,-30,104);terreno(-58,59,58,104);
   suelo.agregar('ciudad',{...LIMITES,alturaFn:alturaLlolleo});
   for(const v of [...VIAS,{ancho:5,puntos:ANILLO}])for(let i=1;i<v.puntos.length;i++){
     tramo(v.puntos[i-1],v.puntos[i],v.ancho+1.7,M.estuco,0x999888);
-    tramo(v.puntos[i-1],v.puntos[i],v.ancho,M.tierra,0x525959);
+    tramo(v.puntos[i-1],v.puntos[i],v.ancho,M.tierra,0x525959,.09);
   }
   // La Estrella: circunferencia y estrella de cinco puntas, ocho desembocaduras radiales.
   const centro=new THREE.Mesh(new THREE.CylinderGeometry(12.5,12.5,.12,32),new THREE.MeshLambertMaterial({color:0x92907d,flatShading:true}));
@@ -161,8 +162,9 @@ export function crearLlolleo(escena, ciudad, suelo) {
   copia('caballoAgua',M.metal,-111,1.8,-26,.24,3.6,.24,0,0x484b42);caja(M.metal,1.8,.18,.18,-110.3,3.5,-26,{color:0x484b42});
   cartel('VÍA DE CARGA · NO CRUZAR',-127,1.5,-24,3,.5,1.4);
   // El Sauce continúa al poniente con un segundo puente de acceso al borde ferroviario.
-  caja(M.oscuro,93,.1,5,-104.5,-.5,-33,{color:0x223f3d});
-  bloquear(-130,-33,42,5,{bajo:true});bloquear(-80,-33,42,5,{bajo:true});
+  caja(M.oscuro,93,.1,6,-104.5,-1.4,-33,{color:0x223f3d});
+  for (const z of [-36,-30]) caja(M.estuco,93,1.48,.12,-104.5,-.72,z,{color:0x635c4d});
+  bloquear(-129,-33,44,6,{bajo:true});bloquear(-79.5,-33,43,6,{bajo:true});
   caja(M.estuco,6,.35,8,-104,-.02,-33,{color:0x8a8776});
   for(const x of [-107,-101])for(let z=-37;z<-29;z+=1.3)copia('barandas',M.metal,x,.6,z,.06,1.2,.06,0,0x626c5d);
   cartel('ESTERO EL SAUCE',-100,1.4,-28.5,3.2,.6);

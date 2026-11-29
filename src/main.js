@@ -250,7 +250,7 @@ const estadoJuego = {
   get modo317() { return juego.modo317; },
   susto(v) { juego.susto = Math.max(juego.susto, v); audio.golpe(v); audio.chirrido(); },
   capturado() {
-    if (juego.estado !== 'jugando') return;
+    if (juego.estado !== 'jugando' || (juego.zona === 'ciudad' && mision.fase === 'revela')) return;
     juego.estado = 'captura'; juego.captura = 0;
     plano.marcarCaida(jugador.estado.pos, juego.zona);
     audio.golpe(1.4);
