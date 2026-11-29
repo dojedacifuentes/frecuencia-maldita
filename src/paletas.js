@@ -49,7 +49,21 @@ export const PERFILES = {
   // amenaza: rojo incandescente (persecuciones)
   amenaza: perfil({ cenit: '#1B1925', horizonte: '#4B1F24', brillo: '#B92336', fuerzaBrillo: 0.7, cielo: '#8F343A', suelo: '#4B3539',
     ambiente: '#8F343A', calle: '#D66B42', sombra: '#1B1925', luz: '#E9A86D', mezcla: 0.36, contraste: 1.12 }),
+  // R9 por dentro: una paleta por sala (producción del encargo, 29-11-2026). Cinco tonos: [fondo, medio, medio claro,
+  // acento, luz]. La niebla toma el tono medio: el color llega por la bruma y por las luces de cada sala.
+  ...Object.fromEntries(Object.entries({
+    fiesta: ['#221733', '#613D83', '#A33E79', '#D57167', '#EDAE86'],       // euforia artificial
+    produccion: ['#192725', '#36594C', '#82936E', '#A95642', '#DCA16D'],   // cuerpo y maquinaria
+    geografia: ['#142E40', '#315975', '#5E96A1', '#A7B7B4', '#D6C99D'],    // realidad artificial
+    archivo: ['#162419', '#395B35', '#7E9C55', '#A6BA74', '#D3DCA5'],      // memorias eléctricas
+    nacimiento: ['#2B343D', '#657A7B', '#A0B3AC', '#CBCDB7', '#E6DCD0'],   // esterilidad
+    nucleo: ['#21172E', '#543859', '#9D4053', '#D66B4F', '#FFC28C'],       // descomposición
+  }).map(([k, [a, b, c, d, e]]) => [k, perfil({ cenit: a, horizonte: b, brillo: d, fuerzaBrillo: 0.5, cielo: c, suelo: b, ambiente: c,
+    calle: e, sombra: a, luz: e, mezcla: 0.42, saturacion: 1.3, contraste: 1.1 })])),
 };
+// las salas de R9 en z relativo a su origen (r9.js: SALAS), con el perfil de cada una
+const SALAS_R9 = [[6, -14, 'produccion'], [-14, -30, 'geografia'], [-30, -46, 'archivo'], [-46, -66, 'nacimiento'], [-66, -78, 'nucleo']];
+const R9_Z = -300;
 
 // en la ciudad: cerca de estos lugares manda otra paleta (radio en metros; la transición dura media radio; peso)
 const LUGARES = [
@@ -81,11 +95,16 @@ export function crearPaletas() {
   let anomalia = 0, amenaza = 0, psico = 0;
 
   function destino(zona, pj) {
-    const base = zona === 'sanatorio' ? PERFILES.sanatorio : zona === 'fiesta' || zona === 'pasillos' || zona === 'r9' ? PERFILES.r9
+    const base = zona === 'sanatorio' ? PERFILES.sanatorio : zona === 'fiesta' ? PERFILES.fiesta : zona === 'r9' ? PERFILES.produccion
+      : zona === 'pasillos' ? PERFILES.nucleo
       : zona === 'ciudad' || zona === 'cerro' ? PERFILES.residencial : PERFILES.quimico;   // metro e interiores: químico
     poner(meta, base);
     if (zona === 'ciudad') {
       for (const l of LUGARES) mezclar(meta, PERFILES[l.zona], (l.peso ?? 1) * (1 - suave(l.r * 0.5, l.r, Math.hypot(pj.x - l.x, pj.z - l.z))));
+    } else if (zona === 'r9') {
+      // cada sala tiñe su tramo; en los umbrales se mezclan las dos (3 m a cada lado)
+      const z = pj.z - R9_Z;
+      for (const [z0, , nombre] of SALAS_R9) mezclar(meta, PERFILES[nombre], suave(z0 + 3, z0 - 3, z));
     } else if (zona === 'cerro') {
       mezclar(meta, PERFILES.sanatorio, suave(4, 18, pj.y - 0.15) * 0.7);   // al subir, el aire se vuelve del sanatorio
     }
