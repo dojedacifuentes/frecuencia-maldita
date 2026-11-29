@@ -1,0 +1,116 @@
+# La frecuencia muerta · 03:17 — Biblia de la historia
+
+Versión del 29-11-2026 (Claude Code, PC 1). Basada en el juego tal como existe en `main` (ed56bfb) y en el encargo
+«Rediseño integral del storytelling». Es la referencia para escribir textos, radio, pensamientos y misiones.
+
+## 1. La pregunta
+Un hombre despierta a las 03:17 en un baño público de Llolleo, sin saber quién es, en una ciudad que parece
+recordarlo mejor de lo que él se recuerda.
+- **Pregunta central:** ¿por qué esta ciudad necesita fabricar al mismo hombre todas las noches?
+- **Pregunta de fondo:** si todos mis recuerdos son de otro, ¿qué parte de mí es mía?
+
+## 2. Lo que es verdad (para quien escribe, no para el jugador)
+- **El sistema.** La ciudad, el baño, el Sanatorio de la Pendiente y la fábrica R9 son un mismo sistema.
+- **La reconstrucción.** R9 intenta reconstruir una realidad perdida con recuerdos, fotos, testimonios, fichas clínicas
+  y frecuencias de radio. Cada noche produce una nueva versión de la ciudad y del hombre.
+- **Los errores.** Cada versión tiene errores: los habitantes sin rostro, las calles que regresan, las entidades, las
+  manchas y las contradicciones de tiempo.
+- **Lo que nunca se confirma.** Si el hombre original fue un trabajador de R9, un paciente o un voluntario. Ni siquiera
+  si existió.
+- **El tiempo.** El tiempo no avanza (03:17) salvo en el final secreto (03:18).
+
+## 3. Canon que no se toca (ya implementado)
+1. **El baño.** Despierta a las 03:17 y toma la radio de la repisa.
+2. **Recuerdo 1 · la sombra.** Su sombra en el muro frente a la plaza del baño; sintonizar 71.3. Dice: «Pieza 12.
+   Sanatorio de la Pendiente». Primer vómito.
+3. **El cerro.** La boca del muro este; 137 peldaños o el ascensor (con el pasajero).
+4. **Recuerdo 2 · el sanatorio.** Ficha (planta baja) → pieza 12 (piso 2): se ve dormido; las paredes sangran. Al salir
+   viene la que gatea; huye. Vómito en el patio.
+5. **Recuerdo 3 · el baño.** Orina en el muro: la mancha toma su forma: «la ciudad era la mancha del baño». Se abre el
+   portón R9.
+6. **El final.** Fiesta de figuras sin rostro → el doble que baila → los pasillos que se cierran → final.
+7. **Finales** (`resolverDesenlace` en `director-terror.js`):
+   - **Reconstrucción:** sin foto.
+   - **Reconocimiento:** con la foto.
+   - **Rechazo del protocolo:** foto + puerta imposible + (ficha, cintas o cadáver). Se queda en **03:18**.
+8. **Morir.** Despierta en el baño sin perder lo recordado. Deterioro acumulado: el baño se pudre, el cuerpo se daña,
+   las ventanas cambian.
+
+## 4. Capítulos (lo que ve el jugador)
+
+| # | Título | Cuándo empieza (estado del juego) | Pregunta |
+|---|---|---|---|
+| 0 | El hombre desaparecido | Al despertar | ¿Qué me ocurrió? |
+| 1 | Tu sombra | Al ver la sombra en el muro (`mision.fase === 'sombra'`) | ¿Por qué mi sombra sabe algo que yo no recuerdo? |
+| 2 | Una ciudad que te recuerda | Tras el recuerdo 1 (`mision.paso === 2`, en la ciudad) | ¿Quién era yo antes de despertar? |
+| 3 | Pieza 12 | Al llegar al cerro o al sanatorio con `paso === 2` | ¿Cuál de nosotros es el verdadero? |
+| 4 | La ciudad era una mancha | `paso === 3` | ¿Estoy dentro de la ciudad o la ciudad está dentro de mí? |
+| 5 | Protocolo de nacimiento | Portón R9 abierto, fiesta o pasillos | ¿Para qué me fabricaron? |
+| 6 | 03:18 | El final | ¿Puedo dejar de repetir lo que hicieron los anteriores? |
+
+## 5. La conciencia (etapas del monólogo interior)
+Va de la mano de los capítulos:
+1. **Desconcierto** (cap. 0–1): todavía busca una explicación racional.
+2. **Reconocimiento** (cap. 2): reconoce lugares que no recuerda haber visitado.
+3. **Desconfianza** (cap. 2–3, tras la radio que anticipa o la ficha): sospecha de la radio y de sus sentidos.
+4. **Fragmentación** (cap. 3–4, tras la pieza 12): «Ese hombre tenía mi cara».
+5. **Conciencia de ser hecho** (cap. 5): «No recuerdo haber nacido. Recuerdo despertar».
+6. **Emancipación** (sólo en el final secreto): «Quiero que pase un minuto».
+
+Reglas de escritura:
+- Frases cortas, concretas y humanas, en español de Chile, sin grandilocuencia.
+- La filosofía sale de la experiencia: «Tengo frío», «Me duele la mandíbula», «Recuerdo haber comprado pan aquí».
+- Se muestran en cursiva clara, sin caja: distintas de la radio (caja a la derecha) y de los avisos (máquina de escribir).
+
+## 6. El cuerpo
+El cuerpo se deteriora porque recuerda lo que el sistema no puede procesar, no sólo porque lo atacan.
+
+| Estado | Cuándo | Cómo se nota |
+|---|---|---|
+| 0 | Al despertar | Cansado pero humano |
+| 1 | Tras la sombra | Primer vómito, tos, mano al estómago |
+| 2 | Camino al sanatorio | Abrigo sucio, encorvado, jadea después de correr |
+| 3 | Tras la pieza 12 | **Vómito con sangre** (una sola vez, en el patio), cojera, manchas rojas |
+| 4 | Tras el baño (recuerdo 3) | Marcha irregular, temblores, se detiene a recuperar el aliento |
+| 5 | En R9 | Deterioro evidente; voz sin firmeza |
+
+Las muertes suman deterioro, pero nunca bloquean ni quitan movilidad de forma injusta.
+
+## 7. La radio
+
+| Frecuencia | Quién habla | Cómo es |
+|---|---|---|
+| 13.9 | R9, la voz institucional | Clínica: «Sujeto 0317. Continúe el procedimiento» |
+| 94.3 | La voz disidente | Quizá una copia anterior: «No les digas lo que recuerdas». A veces guía, a veces contradice a 13.9. Nunca se confirman sus intenciones |
+| 31.7 | La frecuencia muerta | Revela anomalías (la lluvia sube, la señal de las manchas) |
+| 71.3 | La sombra | Su propia voz, desde una versión anterior |
+| 77.3 | El eco | Repite sus pensamientos y sus pasos; a veces los anticipa |
+| 101.7 | Noticias de ayer | Evolucionan: un desaparecido → desaparecidos que no cuadran → visto en dos lugares a la vez |
+| 66.0 | Números | Direcciones hacia lo que falta |
+
+Ninguna voz es buena o mala: las dos dicen verdades a medias.
+
+## 8. Las entidades (se insinúa, no se explica)
+
+| Entidad | Qué podría ser |
+|---|---|
+| La sombra | El residuo de una versión anterior que quiere volver a ser alguien |
+| Los Testigos | Ojos del sistema |
+| Las viejas sin rostro | Recuerdos humanos incompletos |
+| El Paraguas | Mantenimiento: detecta anomalías |
+| La Procesión | El transporte de lo que sobra de cada reconstrucción |
+| La que gatea | Una reconstrucción fallida del sanatorio |
+| Las arañas | Reparan grietas que no deberían existir |
+| Las ratas y cucarachas | Materia sobrante que prolifera |
+| El perro de mancha | La excepción: lo único que lo reconoce en todas las versiones |
+
+## 9. Evidencias
+- **Para los finales** (no cambiar las condiciones): la foto, la puerta imposible, la ficha (`archivo`), las cintas
+  (`transmision`) y el cadáver.
+- **Complementarias:** las pistas de Llolleo, la tumba, el afiche con la foto, las huellas y la ciudad al revés.
+- **Cómo se encuentran.** Un jugador atento debe poder descubrir el final secreto sin guía: la radio y los pensamientos
+  insinúan que la foto y la puerta existen.
+
+## 10. Escenas pesadillescas ya hechas
+La calle que regresa, la foto donde ya estás, las ventanas que cambian, las huellas de la copia anterior, la ciudad al
+revés, la lluvia que sube y la radio que anticipa.
