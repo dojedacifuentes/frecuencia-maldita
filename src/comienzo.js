@@ -56,7 +56,7 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
     intro = { t: 0 };
     velo.style.transition = 'none'; velo.style.opacity = '1';
     audio.bano?.(true); audio.respirar?.(0.55);
-    cine.libre('despertar', 8.5, (u, cam) => {
+    cine.libre('despertar', 6.5, (u, cam) => {
       // de casi pegado al tubo, mirando hacia abajo, al hombro del protagonista
       const k = u * u * (3 - 2 * u);
       cam.position.set(c.x + 0.4 * (1 - k) + 0.55 * k, alto - 0.25 - (alto - 1.75) * k, ini.z + 0.2 * (1 - k) + 1.45 * k);
@@ -91,7 +91,7 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
     if (intro) {
       intro.t += dt;
       if (intro.t > 1.4 && !intro.luz) { intro.luz = true; velo.style.transition = 'opacity 1.6s'; velo.style.opacity = '0'; }
-      if (intro.t > 3.6 && !intro.voz) { intro.voz = true; conciencia.pensar('¿Dónde estoy?', { ya: true, seg: 3.2 }); }
+      if (intro.t > 2.8 && !intro.voz) { intro.voz = true; conciencia.pensar('¿Dónde estoy?', { ya: true, seg: 3.2 }); }
       if (!cine.activa && intro.t > 0.5) {
         velo.style.transition = 'opacity .6s'; velo.style.opacity = '0'; audio.bano?.(false); intro = null;
         if (jugador.estado.accion?.tipo === 'jadea') jugador.estado.accion = null;   // si la saltaron, el cuerpo vuelve al jugador

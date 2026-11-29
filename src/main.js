@@ -16,6 +16,7 @@ import { ajustes, alCambiar, montarPanel } from './ajustes.js';
 import { crearRegistro } from './registro.js';
 import { crearCine } from './cine.js';
 import { crearComienzo } from './comienzo.js';
+import { crearEcos } from './ecos.js';
 import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
@@ -496,7 +497,7 @@ function despertar() {
   if (juego.motivo === 'captura') registro.muerte();
   const motivoDesp = juego.motivo;
   conciencia.despertar(juego.motivo); juego.motivo = null;
-  comienzo?.alDespertar(motivoDesp);
+  comienzo?.alDespertar(motivoDesp); ecos?.reiniciar();
   // el baño se pudre con cada vuelta
   b.luz.color.setHex([0xdfe8ff, 0xffb27a, 0xff6a5a, 0x9cff9c][Math.min(3, juego.vueltas)]);
   hud.limpiar();
@@ -586,7 +587,7 @@ function actualizarTodo(dt, t) {
     cerca.forEach(([f], i) => {
       const l = luces[i];
       l.position.copy(f.pos);
-      const parpadeo = f.falla ? (Math.sin(t * 13 + f.fase) > 0.2 || Math.random() < 0.05 ? 0.1 : 1) : 1;
+      const parpadeo = f.apagadoHasta ? 0 : f.falla ? (Math.sin(t * 13 + f.fase) > 0.2 || Math.random() < 0.05 ? 0.1 : 1) : 1;   // ecos.js apaga uno si te quedas quieto
       l.intensity = 22 * parpadeo;
       ciudad.colorFarol(f, parpadeo > 0.5 ? 0xffb566 : 0x2a1a0a);
     });
@@ -662,6 +663,7 @@ function actualizarTodo(dt, t) {
   else audio.radio(0, 0, juego.dial);
   if (!comienzo?.enIntro) audio.bano(enBano ? 1 : 0);
   comienzo?.actualizar(dt, enBano);
+  ecos?.actualizar(dt, t, { peligro });
   if (peligro > 0.35) {
     juego.latidoT -= dt;
     if (juego.latidoT <= 0) { audio.latido(peligro); juego.latidoT = 1.1 - peligro * 0.75; }
@@ -786,6 +788,7 @@ r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
 const registro = crearRegistro(juego);
 var comienzo = crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, velo: document.getElementById('velo') });
 comienzo.registrar(interaccion);
+var ecos = crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo: r9.grupo });
 var cine = crearCine({ camara, jugador, registro, ajustes });   // var: el bucle puede consultarla antes de esta línea
 montarPanel(document.getElementById('ajustes-pausa'));
 document.getElementById('exportar-registro')?.addEventListener('click', () => registro.exportar());
@@ -806,7 +809,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

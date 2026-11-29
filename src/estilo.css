@@ -141,7 +141,7 @@ kbd.ancha { padding: 0 .45em; }
 #cine .abajo span { font: 11px monospace; letter-spacing: .12em; color: #8a7f70; }
 #cine.fuera .arriba { transform: translateY(-100%); } #cine.fuera .abajo { transform: translateY(100%); }
 @media (prefers-reduced-motion: reduce) { #cine .cine-barra { transition: none; } }
-body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine #objetivo { visibility: hidden; }
+body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine #objetivo, body.en-cine #pista { visibility: hidden; }
 
 /* fase 6: HUD mínimo */
 #ayuda, #tutorial { display: none !important; }

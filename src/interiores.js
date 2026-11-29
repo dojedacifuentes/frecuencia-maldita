@@ -200,7 +200,7 @@ export function crearInteriores(escena, ciudad) {
     const haz = new THREE.Mesh(new THREE.ConeGeometry(3.4, 19, 4, 1, true), new THREE.MeshBasicMaterial({ color: 0x8a96a8, transparent: true, opacity: 0.022, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
     haz.rotation.x = -Math.PI / 2; haz.rotation.y = Math.PI / 4; haz.position.set(o.x, 4.2, (L.norte + L.sur) / 2 - 0.3); grupo.add(haz);
     const luzPantalla = new THREE.PointLight(0xc8d0e0, 6, 18, 1.2); luzPantalla.position.set(o.x, 3.2, L.norte + 2.5); grupo.add(luzPantalla);
-    Object.assign(estado.cine, { pelicula, publico, texE, texF, luzPantalla, norte: L.norte });
+    Object.assign(estado.cine, { pelicula, pantalla, publico, texE, texF, luzPantalla, norte: L.norte });
     agregar({ zona: 'cine', pos: { x: o.x, z: L.norte + 3.2 }, radio: 2.6, etiqueta: 'mirar la película', accion: () => 'Es tu vida, filmada desde atrás, en blanco y negro.\nTermina a las 03:17. Y empieza otra vez.' });
     agregar({ zona: 'cine', pos: { x: o.x, z: L.norte + 9 }, radio: 1.6, etiqueta: 'sentarte', accion: () => 'Te sientas. El de al lado te pasa una radio\nsin mirarte. Está tibia. Está en 31.7.' });
   }

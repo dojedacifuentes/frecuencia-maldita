@@ -266,3 +266,93 @@ disparadores).
   2. ajustar volúmenes de los lechos si molestan (constantes en `lechosLlolleo`);
   3. cinemática de despertar inicial, coordinada con el tutorial;
   4. tercer lote de voces, sólo si hace falta.
+
+## Fase 6 (experiencia, Claude Code, PC 1, 29-11-2026) · controles, HUD, comienzo y narrativa ambiental
+**Auditoría.** Antes, sin teclado o ratón no se podían usar:
+- la pantalla completa (P);
+- el botón «Volver al inicio» del final;
+- los ajustes y la exportación del registro en la pausa;
+- el silencio.
+
+Las indicaciones dibujaban siempre teclas. El HUD tenía texto permanente: la fila de controles abajo, «LLEVAS…», el
+objetivo largo con caja y el tutorial de siete pasos en una caja. La portada era un párrafo con instrucciones.
+
+**Controles** (`src/mando.js`, la capa de acciones):
+- **Un solo camino:** el mando se traduce a las teclas que el juego ya entiende.
+- **Menús:** la portada, la pausa (plano, diario y ajustes) y la pantalla final se recorren con la cruceta o la
+  palanca. A/✕ acepta, izquierda y derecha mueven los deslizadores, B/○ o Y/△ cierran.
+- **Botones:**
+  - Vista/Share abre el diario (`KeyJ`);
+  - Menú/Options salta las escenas (`Enter`);
+  - R3 activa la pantalla completa (`KeyP`).
+- **Detección:** el último dispositivo usado (`dispositivo()`, `glifo(accion)`) decide qué botones se dibujan: teclado,
+  Xbox o PlayStation (según el id del mando). Los genéricos usan los nombres de Xbox.
+- **Ajustes y vibración:** zona muerta, sensibilidad e inversión del eje vertical están en Ajustes. La vibración es
+  sutil (`mando.vibrar`): en los sustos y al ser atrapado.
+- **Repeticiones:** se detectan pulsaciones, no repeticiones. En los menús, la cruceta repite cada 0,22 s.
+
+**HUD mínimo** (`src/hud.js` y CSS «fase 6»):
+- **Objetivo:** una frase breve (`breve()`: hasta los dos puntos o el primer punto, sin paréntesis). Se apaga a los
+  7 s; el texto completo queda en el **diario** de la pausa (J o Vista).
+- **Dial y barras:** se atenúan cuando la radio está quieta.
+- **Recuerdos:** se ven 5 s cuando cambian.
+- **Linterna:** sólo la batería, y sólo encendida o baja.
+- **Fila de controles:** ya no se ve; los controles están en la pausa.
+- **Subtítulos:** chicos, abajo al centro, de a dos líneas por bloque, sin el sonido de máquina en cada letra. Los
+  ajustes cambian tamaño, fondo y si se muestran. El pensamiento dura lo que su voz.
+- **Interacciones:** `[A] Recoger la radio`, con el botón del dispositivo.
+
+**Comienzo** (`src/comienzo.js` y `src/tutorial.js`):
+- **Portada:** una línea («Despiertas en un baño público. Son las 03:17.»).
+- **Despertar** (6,5 s, se salta con Enter o Menú):
+  - negro, cañería y respiración;
+  - el tubo fluorescente parpadea;
+  - la cámara baja desde el tubo hasta el hombro mientras él se mira las manos;
+  - «¿Dónde estoy?».
+- **Pistas en vez de tutorial:** pistas mínimas que aparecen cuando hacen falta y se van al hacerlas (caminar, mirar,
+  radio, linterna, plano y diario, correr).
+- **Espejo real** (`Reflector`, 192×256, sólo dentro del baño). Cambia con la historia: tras la pieza 12 aparece
+  empañado con «0317» y, tras un final, deja de reflejar y dice «NO LES DIGAS».
+- **Rastros de las vueltas en el baño:**
+  - un abrigo verde colgado que no es el tuyo;
+  - rayas en la pared, una por muerte;
+  - pisadas de sangre.
+
+**Narrativa ambiental** (`src/ecos.js`): nada bloquea ni pasa durante una persecución, y hay 55 a 95 s entre un
+acontecimiento y otro.
+- **El doble** (capítulos 1 a 4, hasta 4 por vuelta):
+  - en una esquina, se va doblando si lo miras o te acercas;
+  - frente a una vitrina, cambia de postura cuando no lo miras;
+  - desde el capítulo 3, repite tu camino real de hace 45 a 75 s.
+- **La micro vacía:** pasa con las luces prendidas, una vez por capítulo desde el 2.
+- **El farol:** se apaga si te quedas quieto mirándolo.
+- **El cine:** en los capítulos 2 y 3 muestra el baño de la plaza; desde el 4, la sala de nacimiento de R9, donde
+  todavía no has estado. Es un render de la escena, no un video.
+- **El departamento:** desde el capítulo 2, la rutina interrumpida: tu abrigo mojado en la silla, dos tazas y la foto
+  enmarcada si te la sacaron.
+
+**Sin voces nuevas:** sólo se reutilizan las que hay.
+
+**Probado** con Chrome sin interfaz y un mando simulado, sin tocar el teclado:
+- entrar desde la portada;
+- el despertar;
+- caminar con la palanca;
+- abrir el diario con Vista;
+- recorrer los ajustes y mover un deslizador con la cruceta;
+- cerrar con B;
+- el aviso con el botón A.
+
+Los acontecimientos se forzaron uno por uno: esquina, vitrina, micro, farol y cine con R9. La misión, la captura, R9 y
+el final siguen pasando; `npm test` pasa 4 de 4.
+
+**Sin probar:**
+- con un mando físico;
+- en PlayStation real;
+- la vibración (el navegador sin interfaz no la tiene);
+- el doble que repite tus pasos, en una partida larga;
+- cómo se siente a una persona.
+
+**Próxima acción:**
+1. que el propietario juegue con mando y teclado;
+2. ajustar las frecuencias de los ecos;
+3. más variaciones del regreso al baño: la radio cambiada de lugar, la mancha más grande.

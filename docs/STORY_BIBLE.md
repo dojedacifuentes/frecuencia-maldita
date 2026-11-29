@@ -114,3 +114,17 @@ Ninguna voz es buena o mala: las dos dicen verdades a medias.
 ## 10. Escenas pesadillescas ya hechas
 La calle que regresa, la foto donde ya estás, las ventanas que cambian, las huellas de la copia anterior, la ciudad al
 revés, la lluvia que sube y la radio que anticipa.
+
+## Narrativa ambiental (fase 6)
+
+Principio: mostrar antes que explicar. La pregunta pasa de «¿qué ocurre en esta ciudad?» a «¿quién soy yo en lo que
+ocurre?».
+
+- **El doble no es un monstruo.** Se queda en las esquinas, mira vitrinas y, más tarde, repite lo que tú hiciste hace un
+  minuto. Parece más tranquilo que tú, más de aquí.
+- **El baño acumula pruebas de las vueltas:** un abrigo que no es el tuyo, rayas por cada muerte, pisadas, el espejo
+  empañado con tu número y, al final, un espejo que ya no te refleja.
+- **El cine anticipa.** Primero muestra donde estuviste; después, la sala de nacimiento a la que todavía no llegas.
+- **El departamento tiene una rutina interrumpida:** alguien con tu abrigo acaba de llegar, o acaba de irse.
+- **La ciudad sigue funcionando sin nadie:** una micro vacía con las luces prendidas, y un farol que se apaga cuando te
+  detienes, como si te estuviera esperando.
