@@ -440,3 +440,11 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
   marco del espejo.
 - **Se ve en las capturas:** el abrigo colgado, el cartel «SE BUSCA» junto al espejo, el cuaderno en el suelo, el doble
   en la niebla y la micro.
+
+## Fase 6, resoluciones (Claude Code, PC 1, 29-11-2026)
+- **Revisado con capturas** a 800×600, 1024×768, 1920×1080 y 2560×1080: la imagen queda siempre en 16:9, con bandas
+  negras en 4:3 y en pantalla ultraancha, y el HUD dentro. A 800×600 la pausa se recorre con su barra.
+- **Pausa reordenada:** diario y lo que llevas, después los ajustes, exportar el registro y al final la lista de controles.
+- **Subtítulos y pensamientos:** crecen algo más en pantallas grandes (máximo de 20 y 22 px; antes 17 y 19).
+- **Departamento** (cambio anterior): las tazas, el reloj y la foto quedaron sobre la mesa, no dentro, y el abrigo sobre
+  el sofá. El reloj y la foto tienen un brillo leve.

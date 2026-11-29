@@ -155,12 +155,12 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
   transition: opacity 1.6s; opacity: .9; }
 #objetivo .obj-titulo { display: none; }
 #objetivo.oculto { opacity: 0; }
-#texto { left: 50%; right: auto; bottom: 7.5%; transform: translateX(-50%); width: min(70%, 54rem); text-align: center; font-size: calc(clamp(12px, 1.25vw, 17px) * var(--sub-tam, 1));
+#texto { left: 50%; right: auto; bottom: 7.5%; transform: translateX(-50%); width: min(70%, 54rem); text-align: center; font-size: calc(clamp(12px, 1.2vw, 20px) * var(--sub-tam, 1));
   line-height: 1.35; font-weight: normal; text-shadow: 0 0 4px #000, 0 1px 2px #000; }
 #texto span { background: none; padding: 0 .2em; }
 #hud.sub-fondo #texto span { background: rgba(0, 0, 0, .62); }
 #hud.sin-subtitulos #texto { display: none; }
-#pensamiento { bottom: 17%; font-size: calc(clamp(13px, 1.35vw, 19px) * var(--sub-tam, 1)); }
+#pensamiento { bottom: 17%; font-size: calc(clamp(13px, 1.3vw, 22px) * var(--sub-tam, 1)); }
 #hud.sub-fondo #pensamiento { background: rgba(0, 0, 0, .45); }
 #accion { bottom: 13.5%; background: none !important; border: 0 !important; font-size: clamp(11px, 1.1vw, 15px); opacity: .85; text-shadow: 0 0 4px #000; }
 #accion kbd, #pista kbd { font-size: .9em; padding: 0 .35em; border: 1px solid rgba(230,220,200,.55); border-radius: 3px; background: rgba(0,0,0,.35); }
