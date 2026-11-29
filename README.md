@@ -241,6 +241,12 @@ estación, humedal, fábrica R9) y la anomalía violeta de 31.7 la contamina só
 se dibuja a 854×480 con píxeles grandes, color de 15 bits y tramado suave. La radio que anticipa: frente a la pieza 12
 y al volver al baño, la radio dice con tu voz lo que estás por hacer. No agrega piezas al dibujo (se mide igual).
 
+### Fase 2: paletas nuevas, cielo de color y temblor PS1
+Colores recomendados por ChatGPT (petróleo y ámbar, nostalgia verdosa, verde institucional, contaminación química,
+melancolía oceánica, apocalipsis térmico, violeta hipnagógico, psicodelia). Todo se ajusta en `src/paletas.js`. Cielo
+con brillo en el horizonte (`cielo.js`), sombras frías y luces cálidas, sin negros absolutos, temblor de vértices y
+grano leve. Violeta, rojo y psicodelia sólo llegan con acontecimientos que ya existen.
+
 ## Peso
 Unos 7 MB en total (`npm run build` → `dist/`): código ~900 KB, protagonista 3D 633 KB, la que gatea 720 KB, imágenes y
 texturas ~4 MB, trocitos de video 0,3 MB. El sonido no pesa: se genera en vivo.

@@ -42,6 +42,7 @@ import { crearDano, crearVomito } from './dano.js';
 import { crearMision, DIAL_SOMBRA } from './mision.js';
 import { juntarQuietas } from './lote.js';
 import { crearPaletas } from './paletas.js';
+import { crearCielo } from './cielo.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -72,8 +73,10 @@ escena.add(luzDeCalle);
 
 const audio = crearAudio();
 const paletas = crearPaletas();   // la luz y el color de cada zona (paletas.js)
+const cielo = crearCielo(escena);   // cielo de color con brillo en el horizonte (cielo.js)
 const hud = crearHud(audio);
 const ciudad = crearCiudad(escena);
+ciudad.sitios.cielo.visible = false;   // el cielo viejo (una caja gris) lo reemplaza cielo.js
 ciudad.sitios.bano.radio = equiparBano(ciudad.grupo, ciudad.sitios.bano);
 const canal = crearCanal(escena, ciudad);   // antes que los detalles: así nada de la calle cae al agua
 const lugares = crearLugares(escena, ciudad);   // pasaje y sitio eriazo (también antes que los detalles)
@@ -626,15 +629,23 @@ function actualizarTodo(dt, t) {
   const objetivoNiebla = nieblaExtra + (juego.modo317 ? nz.densidad * 0.84 : nz.densidad + (juego.zona === 'ciudad' ? Math.min(0.02, juego.vueltas * 0.006) : 0));
   escena.fog.density += (objetivoNiebla - escena.fog.density) * Math.min(1, dt * 2);
   // la paleta de la zona: niebla, cielo, luces y el tono de la pantalla; la anomalía violeta sólo cuando la historia la pide
-  const anomaliaPedida = (juego.modo317 ? 0.22 : 0) + juego.halladas * 0.025 + mision.anomalia
-    + (juego.zona === 'sanatorio' && sanatorio.depurar.s.caza !== 'dormida' ? 0.25 : 0) + (juego.estado === 'final' ? 0.35 : 0) + juego.susto * 0.15;
-  const pal = paletas.actualizar(dt, juego.zona, pj, anomaliaPedida);
+  // violeta: la frecuencia y lo sobrenatural · rojo: la amenaza · psicodelia: los momentos de máxima intensidad
+  const enCaza = juego.zona === 'sanatorio' && sanatorio.depurar.s.caza !== 'dormida';
+  const pal = paletas.actualizar(dt, juego.zona, pj, {
+    anomalia: (juego.modo317 ? 0.42 : 0) + juego.halladas * 0.03 + mision.anomalia + juego.susto * 0.15,
+    amenaza: Math.max(enCaza ? 0.5 : 0, peligro * 0.45, juego.estado === 'captura' ? 0.55 : 0),
+    psico: (mision.fase === 'revela' ? 0.45 : 0) + (juego.estado === 'final' ? 0.6 : 0),
+  });
   const propia = juego.zona === 'ciudad' || juego.zona === 'cerro' || juego.zona === 'sanatorio';
-  escena.fog.color.lerp(propia ? pal.niebla : nz.color, Math.min(1, dt * 3)); escena.background.copy(escena.fog.color);
+  escena.fog.color.lerp(propia ? pal.horizonte : nz.color, Math.min(1, dt * 3)); escena.background.copy(escena.fog.color);
   hemi.color.copy(pal.cielo); hemi.groundColor.copy(pal.suelo); ambiente.color.copy(pal.ambiente); luzDeCalle.color.copy(pal.calle);
+  luces.forEach((l) => l.color.copy(pal.calle));   // los faroles, del acento de la zona (sodio, rosado, químico…)
+  lluvia.material.color.copy(pal.luz).lerp(pal.horizonte, 0.35);
+  cielo.actualizar(camara, pal, t, juego.zona === 'ciudad' || juego.zona === 'cerro');
   post.uSombra.value.copy(pal.sombra); post.uLuz.value.copy(pal.luz);
   post.uMezcla.value = pal.mezcla; post.uSat.value = pal.saturacion; post.uContraste.value = pal.contraste;
-  post.uOnda.value = Math.max(0, pal.anomalia - 0.18) * 4;
+  post.uOnda.value = Math.max(0, pal.anomalia - 0.18) * 4 + pal.psico * 1.5;
+  post.uPsico.value = pal.psico;
 
   post.uCroma.value = juego.susto * 1.6;
   post.uRasgado.value = juego.susto * 0.035;
@@ -717,7 +728,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

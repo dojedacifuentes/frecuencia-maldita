@@ -12,6 +12,7 @@ const vertice = /* glsl */`
     vUv = uv; vEdad = uTiempo - aInicio; vSem = aSemilla; vCols = aCols; vAsp = aAspecto;
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mvPosition;
+    if (gl_Position.w > 0.0) { vec2 rejilla = vec2(480.0, 270.0); gl_Position.xy = floor(gl_Position.xy / gl_Position.w * rejilla + 0.5) / rejilla * gl_Position.w; }   // tiembla con el muro
     #include <fog_vertex>
   }`;
 const fragmento = /* glsl */`

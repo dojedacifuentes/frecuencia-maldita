@@ -42,3 +42,23 @@ Sigue `docs/PROMPT-DIRECCION-ARTE.md`. Hecho:
   `capturas.mjs recorrido` (hasta RECONSTRUCCIÓN) y la misión completa, en verde.
 Siguiente: fase 2 del prompt (props compartidos y reglas), luego la costura casco–Llolleo (fase 3).
 Ojo: el servidor de Codex quedó encendido en 5181 (copia en Documents\ChatGPT\…\llolleo); probé en 5182.
+
+## Dirección de arte · fase 2 (Claude Code, PC 1, 28-11-2026)
+Paletas nuevas recomendadas por ChatGPT a la propietaria (prompt «Rediseño cromático PS1»). Sólo visual: sin cambios
+de mapa, misiones ni entidades.
+- `src/paletas.js` (ÚNICO lugar para ajustar colores): perfiles `residencial` (petróleo y ámbar), `plaza` (nostalgia
+  verdosa), `sanatorio` (verde institucional y rojo), `quimico` (pasajes, interiores y metro), `humedal` (océano con
+  horizonte rosado), `r9` (apocalipsis térmico), `anomalia` (violeta hipnagógico), `psicodelia` y `amenaza` (rojo).
+  Cada perfil: cenit, horizonte (= color de niebla), brillo del horizonte y su fuerza, tonos de luz (normalizados al
+  brillo original: cambian el color, no oscurecen), sombra/luz de pantalla, mezcla, saturación y contraste. `LUGARES`
+  define qué paleta manda cerca de cada sitio de la ciudad.
+- `src/cielo.js`: cúpula que sigue a la cámara (horizonte = niebla, cenit, franja incandescente), sólo en ciudad y
+  cerro; la caja gris vieja (`ciudad.sitios.cielo`) queda oculta.
+- `src/ps1.js`: separación de tonos (sombras frías, luces cálidas), sin negros absolutos, psicodelia (giro de tono en
+  bandas), grano leve y temblor de vértices PS1 en `THREE.ShaderChunk.project_vertex` (grilla 480×270; `sangre.js` lo
+  copia). Para quitarlo: `GRILLA_TEMBLOR` o borrar ese reemplazo.
+- `main.js`: pedidos de color por acontecimientos que ya existen: violeta (31.7, recuerdos, revelaciones, sustos), rojo
+  (persecución del sanatorio, peligro de la sombra, captura), psicodelia (la sombra que habla, la mancha del baño, el
+  final). Los 6 faroles toman el acento de la zona; la lluvia, el tono de la luz.
+- Medido: mismas piezas y triángulos que antes (el cielo es 1 pieza). Pruebas, recorrido y misión en verde.
+Siguiente: fase 3 (costura casco–Llolleo) y materiales (variación de hormigón, pavimento mojado, ventanas cálidas).
