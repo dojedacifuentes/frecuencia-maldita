@@ -38,7 +38,7 @@ respecto del texto en pantalla: «03:17» se dice «tres diecisiete».
 
      | Fuente | Tratamiento |
      |---|---|
-     | Pensamiento | Seco y cercano. |
+     | Pensamiento | Nuboso, como dentro de la cabeza: sin agudos (corte en 3,9 kHz), un doble tenue (chorus) y una cola corta de eco. Desde el 29-11, a pedido del propietario. |
      | 94.3 | Banda de 320 a 3200 Hz, algo de aspereza y eco corto. |
      | R9 | Eco metálico corto y compresión fuerte. |
      | Noticias | Banda de AM. |
