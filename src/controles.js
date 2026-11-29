@@ -6,10 +6,11 @@ const CONTROLES = [
   { teclas: [['R']], que: 'volver a mirar hacia donde apunta el personaje', corto: null },
   { teclas: [['Shift']], que: 'correr', corto: 'correr' },
   { teclas: [['F']], que: 'linterna (frena a la sombra; las pilas se gastan)', corto: 'linterna' },
-  { teclas: [['Z', 'X'], ['rueda']], que: 'radio: busca 31.7', corto: 'radio' },
+  { teclas: [['Z', 'X'], ['rueda']], que: 'radio: mueve el dial hasta el número que pida el objetivo', corto: 'radio' },
   { teclas: [['E']], que: 'examinar lo raro y recoger cosas (también orinar)', corto: 'examinar' },
   { teclas: [['Tab'], ['Q']], que: 'plano de la ciudad (pausa)', corto: 'plano' },
   { teclas: [['M']], que: 'silencio', corto: 'silencio' },
+  { teclas: [['P']], que: 'pantalla completa (también el botón de la esquina)', corto: 'pantalla' },
   { teclas: [['Enter']], que: 'saltar el tutorial', corto: null },
 ];
 

@@ -15,6 +15,7 @@ import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
 import { pintarControles } from './controles.js';
+import { crearPantallaCompleta } from './pantalla.js';
 import { crearPistas } from './pistas.js';
 import { crearInteraccion } from './interaccion.js';
 import { crearEmisoras, FRECUENCIAS } from './emisoras.js';
@@ -41,6 +42,7 @@ import { crearMision, DIAL_SOMBRA } from './mision.js';
 import { juntarQuietas } from './lote.js';
 
 pintarControles();
+crearPantallaCompleta();
 
 const canvas = document.getElementById('lienzo');
 const { renderer, dibujar, post } = crearRender(canvas);
