@@ -8,7 +8,7 @@ export function crearRegistro(juego) {
   if (!r || r.version !== 1) r = nuevo();
   function nuevo() {
     return { version: 1, inicio: new Date().toISOString(), segundosJugados: 0, capitulos: [], objetivos: [], muertes: 0,
-      frecuencias: [], lugares: [], evidencias: [], cinematicasOmitidas: [], finales: [], errores: [] };
+      frecuencias: [], lugares: [], evidencias: [], acontecimientos: [], cinematicasOmitidas: [], finales: [], errores: [] };
   }
   const agregar = (lista, v) => { if (v != null && !r[lista].includes(v)) { r[lista].push(v); guardarPronto(); } };
   let pendiente = false;
@@ -34,6 +34,8 @@ export function crearRegistro(juego) {
     muerte() { r.muertes++; guardarPronto(); },
     final(desenlace) { r.finales.push({ desenlace, minuto: Math.round(r.segundosJugados / 60) }); guardarPronto(); },
     omitida(id) { r.cinematicasOmitidas.push(id); guardarPronto(); },
+    // acontecimientos ambientales vistos (ecos.js): cuál y en qué minuto
+    acontecimiento(id) { (r.acontecimientos ||= []).push({ id, minuto: Math.round(r.segundosJugados / 60) }); guardarPronto(); },
     datos: () => r,
     exportar() {
       const b = new Blob([JSON.stringify({ ...r, exportado: new Date().toISOString() }, null, 1)], { type: 'application/json' });

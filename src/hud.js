@@ -20,6 +20,7 @@ export function crearHud(audio) {
   let objActual = null, objVisible = 0, dialQuieto = 0, ultimaFrec = null, ultimasHalladas = -1, manchasT = 0;
   let cola = [], actual = null;
   const diario = [];   // objetivos, del más nuevo al más viejo (texto completo)
+  let mantener = null;   // () => true mientras una voz grabada siga diciendo el subtítulo (main.js)
 
   alCambiar((a) => {
     hud.style.setProperty('--sub-tam', a.subTam);
@@ -71,7 +72,7 @@ export function crearHud(audio) {
         actual.n = n;
         texto.innerHTML = actual.t.slice(0, n).split('\n').map((l) => `<span>${l}</span>`).join('\n');
       }
-      if (actual.vida > actual.t.length / 30 + actual.segundos) { actual = null; texto.innerHTML = ''; }
+      if (actual.vida > actual.t.length / 30 + actual.segundos && !(cola.length === 0 && mantener?.())) { actual = null; texto.innerHTML = ''; }
     }
   }
 
@@ -98,6 +99,6 @@ export function crearHud(audio) {
   }
   function mostrar(v) { hud.hidden = !v; }
   function limpiar() { cola = []; actual = null; texto.innerHTML = ''; }
-  return { decir, actualizar, mostrar, limpiar, objetivo, recordarObjetivo, diarioHtml, senalNivel, marcasDial,
+  return { mantenerMientras: (f) => { mantener = f; }, decir, actualizar, mostrar, limpiar, objetivo, recordarObjetivo, diarioHtml, senalNivel, marcasDial,
     get hablando() { return !!actual || cola.length > 0; } };
 }

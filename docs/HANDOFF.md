@@ -406,3 +406,16 @@ el final siguen pasando; `npm test` pasa 4 de 4.
 - **La cinta reacciona a la foto:** si entras a la línea de producción con la foto, se detiene, suena un golpe y el
   protagonista piensa «La estaban esperando». `main.js` le pasa `foto` a `r9.actualizar`.
 - **Probado:** el recorrido de R9 con la foto llega a RECONOCIMIENTO, y hay captura de la consola.
+
+## Fase 6, sincronía y registro (Claude Code, PC 1, 29-11-2026)
+- **El subtítulo dura lo que la voz** (`hud.mantenerMientras`): un texto del HUD no se borra mientras suena una voz
+  grabada que no sea un pensamiento (finales, núcleo, teléfono, anticipos).
+- **El registro de partida anota los acontecimientos vistos** (`acontecimientos`: id y minuto): `doble:esquina`,
+  `doble:vitrina`, `doble:pasos`, `micro` y `farol`.
+- **El doble aparece sólo a la vista:** `despejado(x, z)` lanza un rayo desde la cámara al elegir el lugar. No cuentan
+  lo invisible, lo transparente ni los grupos de copias. Así ya no aparece detrás de un quiosco.
+- **Probado:**
+  - el doble que repite tus pasos: rastro simulado, aparece en la calle y lo anota el registro;
+  - el farol y la micro;
+  - misión, captura y mando simulado; `npm test` pasa 4 de 4.
+- **Por mirar jugando:** que el doble de los pasos se distinga bien a 15–40 m entre autos y lluvia.
