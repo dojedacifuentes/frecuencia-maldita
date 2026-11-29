@@ -12,12 +12,16 @@ export const cine = {
   orbita: (...a) => instancia?.orbita(...a) ?? false,
   travelling: (...a) => instancia?.travelling(...a) ?? false,
   libre: (...a) => instancia?.libre(...a) ?? false,
+  alejarse: (...a) => instancia?.alejarse(...a) ?? false,
   get activa() { return !!instancia?.activa; },
 };
 
 const suave = (u) => u * u * (3 - 2 * u);
 
-export function crearCine({ camara, jugador, registro, ajustes }) {
+// después de los momentos fuertes, unos segundos de silencio (el ambiente baja; la respiración y la voz siguen)
+const SILENCIO_TRAS = { pieza12: 5, 'vomito-sangre': 6, 'sala-nacimiento': 5, sombra: 3, mancha: 4 };
+
+export function crearCine({ camara, jugador, registro, ajustes, audio }) {
   const capa = document.createElement('div');
   capa.id = 'cine'; capa.hidden = true;
   capa.innerHTML = '<div class="cine-barra arriba"></div><div class="cine-barra abajo"><span>Enter: saltar</span></div>';
@@ -34,6 +38,8 @@ export function crearCine({ camara, jugador, registro, ajustes }) {
   function terminar(omitida) {
     if (!actual) return;
     if (omitida) registro?.omitida(actual.id);
+    const s = SILENCIO_TRAS[actual.id];
+    if (s && audio) { audio.atenuar(true); clearTimeout(api._silencio); api._silencio = setTimeout(() => audio.atenuar(false), s * 1000); }
     actual = null; capa.classList.add('fuera'); document.body.classList.remove('en-cine'); setTimeout(() => { if (!actual) capa.hidden = true; }, 400);
     jugador.reiniciarSeguimiento?.();
   }
@@ -59,6 +65,15 @@ export function crearCine({ camara, jugador, registro, ajustes }) {
         const a = r0 + THREE.MathUtils.degToRad(-grados / 2 + grados * suave(u));
         cam.position.set(c.x + Math.sin(a) * radio, c.y + alto, c.z + Math.cos(a) * radio);
         mira.set(c.x, c.y + 1.35, c.z); cam.lookAt(mira);
+      });
+    },
+    // plano general: la cámara se aleja hacia atrás y arriba del protagonista, mirando lo que tiene delante (llegadas)
+    alejarse(id, seg = 6, atras = 8, arriba = 4.5, lejos = 30) {
+      const c = jugador.estado.pos.clone(), r = jugador.estado.rumbo || 0, fx = Math.sin(r), fz = Math.cos(r);
+      return empezar(id, seg, (u, cam) => {
+        const k = suave(u);
+        cam.position.set(c.x - fx * (1.6 + atras * k), c.y + 1.7 + arriba * k, c.z - fz * (1.6 + atras * k));
+        mira.set(c.x + fx * (6 + lejos * k), c.y + 1.2 + arriba * 0.6 * k, c.z + fz * (6 + lejos * k)); cam.lookAt(mira);
       });
     },
     // una pose libre: pose(u, camara) pone la cámara como quiera (el despertar)

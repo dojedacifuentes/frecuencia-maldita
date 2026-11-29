@@ -373,3 +373,15 @@ el final siguen pasando; `npm test` pasa 4 de 4.
 - **Rendimiento del espejo:** el `Reflector` vuelve a dibujar la escena entera. Ahora sólo lo hace cuando el espejo
   está en cuadro, y un cuadro sí y otro no. Medido en el baño, mirando el espejo: 694 → 511 llamadas por cuadro
   (sin espejo, 358; en la calle, unas 410).
+
+## Fase 6, cine (Claude Code, PC 1, 29-11-2026)
+- **Tres cinemáticas nuevas** (`cine.js`):
+  - **La sombra:** un empuje lento de cara al muro, cuando deja de copiarte (`mision.js`).
+  - **Llegada al cerro:** plano general con `alejarse`; la cámara se va hacia atrás y arriba, mirando el cerro.
+  - **Llegada a la fiesta:** un travelling entre los que bailan, hasta el doble junto a la puerta norte.
+
+  Las dos llegadas se ven una vez por partida (`primerasVisitas` en `main.js`). Todas se saltan con Enter / Menú.
+- **Silencio después de los momentos fuertes** (`SILENCIO_TRAS` en `cine.js`): el ambiente baja unos segundos al
+  terminar las escenas de la pieza 12, el vómito con sangre, la sala de nacimiento, la sombra y la mancha.
+- **Pruebas:** `__ver` y `__caminar` saltan cualquier escena antes de mover al jugador. Las llegadas se fotografiaron;
+  misión, captura, R9, final y la partida con el mando simulado siguen pasando.

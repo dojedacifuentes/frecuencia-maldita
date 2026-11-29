@@ -181,6 +181,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
         if (m.fase === 'sombra' && tieneRadio && Math.abs(juego.dial - DIAL_SOMBRA) < 0.25 && d < 12 && juego.estado === 'jugando') {
           m.fase = 'revela'; m.t = 0; juego.dial = DIAL_SOMBRA;
           audio.pulsos3(); estadoJuego.susto(0.6); hud.limpiar(); hud.decir('La sombra deja de copiarte.', 2.5);
+          cine.empuje('sombra', 3.2, 0.7, 0.02);   // una pausa, de cara al muro, antes de la revelación
         }
       } else {
         m.t += dt;

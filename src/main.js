@@ -170,6 +170,7 @@ const faroPorton = columnaDeLuz(ciudad.sitios.porton.position.x, ciudad.sitios.p
 siniestro.frecuencias.forEach((f, i) => plano.revelar(i));
 hud.marcasDial([...FRECUENCIAS, DIAL_SOMBRA]);
 let tutorialVisto = false;   // una vez por partida
+const primerasVisitas = new Set();   // cinemáticas de llegada ya vistas (cerro, fiesta)
 
 // faroles: sólo los 6 más cercanos tienen luz real (como hacían los juegos de la época)
 const luces = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffa64d, 22, 14, 1.2); escena.add(l); return l; });
@@ -664,6 +665,16 @@ function actualizarTodo(dt, t) {
   if (!comienzo?.enIntro) audio.bano(enBano ? 1 : 0);
   comienzo?.actualizar(dt, enBano);
   ecos?.actualizar(dt, t, { peligro });
+  // la primera llegada al cerro y a la fiesta, con un plano que muestra el lugar (una vez por partida)
+  if (juego.estado === 'jugando' && !cine?.activa && !primerasVisitas.has(juego.zona)) {
+    if (juego.zona === 'cerro') { primerasVisitas.add('cerro'); cine.alejarse('llegada-cerro', 6.5, 9, 6, 40); }
+    else if (juego.zona === 'fiesta') {
+      primerasVisitas.add('fiesta');
+      const z = fiesta.zona, x = z.entrada.x;
+      cine.travelling('llegada-fiesta', 7, new THREE.Vector3(x, 2.8, z.entrada.z - 1), new THREE.Vector3(x + 1.2, 2.0, z.zNorte + 9),
+        (u, v) => v.set(x, 1.4 + 0.3 * (1 - u), z.zNorte + 2.2));   // entre los que bailan, hasta el doble junto a la puerta norte
+    }
+  }
   if (peligro > 0.35) {
     juego.latidoT -= dt;
     if (juego.latidoT <= 0) { audio.latido(peligro); juego.latidoT = 1.1 - peligro * 0.75; }
@@ -789,7 +800,7 @@ const registro = crearRegistro(juego);
 var comienzo = crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, velo: document.getElementById('velo') });
 comienzo.registrar(interaccion);
 var ecos = crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo: r9.grupo });
-var cine = crearCine({ camara, jugador, registro, ajustes });   // var: el bucle puede consultarla antes de esta línea
+var cine = crearCine({ camara, jugador, registro, ajustes, audio });   // var: el bucle puede consultarla antes de esta línea
 montarPanel(document.getElementById('ajustes-pausa'));
 document.getElementById('exportar-registro')?.addEventListener('click', () => registro.exportar());
 alCambiar((a) => {
