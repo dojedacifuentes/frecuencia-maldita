@@ -343,6 +343,9 @@ export function crearLugares(escena, ciudad) {
 
   // ================= los nichos del muro: la ciudad no tiene salida, y el muro del oeste está lleno de tumbas
   const NX = -58, NZ0 = -28, NZ1 = 30, ANCHO_N = 0.95, FILAS = 3;
+  // pasos abiertos en el muro (fase 3 de arte): ahí empalman las calles de Llolleo con las del casco
+  const PASOS = [[-28.5, -21.5], [-14.5, -7.5], [7.5, 14.5]];
+  const enPaso = (z) => PASOS.some(([a, b]) => z > a && z < b);
   ciudad.sitios.nichos = { x: NX, z0: NZ0, z1: NZ1 };
   const columnasN = Math.floor((NZ1 - NZ0) / ANCHO_N);
   const totalN = columnasN * FILAS;
@@ -358,6 +361,7 @@ export function crearLugares(escena, ciudad) {
   let nf = 0, idxN = 0;
   for (let c = 0; c < columnasN; c++) for (let f = 0; f < FILAS; f++) {
     const z = NZ0 + ANCHO_N / 2 + c * ANCHO_N, y = 0.55 + f * 0.86;
+    if (enPaso(z)) continue;
     dummyN.position.set(NX + 0.31, y, z); dummyN.rotation.set(0, 0, 0); dummyN.updateMatrix(); marcos.setMatrixAt(idxN, dummyN.matrix);
     dummyN.position.set(NX + 0.63, y, z); dummyN.rotation.set(0, Math.PI / 2, 0); dummyN.updateMatrix(); lapidas.setMatrixAt(idxN, dummyN.matrix);
     idxN++;
@@ -366,12 +370,15 @@ export function crearLugares(escena, ciudad) {
       flores.setMatrixAt(nf, dummyN.matrix); flores.setColorAt(nf, new THREE.Color(colores[nf % colores.length])); nf++;
     }
   }
-  flores.count = nf;
+  flores.count = nf; marcos.count = lapidas.count = idxN;
   grupo.add(marcos, lapidas, flores);
-  ciudad.colisiones.push({ x0: NX - 0.5, x1: NX + 0.85, z0: NZ0, z1: NZ1 });
+  // el choque, por tramos (entre los pasos)
+  { let z0 = NZ0; for (const [a, b] of PASOS) { if (a > z0) ciudad.colisiones.push({ x0: NX - 0.5, x1: NX + 0.85, z0, z1: a }); z0 = Math.max(z0, b); }
+    if (z0 < NZ1) ciudad.colisiones.push({ x0: NX - 0.5, x1: NX + 0.85, z0, z1: NZ1 }); }
   // velas encendidas en algunos nichos
   const velasN = [];
   for (let k = 0; k < 9; k++) {
+    if (enPaso(NZ0 + 3 + k * 6.1)) continue;
     const v = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.05), new THREE.MeshBasicMaterial({ color: 0xffb040, fog: false }));
     v.position.set(NX + 0.78, 0.35 + (k % 3) * 0.86, NZ0 + 3 + k * 6.1); grupo.add(v); velasN.push(v);
   }

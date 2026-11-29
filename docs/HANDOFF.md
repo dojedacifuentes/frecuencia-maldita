@@ -62,3 +62,15 @@ de mapa, misiones ni entidades.
   final). Los 6 faroles toman el acento de la zona; la lluvia, el tono de la luz.
 - Medido: mismas piezas y triángulos que antes (el cielo es 1 pieza). Pruebas, recorrido y misión en verde.
 Siguiente: fase 3 (costura casco–Llolleo) y materiales (variación de hormigón, pavimento mojado, ventanas cálidas).
+
+## Dirección de arte · fase 3, costura (Claude Code, PC 1, 28-11-2026)
+- `src/lugares.js`: el muro de nichos (x = -58) tiene tres pasos abiertos (`PASOS`: z -28,5..-21,5, -14,5..-7,5 y
+  7,5..14,5) donde llegan Diego Portales, Divina Providencia y la calle del 11; el choque va por tramos. Probado a pie:
+  por los pasos se cruza al otro lado, y en el resto el muro detiene.
+- `src/costura.js`: 120 charcos en calles del casco y de Llolleo que reflejan el horizonte y el brillo de la paleta de
+  la zona (una malla de copias), y manchas de tierra y barro que cruzan la orilla oeste y sur del casco (otra malla).
+- `src/plano.js`: el casco ya no se dibuja como un cuadrado cerrado (muro sólo al norte y al este).
+- Medido: ≤ 344 piezas por cuadro en las vistas de prueba. Pruebas y recorrido en verde.
+Pendiente de la fase 3: bordes blandos en las manzanas de la orilla (casas bajas con antejardín) sin mover las
+fachadas que usan otras cosas; variación de texturas (hormigón, pavimento mojado de verdad, ventanas cálidas).
+Fase 4: escenas de la tabla del prompt (calle que regresa, ventanas que cambian, afiche, huellas, ciudad duplicada).

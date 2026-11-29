@@ -134,9 +134,9 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
       texto(g, 'CANAL', aPx(-30, 0)[0], (ay + by) / 2, { tam: 12, negrita: true });
       texto(g, 'PUENTE', (px0 + px1) / 2 + 34, (ay + by) / 2, { tam: 11 });
     }
-    // el muro del borde
+    // el muro del borde: sólo al norte y al este (al oeste y al sur la ciudad sigue en Llolleo)
     const [x0, y0] = aPx(-LADO / 2, -LADO / 2), [x1, y1] = aPx(LADO / 2, LADO / 2);
-    g.strokeStyle = TINTA; g.lineWidth = 4; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    g.strokeStyle = TINTA; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.lineTo(x1, y1); g.stroke();
     // impreso
     const [ps, pys] = aPx(sit.plazaSur.x, sit.plazaSur.z), [pc, pyc] = aPx(sit.plazaCentro.x, sit.plazaCentro.z);
     texto(g, 'PLAZA DEL BAÑO', ps, pys - lado * 0.36, { tam: 10 });

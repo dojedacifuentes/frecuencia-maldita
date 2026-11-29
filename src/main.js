@@ -43,6 +43,7 @@ import { crearMision, DIAL_SOMBRA } from './mision.js';
 import { juntarQuietas } from './lote.js';
 import { crearPaletas } from './paletas.js';
 import { crearCielo } from './cielo.js';
+import { crearCostura } from './costura.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -642,6 +643,7 @@ function actualizarTodo(dt, t) {
   luces.forEach((l) => l.color.copy(pal.calle));   // los faroles, del acento de la zona (sodio, rosado, químico…)
   lluvia.material.color.copy(pal.luz).lerp(pal.horizonte, 0.35);
   cielo.actualizar(camara, pal, t, juego.zona === 'ciudad' || juego.zona === 'cerro');
+  costura.actualizar(pal, juego.zona);
   post.uSombra.value.copy(pal.sombra); post.uLuz.value.copy(pal.luz);
   post.uMezcla.value = pal.mezcla; post.uSat.value = pal.saturacion; post.uContraste.value = pal.contraste;
   post.uOnda.value = Math.max(0, pal.anomalia - 0.18) * 4 + pal.psico * 1.5;
@@ -718,6 +720,8 @@ function actualizarTodo(dt, t) {
     dial: juego.dial, afuera: juego.afuera });
 }
 
+const costura = crearCostura(escena, ciudad);   // charcos que reflejan el horizonte y la orilla de tierra del casco
+
 // lo quieto de la ciudad (edificios, techos, muros, baño, bocas del metro, fachadas de los interiores) en una malla por
 // material; la radio de la repisa y el portón se mueven: quedan aparte
 juntarQuietas(ciudad.grupo, [ciudad.sitios.bano.radio, ciudad.sitios.porton]);
@@ -728,7 +732,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

@@ -247,6 +247,10 @@ melancolía oceánica, apocalipsis térmico, violeta hipnagógico, psicodelia). 
 con brillo en el horizonte (`cielo.js`), sombras frías y luces cálidas, sin negros absolutos, temblor de vértices y
 grano leve. Violeta, rojo y psicodelia sólo llegan con acontecimientos que ya existen.
 
+### Fase 3: la costura entre el casco y Llolleo
+Tres pasos abiertos en el muro de nichos donde empalman las calles; charcos que reflejan el color del horizonte en toda
+la ciudad y una orilla de tierra que rompe el borde recto del asfalto (`costura.js`); el plano ya no muestra un cuadrado.
+
 ## Peso
 Unos 7 MB en total (`npm run build` → `dist/`): código ~900 KB, protagonista 3D 633 KB, la que gatea 720 KB, imágenes y
 texturas ~4 MB, trocitos de video 0,3 MB. El sonido no pesa: se genera en vivo.
