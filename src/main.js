@@ -609,7 +609,7 @@ function actualizarTodo(dt, t) {
     peligro = c.peligro; nieblaExtra = c.niebla || 0;
     audio.setFiesta(0, 200);
   } else if (juego.zona === 'r9') {
-    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces }).peligro;
+    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces, foto: inventario.lleva.foto }).peligro;
     audio.setFiesta(0.12, 260);   // la música de la fiesta, apagada, a través de los muros
   } else if (juego.zona === 'sanatorio') {
     peligro = sanatorio.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas).peligro;
