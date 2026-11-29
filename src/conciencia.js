@@ -24,17 +24,14 @@ export const CAPITULOS = [
 
 // pensamientos al quedarse quieto, por etapa de la conciencia (1 desconcierto … 5 conciencia de ser hecho)
 const QUIETO = {
-  1: ['¿Dónde estoy?', 'Tengo la ropa húmeda.', 'No recuerdo haber entrado aquí.', '¿Por qué nadie ha venido a buscarme?',
-    'Debo haber perdido el conocimiento.', 'Tengo frío.', 'Conozco esta calle. Creo.'],
-  2: ['He estado aquí antes.', 'Sé lo que hay al final de esta calle.', '¿Cómo puedo recordarlo si nunca vine?',
-    'Alguien me esperaba.', 'Esa ventana debería estar en otro piso.', 'Tengo hambre, pero pensar en comida me da náuseas.',
-    'Me duele la mandíbula.', 'Creo que tenía un perro.'],
-  3: ['La radio no me está guiando. Está comprobando algo.', '¿Por qué esa voz sabe lo que voy a hacer?',
-    'La calle no cambió. Cambié yo de lugar.', '¿Y si la sombra no me sigue? Quizá soy yo quien la sigue.',
-    'No sé cuál de las dos voces quiero creer.', 'Quisiera sentarme un momento.'],
-  4: ['Ese hombre tenía mi cara.', 'No parecía sorprendido de verme.', '¿Cuál de los dos despertó primero?',
-    'Mi cuerpo recuerda cosas que yo no.', '¿Cuántas veces he tenido este pensamiento?', 'Quizá recordar sea una forma de obedecer.',
-    'Si él dormía, ¿quién estaba soñando?', 'Me gustaría volver a casa. Aunque no exista.'],
+  1: ['¿Dónde estoy?', 'No recuerdo haber entrado aquí.', 'La radio dice 03:17. No avanza.',
+    'Este abrigo verde me queda perfecto. No recuerdo haberlo comprado.', 'Conozco esta calle. Creo.'],
+  2: ['Alguien me esperaba.', 'En la radio buscan a un hombre con abrigo verde.\nMiro el mío.',
+    'Mi sombra señaló el cerro. Las sombras no señalan.', 'Creo que tenía un perro.'],
+  3: ['La radio no me está guiando. Está comprobando algo.', 'Una voz en 13.9 me dice «sujeto».\nOtra en 94.3 me dice que no les crea.',
+    'Quisiera sentarme un momento.'],
+  4: ['Ese hombre tenía mi cara.', '¿Cuál de los dos despertó primero?', 'La ficha decía 0317. Y en el baño, la misma hora.',
+    'Me gustaría volver a casa. Aunque no exista.'],
   5: ['No recuerdo haber nacido. Recuerdo despertar.', '¿Y si nunca hubo un antes?', '¿Quién decidió que esta era mi cara?',
     'Quizá esta ciudad no está vacía. Todavía no termina de existir.', '¿Soy un hombre que recuerda, o un recuerdo que cree ser un hombre?',
     'Si me hicieron para repetir una decisión, ¿puedo tomar otra?'],
@@ -226,10 +223,10 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     cuerpo(dt, peligro);
     // quieto
     quieto = jugador.estado.velocidad > 0 ? 0 : quieto + dt;
-    if (quieto > 5 && juego.estado === 'jugando' && !cola.length && espera <= 0) {
+    if (quieto > 9 && juego.estado === 'jugando' && !cola.length && espera <= 0) {   // menos seguido: sólo si te quedas quieto un rato
       const lista = QUIETO[e].filter((x) => !vistos.has(x));
       if (lista.length) pensar(lista[Math.floor(Math.random() * lista.length)]);
-      quieto = -8;
+      quieto = -40;
     }
     // mostrar: nunca en peligro ni en persecución; los de ambiente esperan su turno
     const caza = juego.zona === 'sanatorio' && sanatorio.depurar.s.caza !== 'dormida';

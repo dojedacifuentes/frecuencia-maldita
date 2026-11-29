@@ -469,3 +469,13 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
   - a los 75 s, el protagonista piensa una pista concreta del próximo recuerdo;
   - a los 150 s, una pista con más detalle (la frecuencia 71.3, la boca del muro este, la ficha y la pieza 12, los
     urinarios, el puente).
+
+## Fase 6, más orientación y menos relleno (Claude Code, PC 1, 29-11-2026) · el propietario: «poco indicativo, cuesta encontrar la ficha, diálogos genéricos»
+- **`breve()` ya no borra el lugar.** Sólo quita los paréntesis de teclas, de minimapa y «(n/3)», y «pulsa E». Ejemplo:
+  «Busca tu ficha en el ARCHIVO (planta baja, segunda puerta del norte)».
+- **Marca del objetivo en el mundo** (`marcaObjetivo` y `ponerMarca` en `main.js`): una columna roja tenue con una luz
+  que late, sobre el punto exacto que da `objetivoActual`. Adentro (sanatorio, interiores, metro, R9) mide lo que la
+  pieza, en el piso donde estás; afuera es alta. Se apaga al llegar y durante las escenas.
+- **Pensamientos:** se recortaron los genéricos («Tengo la ropa húmeda», «Me duele la mandíbula», «¿Cuántas veces he
+  tenido este pensamiento?»…). Los que quedan nombran cosas de esta historia: 03:17, el abrigo verde, la sombra que
+  señala, las dos voces de la radio, la ficha 0317. Salen sólo tras 9 s quieto, y como mucho uno cada 40 s.

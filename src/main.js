@@ -167,6 +167,28 @@ const faros = siniestro.frecuencias.map((f) => {
   // en la vereda, al costado de la mancha: se ve desde la calle y no la tapa
   return columnaDeLuz(f.pos.x + n.x * 0.7 + n.z * 1.9, f.pos.z + n.z * 0.7 - n.x * 1.9, 0xff2a14);
 });
+// la marca del objetivo: una columna roja tenue y una luz que late sobre el lugar exacto adonde hay que ir.
+// Afuera es alta (se ve de lejos); adentro, del alto de la pieza. Se apaga al llegar.
+const marcaObjetivo = new THREE.Group();
+{
+  const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.32, 1, 8, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xff3a1e, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+  const luz = new THREE.PointLight(0xff4a2a, 3, 6, 1.6);
+  marcaObjetivo.add(haz, luz); marcaObjetivo.userData = { haz, luz }; marcaObjetivo.visible = false; escena.add(marcaObjetivo);
+}
+function ponerMarca(destino, pj, t) {
+  const adentro = !['ciudad', 'cerro'].includes(juego.zona);
+  const ok = destino && juego.estado === 'jugando' && !['fiesta', 'pasillos'].includes(juego.zona) && !cine?.activa;
+  const d = ok ? Math.hypot(destino.x - pj.x, destino.z - pj.z) : 0;
+  marcaObjetivo.visible = !!ok && d > 1.6 && (adentro || d < 80);
+  if (!marcaObjetivo.visible) return;
+  const alto = adentro ? 2.6 : 30, { haz, luz } = marcaObjetivo.userData;
+  const piso = adentro ? pj.y - 0.15 : 0;   // adentro, en el piso donde estás (el objetivo ya apunta a la escalera si es otro piso)
+  marcaObjetivo.position.set(destino.x, piso, destino.z);
+  haz.scale.set(1, alto, 1); haz.position.y = alto / 2;
+  haz.material.opacity = 0.22 + 0.14 * Math.sin(t * 3.2);
+  luz.position.y = Math.min(2.2, alto); luz.intensity = 2.2 + 1.2 * Math.sin(t * 3.2);
+}
 const faroPorton = columnaDeLuz(ciudad.sitios.porton.position.x, ciudad.sitios.porton.position.z + 2, 0xdfe8ff);
 siniestro.frecuencias.forEach((f, i) => plano.revelar(i));
 hud.marcasDial([...FRECUENCIAS, DIAL_SOMBRA]);
@@ -668,6 +690,7 @@ function actualizarTodo(dt, t) {
     else jugador.estado.linterna.intensity = 45 * Math.max(0.03, luz);
   }
   const [objTexto, destino] = objetivoActual(pj, enBano);
+  ponerMarca(destino, pj, t);
   hud.objetivo(objTexto);
   if (tieneRadio) audio.radio((emisora ? 0.4 : 1) * (0.016 + peligro * 0.32 + (1 - cercaDe317) * 0.016 + (juego.modo317 ? 0.035 : 0)),
     juego.modo317 ? 0.4 + 0.6 * (senal ?? 0.4) : cercaDe317 * 0.25, juego.dial);

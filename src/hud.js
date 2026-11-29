@@ -6,8 +6,8 @@ import { ajustes, alCambiar } from './ajustes.js';
 // el objetivo en pantalla: con el lugar (dónde ir), sin paréntesis ni instrucciones de teclas («pulsa E»)
 export function breve(t) {
   if (!t) return '';
-  let s = t.replace(/\s*\([^)]*\)/g, '').replace(/[:,]?\s*(acércate[^.]*y\s+)?pulsa\s+\S+\.?/gi, '.').replace(/\s+([.,;:])/g, '$1').replace(/\.\.+/g, '.').trim();
-  if (s.length > 140) { const corte = s.lastIndexOf('. ', 140); s = corte > 40 ? s.slice(0, corte + 1) : s.slice(0, 138) + '…'; }
+  let s = t.replace(/\s*\((?:E|Tab|Q|Shift|F|Z|X|\d\/3|[^)]*(?:pulsa|flecha|minimapa|tecla|luz roja)[^)]*)\)/gi, '').replace(/[:,]?\s*(?:acércate[^.]*?)?\s*(?:y\s+)?pulsa\s+\S+\.?/gi, '.').replace(/\s+([.,;:])/g, '$1').replace(/\.\.+/g, '.').trim();
+  if (s.length > 170) { const corte = s.lastIndexOf('. ', 170); s = corte > 40 ? s.slice(0, corte + 1) : s.slice(0, 168) + '…'; }
   return s;
 }
 
