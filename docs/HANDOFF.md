@@ -13,3 +13,6 @@ Desde llolleo: npm ci, npm test, npm run build, npm run dev. Vite usa http://127
 3. Pendiente: patio y ala quemada, azotea y subterráneo.
 4. Pendiente: piloto cromático y revisión visual.
 5. Pendiente: pruebas finales y comprobar la preview de esta rama.
+
+## Fase 1 · desde f647aaa
+Chrome en localhost:5181 tras empezar y caminar con teclado: es3d=true, figura.malla.isSkinnedMesh=true. Capturas locales ignoradas en capturas/00*.png. GLB: HTTP 200 model/gltf-binary, 648448 bytes; rig: HTTP 200 application/json, 104696 bytes. SHA-256 idénticos local/producción (2e84cc58… y de594cca…). No se reprodujo el fallback. Frente a da8db10 la cámara, rig, material, animaciones y post son iguales. Restaurado color 0x46515a y densidad .05 originales del casco. Próximo: geometría del borde y ruta jugable.

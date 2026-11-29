@@ -50,7 +50,7 @@ const canvas = document.getElementById('lienzo');
 const { renderer, dibujar, post } = crearRender(canvas);
 const escena = new THREE.Scene();
 const NIEBLAS = {
-  ciudad: { color: new THREE.Color(0x53656a), densidad: 0.033 },
+  ciudad: { color: new THREE.Color(0x46515a), densidad: 0.05 },
   fiesta: { color: new THREE.Color(0x2a0707), densidad: 0.045 },
   pasillos: { color: new THREE.Color(0x1a0303), densidad: 0.07 },
   metro: { color: new THREE.Color(0x0c0e0c), densidad: 0.055 },
