@@ -16,6 +16,7 @@ import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
 import { pintarControles } from './controles.js';
 import { crearPantallaCompleta } from './pantalla.js';
+import { crearMando } from './mando.js';
 import { crearPistas } from './pistas.js';
 import { crearInteraccion } from './interaccion.js';
 import { crearEmisoras, FRECUENCIAS } from './emisoras.js';
@@ -161,6 +162,7 @@ escena.add(lluvia);
 
 // ---- entrada
 const entrada = { adelante: 0, lado: 0, giro: 0, correr: false, ratonX: 0, ratonY: 0 };
+const mando = crearMando({ entrada, plano });   // mando de Xbox por USB o Bluetooth (mando.js)
 const teclas = new Set();
 addEventListener('keydown', (e) => {
   teclas.add(e.code);
@@ -482,6 +484,7 @@ let tiempoJuego = 0;
 function cuadro() {
   requestAnimationFrame(cuadro);
   const dt = Math.min(0.05, reloj.getDelta());
+  mando.actualizar(dt);
   tiempoJuego += dt;
   if (!plano.abierto) actualizarTodo(dt, tiempoJuego);   // con el plano abierto, todo se detiene
   dibujar(escena, camara, tiempoJuego);
@@ -699,7 +702,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

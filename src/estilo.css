@@ -101,3 +101,9 @@ kbd.ancha { padding: 0 .45em; }
 #pantalla:hover, #pantalla:focus-visible { opacity: 1; }
 #pantalla[hidden] { display: none; }
 #marco:fullscreen { background: #000; }
+
+/* aviso del mando (se va solo) */
+#aviso-mando { position: absolute; right: 12px; top: 12px; z-index: 20; pointer-events: none; font: 12px "Courier New", monospace;
+  color: var(--papel); background: rgba(0, 0, 0, .65); border: 1px solid rgba(232, 226, 208, .35); padding: 6px 10px;
+  transition: opacity .6s; }
+#aviso-mando.fuera { opacity: 0; }

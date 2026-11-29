@@ -12,6 +12,7 @@ const CONTROLES = [
   { teclas: [['M']], que: 'silencio', corto: 'silencio' },
   { teclas: [['P']], que: 'pantalla completa (también el botón de la esquina)', corto: 'pantalla' },
   { teclas: [['Enter']], que: 'saltar el tutorial', corto: null },
+  { teclas: [['mando Xbox']], que: 'por USB: palanca izq. camina, der. mira; A examinar, X linterna, Y plano, B centrar, LB/RB radio, gatillos correr, Menú entrar', corto: null },
 ];
 
 const kbd = (t) => `<kbd${t.length > 1 ? ' class="ancha"' : ''}>${t}</kbd>`;
