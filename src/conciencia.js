@@ -220,7 +220,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
   function actualizar(dt, t, peligro = 0) {
     const pj = jugador.estado.pos;
     const cap = capitulo();
-    if (juego.estado === 'jugando' && cap !== capituloVisto && peligro < 0.45) { capituloVisto = cap; mostrarCapitulo(cap); espera = Math.max(espera, 5.5); }
+    if (juego.estado === 'jugando' && cap !== capituloVisto && peligro < 0.45 && !cine.activa) { capituloVisto = cap; mostrarCapitulo(cap); espera = Math.max(espera, 5.5); }
     const e = etapa(cap);
     if (juego.estado === 'jugando') { hechos(e); lugares(pj, e); lugaresAparte(pj); emisoras(); }
     cuerpo(dt, peligro);
@@ -239,7 +239,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     for (const p of cola) p.edad += dt;
     for (let i = cola.length - 1; i >= 0; i--) if (!cola[i].ya && (cola[i].edad > 40 || cola.length > 4)) cola.splice(i, 1);
     const listo = cola.length && (cola[0].ya ? espera <= 8.5 : espera <= 0);
-    if (listo && mostrando <= 0 && peligro < 0.45 && !caza && juego.estado === 'jugando') {
+    if (listo && mostrando <= 0 && peligro < 0.45 && !caza && juego.estado === 'jugando' && !hud.hablando) {   // nunca encima de un subtítulo
       const p = cola.shift(); mostrar(p.texto, p.seg); espera = 14;
     }
   }

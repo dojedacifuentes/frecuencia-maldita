@@ -356,3 +356,20 @@ el final siguen pasando; `npm test` pasa 4 de 4.
 1. que el propietario juegue con mando y teclado;
 2. ajustar las frecuencias de los ecos;
 3. más variaciones del regreso al baño: la radio cambiada de lugar, la mancha más grande.
+
+## Fase 6, ajustes (Claude Code, PC 1, 29-11-2026)
+- **Textos que no se pisan:**
+  - el rótulo de capítulo espera a que termine la escena;
+  - los pensamientos no salen encima de un subtítulo (`hud.hablando`);
+  - al despertar ya no hay letrero («03:17. Hay una luz ámbar…»). En las vueltas siguientes sólo dice «03:17.»: las
+    vueltas se cuentan con las rayas de la pared.
+- **El baño cambia más:** la radio aparece girada o corrida en la repisa según la vuelta, sin salir del alcance de la
+  mano.
+- **Ecos con un pensamiento breve, una sola vez:**
+  - «Ese abrigo es igual al mío» la primera vez que ves al doble;
+  - «Por ahí pasé yo. Hace un minuto» cuando repite tus pasos;
+  - la micro vacía tiene el suyo;
+  - «Se apagó cuando me detuve» para el farol.
+- **Rendimiento del espejo:** el `Reflector` vuelve a dibujar la escena entera. Ahora sólo lo hace cuando el espejo
+  está en cuadro, y un cuadro sí y otro no. Medido en el baño, mirando el espejo: 694 → 511 llamadas por cuadro
+  (sin espejo, 358; en la calle, unas 410).

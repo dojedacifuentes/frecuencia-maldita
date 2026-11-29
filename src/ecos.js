@@ -77,6 +77,7 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     bus = { z, x: -dir * 70, dir, v: 10 };
     micro.position.set(bus.x, 0, z); micro.rotation.y = dir > 0 ? 0 : Math.PI; micro.visible = true;
     audio.costa?.('tren', { x: pj.x, y: 1, z }, 0);
+    conciencia.pensar('Una micro a esta hora. Vacía.\nCon las luces prendidas, como esperando a alguien.', { id: 'micro' });
     return true;
   }
 
@@ -151,7 +152,7 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     if (farol && (moviendo || reloj > farol.hasta)) { farol.f.apagadoHasta = 0; farol = null; }
     if (!farol && quieto > 3.5 && juego.zona === 'ciudad' && juego.estado === 'jugando' && conciencia.capitulo() >= 1 && Math.random() < dt * 0.4) {
       const f = ciudad.faroles.filter((x) => x.pos.distanceTo(pj) < 30 && x.pos.distanceTo(pj) > 4 && mirado(x.pos, 50, true)).sort((a, b) => a.pos.distanceTo(pj) - b.pos.distanceTo(pj))[0];
-      if (f) { farol = { f, hasta: reloj + 9 }; f.apagadoHasta = Infinity; audio.chirrido?.(); }
+      if (f) { farol = { f, hasta: reloj + 9 }; f.apagadoHasta = Infinity; audio.chirrido?.(); conciencia.pensar('Se apagó cuando me detuve.', { id: 'farol' }); }
     }
 
     // ---------------- el doble
@@ -161,6 +162,7 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     if (ev) {
       ev.t += dt;
       const d = doble, p = d.malla.position, dist = Math.hypot(p.x - pj.x, p.z - pj.z), visto = mirado({ x: p.x, y: 1.2, z: p.z }, 16);
+      if (visto && !ev.notado) { ev.notado = true; conciencia.pensar('Ese abrigo es igual al mío.', { id: 'doble:abrigo' }); if (ev.tipo === 'pasos') conciencia.pensar('Por ahí pasé yo.\nHace un minuto.', { id: 'doble:pasos', ya: true }); }
       if (ev.tipo === 'esquina') {
         if (!ev.va && (dist < 16 || (visto && (ev.mirado = (ev.mirado || 0) + dt) > 2.5))) { ev.va = true; ev.giro = Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2; d.malla.rotation.y += ev.giro; }
         if (ev.va) { const r = d.malla.rotation.y; p.x += Math.sin(r) * 1.5 * dt; p.z += Math.cos(r) * 1.5 * dt; d.posar('camina', ev.t * 5, t); ev.fuera = (ev.fuera || 0) + (visto ? 0 : dt); if (ev.fuera > 1.2 || ev.t > 14) esconder(); }
