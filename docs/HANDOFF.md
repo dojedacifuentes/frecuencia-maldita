@@ -385,3 +385,16 @@ el final siguen pasando; `npm test` pasa 4 de 4.
   terminar las escenas de la pieza 12, el vómito con sangre, la sala de nacimiento, la sombra y la mancha.
 - **Pruebas:** `__ver` y `__caminar` saltan cualquier escena antes de mover al jugador. Las llegadas se fotografiaron;
   misión, captura, R9, final y la partida con el mando simulado siguen pasando.
+
+## Fase 6, objetos que reaparecen (Claude Code, PC 1, 29-11-2026)
+- **En el baño, al despertar después de haberlos encontrado en Llolleo** (`comienzo.js`, según
+  `alguien.depurar.halladas`):
+  - el cuaderno de Kumon, abierto en el suelo con sus sumas que dan 317;
+  - el cartel «SE BUSCA» de Los Aromos, pegado por dentro.
+
+  Ambos se pueden mirar y dan un pensamiento breve.
+- **En el departamento:** el reloj con tus iniciales que perdiste en la feria está en la mesa (`ecos.js`).
+- **La puerta con candado** frente a la plaza aparece abierta desde la tercera vuelta si nadie la abrió (`main.js`):
+  «Nadie tenía la llave. Alguien la abrió desde adentro». La foto sigue adentro (`puerta.estado.sola` y `fotoDada` en
+  `examinar.js`), así que no se pierde el camino a los finales.
+- **Probado:** objetos, puerta, misión, captura, R9 y final; `npm test` pasa 4 de 4.

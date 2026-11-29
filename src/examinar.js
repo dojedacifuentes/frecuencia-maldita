@@ -153,10 +153,12 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     zona: 'ciudad', pos: puerta.pos, radio: 2.6,
     etiqueta: () => (puerta.estado.abierta ? 'mirar adentro' : lleva.llave ? 'abrir el candado con la llave' : 'revisar la puerta'),
     accion: () => {
+      // la puerta que se abrió sola (main.js, desde la tercera vuelta): la foto sigue ahí si nadie la sacó
+      if (puerta.estado.abierta && puerta.estado.sola && !puerta.estado.fotoDada) { puerta.estado.fotoDada = true; audio.rechinar(); return `Nadie tenía la llave. Alguien la abrió desde adentro.\nRadios en 31.7. Sobre la silla, la foto.\n${inventario.dar('foto')}`; }
       if (puerta.estado.abierta) return 'Radios encendidas en el suelo, todas en 31.7.\nYa no hay nada más.';
       if (!lleva.llave) { audio.golpe(0.3); return 'Tiene un candado nuevo,\nen una ciudad donde todo está podrido.\nNecesitas una llave.'; }
       lleva.llave = false;
-      puerta.abrir();
+      puerta.abrir(); puerta.estado.fotoDada = true;
       audio.rechinar();
       return `Adentro, cientos de radios encendidas, todas en 31.7.\nSobre una silla hay una foto.\n${inventario.dar('foto')}`;
     },
