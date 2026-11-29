@@ -129,3 +129,30 @@ disparadores).
   - Ampliar R9: línea de producción, archivo de iteraciones, sala de nacimiento con baños repetidos.
   - Registro de inconsistencias en el plano.
   - Finales con su estado corporal. Opciones de accesibilidad.
+
+## Historia, fase 4 (Claude Code, PC 1, 29-11-2026) · «Alguien te esperaba» · `src/alguien.js`
+- **Siete pistas optativas** en Llolleo (ninguna bloquea; aparecen desde el capítulo 2):
+  - un teléfono que suena en Plaza La Estrella (-79, 20): «Te esperamos. No tardes esta vez»;
+  - un cartel de búsqueda en Los Aromos (-70, 38.2) que cambia al mirarlo dos veces;
+  - un cuaderno olvidado frente a Kumon (-21.2, 51.4): sumas que dan 317. No se atribuye nada al local;
+  - el libro de pasajeros de la ex estación (-108, -15.5), con un tren sin vías;
+  - un hombre de abrigo verde en el estero (-99, -40) cuyo reflejo está en otra parte; se va si te acercas;
+  - el agua de Ojos de Mar, que refleja una pieza con una mesa para dos;
+  - un letrero del sanatorio en Los Geranios.
+
+  Todas quedan marcadas en el plano.
+- **Inconsistencias:** cada pista anota una en el registro de la pausa (`listaPausa`, junto a lo que llevas), con el
+  número de pruebas guardadas pero sin decir cuáles faltan. Con 3 o más pistas, la cena del departamento cambia y
+  aparecen pensamientos que atan cabos.
+- **Interiores reescritos** sin tocar sus condiciones (`reescribir` sobre `interaccion.depurar`):
+  - la mesa del departamento;
+  - la película del Cine Rex: desde el capítulo 3, la admisión voluntaria, sin confirmar;
+  - la confesión, con su número de confesión;
+  - las radios de la feria (el reloj con sus iniciales);
+  - los nichos (iteraciones rayadas y uno vacío con su nombre);
+  - el columpio, triste;
+  - el tren del metro («CARGA R9 · SUJETOS 0301–0340»).
+- **Probado:** cada pista, el registro, la cena; misión, captura, recorrido y pruebas en verde.
+- **Pendiente** (fase 5 del encargo): ampliar R9 (línea de producción, archivo de iteraciones, sala de nacimiento con
+  baños repetidos), el estado del cuerpo en cada final, la frase de emancipación del final secreto y opciones de
+  accesibilidad (destellos, cuerpo).

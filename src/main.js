@@ -47,6 +47,7 @@ import { crearCostura } from './costura.js';
 import { crearFachadas } from './fachadas.js';
 import { crearEscenas } from './escenas.js';
 import { crearConciencia } from './conciencia.js';
+import { crearAlguien } from './alguien.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -214,7 +215,7 @@ canvas.addEventListener('click', () => { if (juego.estado === 'jugando') captura
 
 function abrirPlano(v) {
   director.pausa(v);
-  if (v) document.getElementById('inventario-pausa').innerHTML = inventario.listaPausa();
+  if (v) document.getElementById('inventario-pausa').innerHTML = inventario.listaPausa() + alguien.listaPausa();
   plano.abrir(v, jugador.estado, juego.zona);
   plano.mostrarMini(!v);
   audio.tecla();
@@ -468,6 +469,7 @@ function despertar() {
   for (const f of siniestro.frecuencias) f.hallada = false;
   siniestro.reiniciar(juego.vueltas);
   mision.reiniciar(juego.motivo); manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
+  if (juego.motivo !== 'captura') alguien.reiniciar();
   conciencia.despertar(juego.motivo); juego.motivo = null;
   // el baño se pudre con cada vuelta
   b.luz.color.setHex([0xdfe8ff, 0xffb27a, 0xff6a5a, 0x9cff9c][Math.min(3, juego.vueltas)]);
@@ -650,6 +652,7 @@ function actualizarTodo(dt, t) {
   costura.actualizar(pal, juego.zona);
   escenas.actualizar(dt, t);
   conciencia.actualizar(dt, t, peligro);
+  alguien.actualizar(dt, t, camara);
   if (juego.zona === 'ciudad') casasPareadas.actualizar(dt, pj, camara);
   post.uSombra.value.copy(pal.sombra); post.uLuz.value.copy(pal.luz);
   post.uMezcla.value = pal.mezcla; post.uSat.value = pal.saturacion; post.uContraste.value = pal.contraste;
@@ -727,12 +730,14 @@ function actualizarTodo(dt, t) {
     dial: juego.dial, afuera: juego.afuera });
 }
 
-const costura = crearCostura(escena, ciudad);
+const costura = crearCostura(escena, ciudad);   // charcos que reflejan el horizonte y la orilla de tierra del casco
 const casasPareadas = crearFachadas(escena, ciudad);   // las caras del casco pintadas como casas de colores (fachadas.js)
 // escenas de terror de la fase 4: la calle que regresa, la foto donde ya estás, huellas en el sanatorio, la ciudad al revés
 const escenas = crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, juego, mision, interaccion, estadoJuego, sustos });
 // la conciencia: capítulos, pensamientos y el cuerpo que se deteriora con la historia (conciencia.js)
-const conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director });   // charcos que reflejan el horizonte y la orilla de tierra del casco
+const conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director });
+// «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
+const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director });
 
 // lo quieto de la ciudad (edificios, techos, muros, baño, bocas del metro, fachadas de los interiores) en una malla por
 // material; la radio de la repisa y el portón se mueven: quedan aparte
@@ -744,7 +749,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

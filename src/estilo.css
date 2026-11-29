@@ -120,3 +120,7 @@ kbd.ancha { padding: 0 .45em; }
 #capitulo .cap-n { font-size: clamp(11px, 1.1vw, 14px); letter-spacing: .4em; color: #e0473a; }
 #capitulo .cap-t { font-size: clamp(20px, 3.2vw, 44px); letter-spacing: .08em; margin: .2em 0; }
 #capitulo .cap-p { font-family: Georgia, serif; font-style: italic; font-size: clamp(12px, 1.4vw, 18px); opacity: .85; }
+
+/* el registro de inconsistencias (en la pausa): ocupa todo el ancho, letra chica, las últimas cinco */
+.controles .inc { grid-column: 1 / -1; margin-top: .5em; max-height: 22vh; overflow: auto; }
+.controles .inc p { margin: .35em 0; font-size: .78em; line-height: 1.3; opacity: .88; font-family: Georgia, serif; font-style: italic; }
