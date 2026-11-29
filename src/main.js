@@ -45,6 +45,7 @@ import { crearPaletas } from './paletas.js';
 import { crearCielo } from './cielo.js';
 import { crearCostura } from './costura.js';
 import { crearFachadas } from './fachadas.js';
+import { crearEscenas } from './escenas.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -465,7 +466,7 @@ function despertar() {
   ciudad.sitios.porton.position.y = 3;
   for (const f of siniestro.frecuencias) f.hallada = false;
   siniestro.reiniciar(juego.vueltas);
-  mision.reiniciar(juego.motivo); manzanas.reiniciar(); vomito.limpiar();
+  mision.reiniciar(juego.motivo); manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
   dano.poner(juego.motivo === 'captura' ? dano.nivel + 1 : 1); juego.motivo = null;
   // el baño se pudre con cada vuelta
   b.luz.color.setHex([0xdfe8ff, 0xffb27a, 0xff6a5a, 0x9cff9c][Math.min(3, juego.vueltas)]);
@@ -645,6 +646,8 @@ function actualizarTodo(dt, t) {
   lluvia.material.color.copy(pal.luz).lerp(pal.horizonte, 0.35);
   cielo.actualizar(camara, pal, t, juego.zona === 'ciudad' || juego.zona === 'cerro');
   costura.actualizar(pal, juego.zona);
+  escenas.actualizar(dt, t);
+  if (juego.zona === 'ciudad') casasPareadas.actualizar(dt, pj, camara);
   post.uSombra.value.copy(pal.sombra); post.uLuz.value.copy(pal.luz);
   post.uMezcla.value = pal.mezcla; post.uSat.value = pal.saturacion; post.uContraste.value = pal.contraste;
   post.uOnda.value = Math.max(0, pal.anomalia - 0.18) * 4 + pal.psico * 1.5;
@@ -722,7 +725,9 @@ function actualizarTodo(dt, t) {
 }
 
 const costura = crearCostura(escena, ciudad);
-const casasPareadas = crearFachadas(escena, ciudad);   // las caras del casco pintadas como casas de colores (fachadas.js)   // charcos que reflejan el horizonte y la orilla de tierra del casco
+const casasPareadas = crearFachadas(escena, ciudad);   // las caras del casco pintadas como casas de colores (fachadas.js)
+// escenas de terror de la fase 4: la calle que regresa, la foto donde ya estás, huellas en el sanatorio, la ciudad al revés
+const escenas = crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, juego, mision, interaccion, estadoJuego, sustos });   // charcos que reflejan el horizonte y la orilla de tierra del casco
 
 // lo quieto de la ciudad (edificios, techos, muros, baño, bocas del metro, fachadas de los interiores) en una malla por
 // material; la radio de la repisa y el portón se mueven: quedan aparte
@@ -734,7 +739,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

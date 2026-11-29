@@ -39,6 +39,7 @@ export function crearFachadas(escena, ciudad) {
   const grupo = new THREE.Group(); grupo.name = 'casas pareadas'; escena.add(grupo);
   const tono = new THREE.Color();
   let casas = 0;
+  const ventanas = [];   // las ventanas van aparte: cambian de lugar (fase 4, «ventanas que cambian»)
   for (const f of ciudad.fachadas) {
     if (f.cercada || f.alto > 8) continue;
     const ry = Math.atan2(f.nx, f.nz);
@@ -58,7 +59,7 @@ export function crearFachadas(escena, ciudad) {
       // ventana alta con reja (algunas encendidas)
       const yv = Math.min(f.alto - 0.75, 2.75), av = a + (r() - 0.5) * (ancho - 1.6);
       [x, z] = punto(av, 0.02);
-      lote.plano(r() < 0.4 ? M.luz : M.vidrio, 0.95, 0.62, x, yv, z, { ry });
+      ventanas.push({ x, y: yv, z, ry, luz: r() < 0.4 });
       for (let b = -1.5; b <= 1.5; b++) { [x, z] = punto(av + b * 0.2, 0.05); lote.caja(M.liso, 0.025, 0.7, 0.025, x, yv, z, { ry, color: 0x1e2224 }); }
       [x, z] = punto(av, 0.05); lote.caja(M.liso, 1.02, 0.03, 0.03, x, yv, z, { ry, color: 0x1e2224 });
       // marco de la ventana
@@ -72,5 +73,33 @@ export function crearFachadas(escena, ciudad) {
     }
   }
   lote.construir(grupo);
-  return { casas, grupo };
+
+  // las ventanas: una malla de copias con color por copia (cálida encendida o vidrio oscuro)
+  const CALIDA = new THREE.Color(0xe2a456), OSCURA = new THREE.Color(0x1c2428);
+  const vmalla = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.95, 0.62), new THREE.MeshBasicMaterial({ color: 0xffffff }), ventanas.length);
+  const d = new THREE.Object3D();
+  ventanas.forEach((v, i) => { d.position.set(v.x, v.y, v.z); d.rotation.set(0, v.ry, 0); d.updateMatrix(); vmalla.setMatrixAt(i, d.matrix); vmalla.setColorAt(i, v.luz ? CALIDA : OSCURA); });
+  grupo.add(vmalla);
+  const pintar = (i) => { vmalla.setColorAt(i, ventanas[i].luz ? CALIDA : OSCURA); vmalla.instanceColor.needsUpdate = true; };
+  // cada vuelta, otras ventanas encendidas (nunca las mismas)
+  function barajar(vuelta) {
+    let q = 911 + vuelta * 7919; const rr = () => { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; return q / 4294967296; };
+    ventanas.forEach((v, i) => { v.luz = rr() < 0.4; pintar(i); });
+  }
+  // mientras caminas, una ventana a tu espalda se prende o se apaga (nunca la que estás mirando)
+  let espera = 4;
+  const dir = new THREE.Vector3();
+  function actualizar(dt, pj, camara) {
+    espera -= dt;
+    if (espera > 0) return;
+    espera = 3 + Math.random() * 4;
+    camara.getWorldDirection(dir);
+    for (let k = 0; k < 12; k++) {
+      const i = Math.floor(Math.random() * ventanas.length), v = ventanas[i];
+      const dx = v.x - pj.x, dz = v.z - pj.z, dist = Math.hypot(dx, dz);
+      if (dist < 8 || dist > 26 || (dx * dir.x + dz * dir.z) / dist > -0.3) continue;
+      v.luz = !v.luz; pintar(i); return;
+    }
+  }
+  return { casas, grupo, barajar, actualizar, ventanas };
 }

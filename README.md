@@ -254,6 +254,11 @@ la ciudad y una orilla de tierra que rompe el borde recto del asfalto (`costura.
 Además, las caras del casco se pintan como casas pareadas de colores con ventanas con reja, algunas encendidas
 (`fachadas.js`), y el asfalto brilla bajo los faroles como si estuviera mojado.
 
+### Fase 4: escenas de terror (`escenas.js`)
+La calle que regresa (yendo al cerro), la foto donde ya estás (te fotografían de espaldas al salir del baño y la foto
+aparece en un muro), ventanas que cambian de lugar a tu espalda y en cada vuelta, huellas de barro de «la copia
+anterior» que llevan a la pieza 12, y la ciudad al revés colgando del cielo del cerro en 31.7.
+
 ## Peso
 Unos 7 MB en total (`npm run build` → `dist/`): código ~900 KB, protagonista 3D 633 KB, la que gatea 720 KB, imágenes y
 texturas ~4 MB, trocitos de video 0,3 MB. El sonido no pesa: se genera en vivo.

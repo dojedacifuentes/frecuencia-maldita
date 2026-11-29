@@ -83,3 +83,18 @@ Fase 4: escenas de la tabla del prompt (calle que regresa, ventanas que cambian,
 - `src/ciudad.js`: el asfalto es Phong con un brillo bajo: brilla bajo los faroles como si estuviera mojado.
 - Medido: ≤ 333 piezas por cuadro en las vistas de prueba; pruebas y recorrido en verde.
 Siguiente: fase 4 (escenas de terror de la tabla del prompt).
+
+## Dirección de arte · fase 4, escenas (Claude Code, PC 1, 29-11-2026)
+`src/escenas.js` (y las ventanas en `fachadas.js`). Ninguna cambia misiones ni condiciones; todas se reinician al
+despertar (`escenas.reiniciar`, `casasPareadas.barajar(vueltas)`):
+- La calle que regresa: con `mision.paso === 2`, en la calle central (z ≈ -11) entre x 36 y 40, un parpadeo negro y el
+  jugador vuelve 26 m; una vez por vuelta, con frase.
+- La foto donde ya estás: al salir del baño, una cámara invisible (render a una textura de 192×144) lo fotografía de
+  espaldas; la foto aparece en el muro de la plaza de juegos («E · mirar el afiche»).
+- Ventanas que cambian: las ventanas de las casas pareadas son una malla de copias; cada vuelta se encienden otras, y
+  cada 3–7 s una ventana a la espalda del jugador (8–26 m) se prende o se apaga.
+- Pasillos que recuerdan: huellas de barro (malla de copias) desde la entrada del sanatorio por la escalera hasta la
+  pieza 12 («las dejó la copia anterior»), con frase la primera vez.
+- La ciudad al revés: en el cerro, con la radio en 31.7 o desde el paso 3, una copia violeta y al revés de la ciudad
+  (las mismas geometrías del casco) cuelga del cielo; frase la primera vez.
+- Medido: las mismas piezas por cuadro; pruebas, recorrido y misión en verde.
