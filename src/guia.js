@@ -4,12 +4,22 @@
 //   · a los 75 s, el protagonista piensa una pista concreta (dónde está el próximo recuerdo y cómo se llega);
 //   · a los 150 s, la pista se repite con más detalle. Cada pista, una vez por objetivo.
 // Nada de esto ocurre en persecuciones ni durante escenas.
+// el recuerdo que falta, dicho de dos maneras: el lugar (para un mapa) y una frase (para una voz del juego)
+export function siguienteRecuerdo(halladas) {
+  return [
+    ['el muro frente a la plaza del baño', 'Tu sombra te espera en el muro frente a la plaza del baño. Arriba dice 71.3.'],
+    ['el sanatorio del cerro', 'Sube al sanatorio del cerro, por la boca del muro este. Pieza 12.'],
+    ['el baño donde despertaste', 'Vuelve al baño donde despertaste. Al muro de los urinarios.'],
+    ['el portón R9, al norte', 'El portón R9 ya te espera. Al norte, pasando el puente.'],
+  ][Math.min(3, halladas)];
+}
+
 export function crearGuia({ juego, mision, hud, conciencia, jugador, cine }) {
   let clave = null, t = 0, quieto = 0, dadas = new Set(), recordado = 0;
 
   // dónde está el próximo recuerdo, dicho como lo pensaría él: [primera pista, pista detallada]
   function pistas() {
-    if (juego.zona === 'sanatorio' && mision.paso === 2) return ['La ficha. Abajo, en la recepción, hay una ficha con mi nombre.', 'La ficha decía pieza 12, segundo piso. Las escaleras están al fondo.'];
+    if (juego.zona === 'sanatorio' && mision.paso === 2) return ['Mi ficha. En el archivo de la planta baja: la segunda puerta del lado norte.', 'La ficha decía pieza 12, segundo piso. Las escaleras están al fondo.'];
     if (juego.zona === 'cerro' && mision.paso === 2) return ['El sanatorio está arriba. Hay que subir los peldaños, o el ascensor.', 'Ciento treinta y siete peldaños, al norte. O el ascensor de la izquierda.'];
     if (juego.porton) return ['La música viene del norte. El portón de la fábrica está abierto.', 'El portón R9: al norte, cruzando el canal por el puente.'];
     if (mision.paso === 1 && mision.fase === 'ir') return ['Hay una columna de luz roja frente a la plaza del baño.\nAlgo me espera en ese muro.', 'La luz roja está muy cerca del baño. La flecha roja del plano chico apunta hacia ella.'];

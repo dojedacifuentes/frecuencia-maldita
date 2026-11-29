@@ -460,8 +460,8 @@ function objetivoActual(pj, enBano) {
   if (om) return om;
   const x = pistas.masCercana(pj);
   if (!x) return ['Ve al portón R9, al norte, cruzando el canal por el puente.', porElPuente(pj, ciudad.sitios.porton.position)];
-  if (x.d < 9) return [`Ahí está: la mancha con forma de hombre en el muro. Pulsa E para escucharla. (${juego.halladas}/3)`, x.f.pos];
-  return [`Ve a la columna de luz roja (la flecha roja del minimapa te lleva): ahí hay una mancha. (${juego.halladas}/3)`, x.f.pos];
+  if (x.d < 9) return [`Ahí está tu sombra, en el muro. Pulsa E. (${juego.halladas}/3)`, x.f.pos];
+  return [`Ve a la columna de luz roja: ahí está tu sombra, el primer recuerdo. (${juego.halladas}/3)`, x.f.pos];
 }
 // la emisora de números: hacia dónde queda la mancha más cercana, desde donde estás
 function numeros() {

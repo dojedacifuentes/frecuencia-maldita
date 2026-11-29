@@ -184,7 +184,7 @@ export function crearDirector({escena,ciudad,camara,audio,hud,leerJuego,leerJuga
     accion:()=>{
       pruebas.add('puerta');terminar();volverAlBano();
       mensaje('R9 / ERROR DE CONTINUIDAD\nLa puerta no estaba conectada a este lugar.',7);
-      return 'El baño. Otra vez.\nPero las manchas que recuerdas siguen despiertas.';
+      return 'El baño. Otra vez.\nPero los recuerdos que ya tengo siguen ahí.';
     }
   });
   interaccion.agregar({

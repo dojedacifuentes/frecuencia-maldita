@@ -488,3 +488,13 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
   - el portón R9 con «n/3» o «abierto».
 - **Datos:** `main.js` le pasa a `plano.actualizar` el objetivo breve y `halladas`. El plano chico ya tenía la flecha
   roja hacia el objetivo.
+
+## Un solo nombre: recuerdos (Claude Code, PC 1, 29-11-2026)
+- **Restos del sistema viejo:** quedaban textos de «manchas» que contradecían los tres recuerdos. Por ejemplo: «Entrada:
+  tres manchas», «La mancha 2 está…» (en las viejas, el charco, los teléfonos y la tele), «(cerrado: 3 manchas)» y
+  «ahí hay una mancha».
+- **Ahora todos dicen qué recuerdo falta y dónde.** Lo calcula `siguienteRecuerdo(halladas)` en `guia.js`, que da el
+  lugar y una frase. Lo usan las viejas, el charco, la tele de la vitrina, los teléfonos y la foto.
+- **Plano:** «recuerdo n» y «(cerrado: 3 recuerdos)».
+- **La guía del sanatorio** decía que la ficha estaba en la recepción. Está en el archivo: la segunda puerta del lado
+  norte.

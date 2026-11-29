@@ -236,13 +236,13 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
           g.strokeStyle = ROJO; g.lineWidth = mini ? 5 : 3.5;
           const r = mini ? 9 : 7;
           g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke();
-          if (!mini) texto(g, `mancha ${p.n}`, x, y + 18, { tam: 13, color: ROJO, negrita: true, cursiva: true });
+          if (!mini) texto(g, `recuerdo ${p.n}`, x, y + 18, { tam: 13, color: ROJO, negrita: true, cursiva: true });
         } else if (p.revelada) {
           const [ex, ey] = aPx(p.f.pos.x, p.f.pos.z);
           g.strokeStyle = ROJO; g.lineWidth = mini ? 5 : 2.5;
           g.beginPath(); g.arc(ex, ey, mini ? 12 : 9, 0, Math.PI * 2); g.stroke();
           g.fillStyle = ROJO; g.beginPath(); g.arc(ex, ey, mini ? 4 : 3, 0, Math.PI * 2); g.fill();
-          if (!mini) texto(g, `mancha ${p.n}: aquí`, ex, ey - 18, { tam: 13, color: ROJO, negrita: true, cursiva: true });
+          if (!mini) texto(g, `recuerdo ${p.n}: aquí`, ex, ey - 18, { tam: 13, color: ROJO, negrita: true, cursiva: true });
         } else {
           g.strokeStyle = LAPIZ; g.lineWidth = mini ? 3 : 1.4; g.setLineDash(mini ? [] : [6, 5]);
           g.beginPath(); g.ellipse(x, y, 10 * k, 8.5 * k, 0.3 * p.n, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
@@ -257,7 +257,7 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
         if (!mini) texto(g, '¡ABIERTO!', x, y + 44, { tam: 15, color: ROJO, negrita: true, cursiva: true, giro: -0.06 });
       } else if (!mini) {
         const [x, y] = aPx(sit.porton.position.x, sit.porton.position.z);
-        texto(g, '(cerrado: 3 manchas)', x, y + 30, { tam: 11, color: ROJO, cursiva: true });
+        texto(g, '(cerrado: 3 recuerdos)', x, y + 30, { tam: 11, color: ROJO, cursiva: true });
       }
     }
     for (const l of lugares) {

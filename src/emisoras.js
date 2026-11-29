@@ -8,7 +8,7 @@ const GUIA = [
   'Tu sombra te espera en el muro frente a la plaza. La frecuencia está escrita arriba: sintonízala.',
   'Cuando la radio te diga dónde, ve. Aunque sea al cerro. Aunque sea al sanatorio.',
   'Tres recuerdos abren el portón de la fábrica R9, al norte. El último está donde despertaste.',
-  'Las viejas que miran la pared saben dónde están las manchas. Tócales el hombro.',
+  'Las viejas que miran la pared saben qué recuerdo te falta. Tócales el hombro.',
   'El charco de la plaza central también sabe. Mírate en él.',
   'Si algo te sigue, alúmbralo con la linterna.',
   'En 66.0 alguien cuenta las cuadras. En 101.7 hablan de ti.',

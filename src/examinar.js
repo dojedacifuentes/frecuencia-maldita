@@ -1,3 +1,4 @@
+import { siguienteRecuerdo } from './guia.js';
 import { voz } from './voces.js';
 // Todo lo que se puede examinar con E, con sus textos. Las viejas y el charco revelan dónde está una mancha (queda
 // anotada en el plano); los televisores, el teléfono y los afiches mandan a las emisoras; la basura guarda hojas de un
@@ -6,7 +7,7 @@ import { voz } from './voces.js';
 const DIARIO = [
   'Otra vez desperté en el baño de la plaza.\nMi reloj marcaba 03:17. El de la pared también.',
   'La radio estaba en la repisa del baño.\nNo es mía. Alguien le grabó un 31.7 en la tapa.',
-  'Las manchas tienen mi forma.\nCada una se acuerda de algo que yo olvidé.',
+  'Tres recuerdos: mi sombra, el sanatorio, este baño.\nCada uno se acuerda de algo que yo olvidé.',
   'Las viejas no miran la pared.\nEscuchan algo que hay detrás.',
   'La vi bajar del muro con un hombro torcido.\nSiguió caminando hasta que le apunté la linterna.',
   'Dicen que en la fábrica R9 hay una fiesta\ndesde hace treinta años. Nadie ha salido.',
@@ -22,7 +23,7 @@ const AUTOS = [
 ];
 const AFICHES = [
   'SE BUSCA\nHombre, abrigo verde, fuma.\nVisto por última vez a las 03:17.',
-  'FIESTA EN LA FÁBRICA R9\nEntrada: tres manchas.',
+  'FIESTA EN LA FÁBRICA R9\nEntrada: tres recuerdos.',
   'RADIO 94.3\nLa voz que te acompaña de noche.',
   '¿PERDISTE TU CARA?\nPregunta en la plaza central.',
   'SE ARRIENDA\nBaño público con vista a la plaza.',
@@ -88,12 +89,11 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
           fotoMostrada = true;
           fr.forEach((f, i) => { if (!f.hallada) plano.revelar(i); });
           audio.latido(0.8);
-          return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica».\nTe marca en el plano todas las manchas que faltan.';
+          return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica».\nSabe lo que te falta: ${siguienteRecuerdo(juego.halladas)[1]}';
         }
         const r = revelarSiguiente();
         audio.chirrido(); voz('vieja:hombro');   // la primera vez, se le oye
-        if (!r) return 'Murmura contra la pared:\n«El portón ya te espera. Al norte».';
-        return `Murmura contra la pared:\n«La mancha ${r.n} está ${r.donde}».\n(Quedó anotada en el plano: Tab)`;
+        return `Murmura contra la pared, sin darse vuelta:\n«${siguienteRecuerdo(juego.halladas)[1]}»`;
       },
     });
   }
@@ -104,8 +104,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     accion: () => {
       const r = revelarSiguiente();
       audio.latido(0.6);
-      if (!r) return 'En el agua no sale tu cara.\nSale el portón R9, abierto.';
-      return `En el agua no sale tu cara.\nSale un muro con una mancha, ${r.donde}.\n(Quedó anotada en el plano: Tab)`;
+      return `En el agua no sale tu cara.\nSale ${siguienteRecuerdo(juego.halladas)[0]}.`;
     },
   });
 
@@ -120,7 +119,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
         const r = revelarSiguiente();
         audio.chirrido();
         return 'En todas las pantallas: un niño en este mismo baño,\nmeando en el muro. Eres tú.\n'
-          + (r ? `Al final se ve un muro: la mancha ${r.n}, ${r.donde}. (En el plano)` : 'Al final se ve el portón R9, abierto.');
+          + `Al final se ve ${siguienteRecuerdo(juego.halladas)[0]}.`;
       }
       return 'Te ves de espaldas, en vivo.\nEn la vitrina hay una radio vieja\nsintonizada en 94.3.';
     },
@@ -134,7 +133,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
       if (!lleva.llave && !puerta.estado.abierta) {
         return `Muerde despacio. No duele.\nAl soltarte, escupe una llave oxidada.\n${inventario.dar('llave')}`;
       }
-      return 'Muerde despacio. No duele.\nAl soltarte, escupe un papel:\n«tres manchas abren el R9».';
+      return 'Muerde despacio. No duele.\nAl soltarte, escupe un papel:\n«tres recuerdos abren el R9».';
     },
   });
 

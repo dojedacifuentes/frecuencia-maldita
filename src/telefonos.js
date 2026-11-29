@@ -1,3 +1,4 @@
+import { siguienteRecuerdo } from './guia.js';
 // Los teléfonos del camino: tres cabinas que empiezan a sonar cuando pasas cerca. Hay 14 segundos para contestar
 // (arriba aparece «¡CONTESTA EL TELÉFONO!» y el minimapa lo marca). Si contestas, la voz ayuda: dice dónde está la
 // mancha que sigue, deja pilas o calma a la sombra. Si lo dejas sonar, algo se despierta: la sombra sale a buscarte.
@@ -16,7 +17,7 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
     const x = pistas.siguiente(plano.revelada);
     if (!x) return null;
     plano.revelar(x.i);
-    return `La mancha ${x.i + 1} está ${pistas.describir(x.f.pos)}.`;
+    return siguienteRecuerdo(leerJuego?.()?.halladas ?? 0)[1];
   }
   // lo que dice cada uno cuando contestas
   const VOCES = [
