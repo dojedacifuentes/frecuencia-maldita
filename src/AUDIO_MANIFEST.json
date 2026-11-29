@@ -13,7 +13,7 @@
    "cuerpo": 0,
    "prioridad": 2,
    "archivo": "audio/voces/p01.mp3",
-   "duracion": 0.73,
+   "duracion": 1.42,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -28,7 +28,7 @@
    "cuerpo": 0,
    "prioridad": 2,
    "archivo": "audio/voces/p02.mp3",
-   "duracion": 1.72,
+   "duracion": 2.42,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -43,7 +43,7 @@
    "cuerpo": 0,
    "prioridad": 2,
    "archivo": "audio/voces/p03.mp3",
-   "duracion": 0.79,
+   "duracion": 1.48,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -58,7 +58,7 @@
    "cuerpo": 0,
    "prioridad": 2,
    "archivo": "audio/voces/p04.mp3",
-   "duracion": 1.88,
+   "duracion": 2.58,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -73,7 +73,7 @@
    "cuerpo": 1,
    "prioridad": 2,
    "archivo": "audio/voces/p05.mp3",
-   "duracion": 1.09,
+   "duracion": 1.79,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -88,7 +88,7 @@
    "cuerpo": 1,
    "prioridad": 3,
    "archivo": "audio/voces/p19.mp3",
-   "duracion": 1.2,
+   "duracion": 1.89,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -103,7 +103,7 @@
    "cuerpo": 3,
    "prioridad": 1,
    "archivo": "audio/voces/p06.mp3",
-   "duracion": 2.85,
+   "duracion": 3.55,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -118,7 +118,7 @@
    "cuerpo": 3,
    "prioridad": 2,
    "archivo": "audio/voces/p07.mp3",
-   "duracion": 1.78,
+   "duracion": 2.48,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -133,7 +133,7 @@
    "cuerpo": 2,
    "prioridad": 1,
    "archivo": "audio/voces/p08.mp3",
-   "duracion": 2.46,
+   "duracion": 3.15,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -148,7 +148,7 @@
    "cuerpo": 3,
    "prioridad": 1,
    "archivo": "audio/voces/p09.mp3",
-   "duracion": 3.3,
+   "duracion": 4.0,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -163,7 +163,7 @@
    "cuerpo": 4,
    "prioridad": 1,
    "archivo": "audio/voces/p10.mp3",
-   "duracion": 3.84,
+   "duracion": 4.54,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -178,7 +178,7 @@
    "cuerpo": 5,
    "prioridad": 1,
    "archivo": "audio/voces/p11.mp3",
-   "duracion": 3.45,
+   "duracion": 4.15,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -193,7 +193,7 @@
    "cuerpo": 2,
    "prioridad": 3,
    "archivo": "audio/voces/p12.mp3",
-   "duracion": 3.46,
+   "duracion": 4.16,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -208,7 +208,7 @@
    "cuerpo": 2,
    "prioridad": 1,
    "archivo": "audio/voces/p13.mp3",
-   "duracion": 3.45,
+   "duracion": 4.15,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -223,7 +223,7 @@
    "cuerpo": 1,
    "prioridad": 1,
    "archivo": "audio/voces/p14.mp3",
-   "duracion": 0.91,
+   "duracion": 1.61,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -238,7 +238,7 @@
    "cuerpo": 5,
    "prioridad": 2,
    "archivo": "audio/voces/p15.mp3",
-   "duracion": 3.37,
+   "duracion": 4.07,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -253,7 +253,7 @@
    "cuerpo": 4,
    "prioridad": 3,
    "archivo": "audio/voces/p20.mp3",
-   "duracion": 2.95,
+   "duracion": 3.65,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -268,7 +268,7 @@
    "cuerpo": 4,
    "prioridad": 0,
    "archivo": "audio/voces/p21.mp3",
-   "duracion": 4.36,
+   "duracion": 5.06,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -283,7 +283,7 @@
    "cuerpo": 5,
    "prioridad": 0,
    "archivo": "audio/voces/p16.mp3",
-   "duracion": 7.14,
+   "duracion": 7.84,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -298,7 +298,7 @@
    "cuerpo": 5,
    "prioridad": 0,
    "archivo": "audio/voces/p17.mp3",
-   "duracion": 6.82,
+   "duracion": 7.52,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -313,7 +313,7 @@
    "cuerpo": 5,
    "prioridad": 0,
    "archivo": "audio/voces/p18.mp3",
-   "duracion": 7.0,
+   "duracion": 7.7,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a3ee94a50959fa891bd4bc479)"
   },
@@ -538,7 +538,7 @@
    "cuerpo": 0,
    "prioridad": 1,
    "archivo": "audio/voces/q01.mp3",
-   "duracion": 2.59,
+   "duracion": 3.28,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -553,7 +553,7 @@
    "cuerpo": 1,
    "prioridad": 1,
    "archivo": "audio/voces/q02.mp3",
-   "duracion": 2.58,
+   "duracion": 3.28,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -568,7 +568,7 @@
    "cuerpo": 1,
    "prioridad": 1,
    "archivo": "audio/voces/q03.mp3",
-   "duracion": 6.9,
+   "duracion": 7.6,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -583,7 +583,7 @@
    "cuerpo": 3,
    "prioridad": 0,
    "archivo": "audio/voces/q04.mp3",
-   "duracion": 5.11,
+   "duracion": 5.81,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -598,7 +598,7 @@
    "cuerpo": 3,
    "prioridad": 1,
    "archivo": "audio/voces/q05.mp3",
-   "duracion": 3.74,
+   "duracion": 4.43,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -613,7 +613,7 @@
    "cuerpo": 4,
    "prioridad": 0,
    "archivo": "audio/voces/q06.mp3",
-   "duracion": 5.26,
+   "duracion": 5.96,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -628,7 +628,7 @@
    "cuerpo": 5,
    "prioridad": 1,
    "archivo": "audio/voces/q07.mp3",
-   "duracion": 3.97,
+   "duracion": 4.67,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -643,7 +643,7 @@
    "cuerpo": 2,
    "prioridad": 1,
    "archivo": "audio/voces/q08.mp3",
-   "duracion": 4.41,
+   "duracion": 5.11,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -658,7 +658,7 @@
    "cuerpo": 4,
    "prioridad": 1,
    "archivo": "audio/voces/q09.mp3",
-   "duracion": 5.04,
+   "duracion": 5.74,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -673,7 +673,7 @@
    "cuerpo": 1,
    "prioridad": 1,
    "archivo": "audio/voces/q10.mp3",
-   "duracion": 4.16,
+   "duracion": 4.86,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -688,7 +688,7 @@
    "cuerpo": 5,
    "prioridad": 1,
    "archivo": "audio/voces/q11.mp3",
-   "duracion": 4.07,
+   "duracion": 4.77,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
@@ -703,7 +703,7 @@
    "cuerpo": 3,
    "prioridad": 2,
    "archivo": "audio/voces/q12.mp3",
-   "duracion": 3.44,
+   "duracion": 4.14,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },
