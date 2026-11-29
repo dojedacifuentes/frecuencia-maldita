@@ -12,6 +12,8 @@ import { crearFiesta, ORIGEN } from './fiesta.js';
 import { crearDetalles } from './detalles.js';
 import { crearAudio } from './audio.js';
 import { crearVoces } from './voces.js';
+import { ajustes, alCambiar, montarPanel } from './ajustes.js';
+import { crearRegistro } from './registro.js';
 import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
@@ -101,8 +103,9 @@ const jugador = crearJugador(escena);
 const HERIDA = [0.1, 0.3, 0.55, 0.75, 0.95];
 const danoTextura = jugador.figura?.estado ? crearDano(jugador.figura.malla.material) : null;
 const dano = {
-  nivel: 1,
-  poner(n) { this.nivel = Math.max(0, Math.min(4, n)); danoTextura?.poner(this.nivel); if (jugador.figura?.estado) jugador.figura.estado.herida = HERIDA[this.nivel]; },
+  nivel: 1, pedido: 1, limite: 5,   // limite: ajustes «daño corporal intenso» apagado = 2
+  reintentar() { this.poner(this.pedido); },
+  poner(n) { this.pedido = n; this.nivel = Math.max(0, Math.min(4, n, this.limite)); danoTextura?.poner(this.nivel); if (jugador.figura?.estado) jugador.figura.estado.herida = HERIDA[this.nivel]; },
   subir() { /* el cuerpo lo maneja conciencia.js según la historia */ },
 };
 dano.poner(1);
@@ -220,6 +223,7 @@ canvas.addEventListener('click', () => { if (juego.estado === 'jugando') captura
 function abrirPlano(v) {
   director.pausa(v);
   if (v) document.getElementById('inventario-pausa').innerHTML = inventario.listaPausa() + alguien.listaPausa();
+  if (!v) document.activeElement?.blur?.();
   plano.abrir(v, jugador.estado, juego.zona);
   plano.mostrarMini(!v);
   audio.tecla();
@@ -281,7 +285,7 @@ const estadoJuego = {
     if (juego.estado !== 'jugando') return;
     juego.estado = 'final'; juego.final = 0;
     // si contestó «sí» en el núcleo de R9, la reconstrucción sigue; si calló, deciden las pruebas (como siempre)
-    juego.desenlace = juego.eleccion === 'continuar' ? 'RECONSTRUCCIÓN' : director.desenlace(inventario.lleva.foto); director.final(); audio.golpe(1.0);
+    juego.desenlace = juego.eleccion === 'continuar' ? 'RECONSTRUCCIÓN' : director.desenlace(inventario.lleva.foto); director.final(); audio.golpe(1.0); registro.final(juego.desenlace);
     if (juego.desenlace === 'RECONOCIMIENTO') juego.mensaje = true;   // deja un mensaje: la próxima vez, la voz de 94.3 es la suya
   },
 };
@@ -483,6 +487,7 @@ function despertar() {
   siniestro.reiniciar(juego.vueltas);
   mision.reiniciar(juego.motivo); manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
   if (juego.motivo !== 'captura') alguien.reiniciar();
+  if (juego.motivo === 'captura') registro.muerte();
   conciencia.despertar(juego.motivo); juego.motivo = null;
   // el baño se pudre con cada vuelta
   b.luz.color.setHex([0xdfe8ff, 0xffb27a, 0xff6a5a, 0x9cff9c][Math.min(3, juego.vueltas)]);
@@ -621,6 +626,8 @@ function actualizarTodo(dt, t) {
   const cercaDe317 = Math.max(0, 1 - Math.abs(juego.dial - 31.7) / 6);
   const emisora = emisoras.actualizar(dt, tieneRadio ? juego.dial : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
     capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje });
+  registro.tick(dt, { capitulo: conciencia.capitulo(), objetivo: document.getElementById('obj-texto')?.textContent, emisora: emisora?.f,
+    zona: juego.zona, evidencias: [...director.estado().pruebas, ...alguien.depurar.halladas.keys()] });
   let senal = null;
   if (juego.zona === 'ciudad' && juego.modo317 && juego.halladas < 3) {
     const x = pistas.masCercana(pj);
@@ -674,8 +681,8 @@ function actualizarTodo(dt, t) {
   if (juego.zona === 'ciudad') casasPareadas.actualizar(dt, pj, camara);
   post.uSombra.value.copy(pal.sombra); post.uLuz.value.copy(pal.luz);
   post.uMezcla.value = pal.mezcla; post.uSat.value = pal.saturacion; post.uContraste.value = pal.contraste;
-  post.uOnda.value = Math.max(0, pal.anomalia - 0.18) * 4 + pal.psico * 1.5;
-  post.uPsico.value = pal.psico;
+  post.uOnda.value = (Math.max(0, pal.anomalia - 0.18) * 4 + pal.psico * 1.5) * ajustes.distorsion;
+  post.uPsico.value = pal.psico * ajustes.distorsion;
 
   post.uCroma.value = juego.susto * 1.6;
   post.uRasgado.value = juego.susto * 0.035;
@@ -762,6 +769,16 @@ const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, inter
 const r9 = crearR9({ escena, ciudad, sangre, escenas });
 r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
 
+// ajustes de la pausa (volúmenes, sacudidas, distorsión, sustos, sangre, cuerpo) y registro de partida para las pruebas
+const registro = crearRegistro(juego);
+montarPanel(document.getElementById('ajustes-pausa'));
+document.getElementById('exportar-registro')?.addEventListener('click', () => registro.exportar());
+alCambiar((a) => {
+  audio.volumenes({ voces: a.voces, ambiente: a.ambiente, cuerpo: a.cuerpo, interferencia: a.interferencia });
+  vomito.visible(a.sangre); sangre.material.visible = a.sangre;
+  dano.limite = a.cuerpoIntenso ? 5 : 2; dano.reintentar();
+});
+
 // lo quieto de la ciudad (edificios, techos, muros, baño, bocas del metro, fachadas de los interiores) en una malla por
 // material; la radio de la repisa y el portón se mueven: quedan aparte
 juntarQuietas(ciudad.grupo, [ciudad.sitios.bano.radio, ciudad.sitios.porton]);
@@ -772,7 +789,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

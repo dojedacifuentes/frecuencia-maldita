@@ -15,7 +15,7 @@ export function crearAudio() {
   const duck = ctx.createGain();
   buses.ambiente.connect(duck); buses.interferencia.connect(duck); duck.connect(salida);
   buses.cuerpo.connect(salida); buses.voces.connect(salida);
-  function volumenes(v) { for (const k in v) if (buses[k]) buses[k].gain.setTargetAtTime(v[k], ctx.currentTime, 0.05); }
+  function volumenes(v) { for (const k in v) if (buses[k]) { buses[k].gain.cancelScheduledValues(ctx.currentTime); buses[k].gain.value = v[k]; } }
   function atenuar(on) { duck.gain.setTargetAtTime(on ? 0.45 : 1, ctx.currentTime, on ? 0.12 : 0.6); }
 
   const oyente = { pos: new THREE.Vector3(), der: new THREE.Vector3(1, 0, 0) };
