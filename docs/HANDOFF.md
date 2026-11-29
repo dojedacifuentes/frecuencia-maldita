@@ -22,3 +22,6 @@ Se recortó el asfalto al casco, se abrieron las orillas del estero hasta la cot
 
 ## Fase 3a · desde 6d4d75e
 Patio exterior en cerro.js: dos galerías transitables junto a la fachada, rejas y vanos, cerchas quemadas y una cubierta intacta. El paso central y la cancha quedan libres. Próxima tarea: prolongar escalera de servicio a subterráneo y azotea.
+
+## Fase 3b · desde 64cee80
+Sanatorio: al este del pasillo de admisión una escalera de 24 peldaños baja a la sala de tuberías R9; desde aislamiento otra sube a la azotea. Rampas físicas continuas, pretiles, cota -4/+12, interacciones por altura. Próximo: validar en Chrome ida y vuelta y revisar cromática piloto.

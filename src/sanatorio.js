@@ -74,7 +74,8 @@ export function crearSanatorio(escena, suelo) {
   muro(-20.3, -19.8, -12, -1, null); muro(-20.3, -19.8, 1, 12, null);
   lote.caja(azulejo, 0.5, 9.4, 2, -20.05, 2.6 + 4.7, 0, { tile: 1.6, color: 0xd0d4c8 });
   bloquear(-20.3, -19.8, -1, 1, 3.6, 12.5);
-  muro(19.8, 20.3, -12, 12, null); muro(-20.3, 20.3, -12.3, -11.8, null); muro(-20.3, 20.3, 11.8, 12.3, null);
+  muro(19.8,20.3,-12,-1.5,null); muro(19.8,20.3,1.5,12,null);
+  muro(19.8,20.3,-1.5,1.5,1); muro(-20.3, 20.3, -12.3, -11.8, null); muro(-20.3, 20.3, 11.8, 12.3, null);
   // la escalera: muro oeste, muro del medio, el bloque bajo el tramo A (para no meterse debajo)
   muro(11.8, 12.3, 2, 12, null);
   lote.caja(azulejo, 0.4, 9.2, 8, 16, 4.6, 7, { tile: 1.6, color: 0xc8ccc0 }); bloquear(15.8, 16.2, 3, 11, -0.3, 9.2);
@@ -205,6 +206,44 @@ export function crearSanatorio(escena, suelo) {
   const carretes = [];
   for (const x of [-15.6, -14.4]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 10), new THREE.MeshLambertMaterial({ color: 0x2a2a2a })); c.rotation.x = Math.PI / 2; c.position.set(x, 9.1, -11.25); grupo.add(c); carretes.push(c); }
 
+  // La escalera de servicio sale del extremo este de admisión y aislamiento.
+  for (const [origen, destino] of [[0,-4],[8,12]]) {
+    const sotano = destino < 0;
+    suelo.agregar(Z,{x0:SO.x+20,x1:SO.x+30,z0:SO.z-1.5,z1:SO.z+1.5,eje:'x',y0:origen,y1:destino});
+    for (let i=0;i<24;i++) {
+      const y=origen+(destino-origen)*(i+.5)/24;
+      lote.caja(concreto,10/24+.01,.24,3,20+(i+.5)*10/24,y-.12,0,{color:0x97998c});
+    }
+    function tabique(x,z,w,d,y,h) {
+      lote.caja(concreto,w,h,d,x,y+h/2,z,{tile:2,color:sotano?0x797c70:0xa6a79a});
+      bloquear(x-w/2,x+w/2,z-d/2,z+d/2,y-.25,y+h);
+    }
+    for (const z of [-1.56,1.56]) {
+      for(let i=0;i<10;i++) {
+        const y=origen+(destino-origen)*(i+.5)/10;
+        tabique(20.5+i,z,1,.12,y-.3,sotano?3.5:1.4);
+      }
+    }
+    sup(30,42,-5,5,destino);
+    losa(30,42,-5,5,destino);
+    const h=sotano?3.5:1.05;
+    for (const z of [-5,5]) tabique(36,z,12,.22,destino,h);
+    for (const z of [-3.25,3.25]) tabique(30,z,.22,3.5,destino,h);
+    tabique(42,0,.22,10,destino,h);
+    if (sotano) {
+      lote.caja(concreto,12,.2,10,36,destino+h,0,{tile:2});
+      for (const z of [-4.7,4.7]) lote.caja(metal,11,.18,.18,36,destino+2.4,z,{tile:1,color:0x9b6d5d});
+    } else {
+      for (let i=0;i<13;i++) {
+        const alto=2+i*5%7;
+        lote.caja(concreto,3,alto,4,19+3*i,3+alto/2,-18-i%3*2,{color:0x697673});
+        lote.caja(metal,1,.35,.08,19+3*i,2.4+alto,-15.98-i%3*2,{color:0xe1b379});
+      }
+    }
+    const letrero=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.45),
+      new THREE.MeshBasicMaterial({map:rotulo(sotano?'SUBTERRÁNEO':'AZOTEA')}));
+    letrero.rotation.y=-Math.PI/2;letrero.position.set(19.7,origen+2.7,0);grupo.add(letrero);
+  }
   lote.construir(grupo);
 
   // ---------- luces: cuatro focos que siguen al piso donde estás, y una roja de emergencia
@@ -345,6 +384,10 @@ export function crearSanatorio(escena, suelo) {
     const { irA, inventario, director, juego, sustos, audio, estadoJuego } = ctx;
     const en = (k, c) => interaccion.agregar({ zona: Z, ...c, activo: () => pisoDe(ultimo.y) === k && (c.activo ? c.activo() : true) });
     const ultimo = { y: 0 };
+    for (const [y,etiqueta,texto] of [
+      [-4,'escuchar la tubería','R9. En la tubería reconoces tu voz contando peldaños. Otra voz tuya empieza de nuevo.'],
+      [12,'mirar las luces del puerto','Más abajo, tres ventanas encendidas. En cada una recuerdas haber vivido una noche distinta.']
+    ]) interaccion.agregar({zona:Z,pos:A(40,0),radio:2,etiqueta,activo:()=>Math.abs(ultimo.y-y)<1,accion:()=>texto});
     en(0, { pos: A(-19.2, 0), radio: 2.2, prioridad: 2, etiqueta: 'salir al patio', accion: () => { irA('cerro', 'patio'); ctx.mision?.evento('salio'); return null; } });
     en(0, { pos: A(-15, -4.6), radio: 2.2, etiqueta: 'tocar el timbre', accion: () => { audio.timbre(8); return 'Ding.\nArriba, alguien toca otro timbre. Dos veces.'; } });
     en(0, { pos: A(-8, -4.4), radio: 2.6, etiqueta: 'buscar tu ficha', accion: () => {
