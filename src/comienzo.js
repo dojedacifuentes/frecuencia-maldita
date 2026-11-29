@@ -26,6 +26,9 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
   marco.position.set(xO, 1.62, zM);
   const reflejo = new Reflector(new THREE.PlaneGeometry(0.66, 0.86), { textureWidth: 192, textureHeight: 256, color: 0x8a948c, clipBias: 0.003 });
   reflejo.rotation.y = Math.PI / 2; reflejo.position.set(xO + 0.03, 1.62, zM);
+  // el reflejo vuelve a dibujar toda la escena: sólo cuando el espejo está en cuadro (Three lo descarta si no) y un
+  // cuadro sí y otro no (a 30 fps sigue pareciendo un espejo, con el costo a la mitad)
+  { const orig = reflejo.onBeforeRender; let n = 0; reflejo.onBeforeRender = function (...a) { if ((n++ & 1) === 0) orig.apply(this, a); }; }
   const lamina = (pintar) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.86), new THREE.MeshBasicMaterial({ map: lienzo(66, 86, pintar), transparent: true })); m.rotation.y = Math.PI / 2; m.position.set(xO + 0.035, 1.62, zM); m.visible = false; g.add(m); return m; };
   const vaho = lamina((c, w, h) => { c.fillStyle = 'rgba(190,200,195,.55)'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(40,46,44,.9)'; c.font = 'bold 18px monospace'; c.textAlign = 'center'; c.fillText('0317', w / 2, h / 2); for (let i = 0; i < 6; i++) c.fillRect(w / 2 - 22 + i * 8, h / 2 + 4, 1, 6 + Math.random() * 14); });
   const vacio = lamina((c, w, h) => { c.fillStyle = '#0d0f0e'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a1410'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText('NO LES', w / 2, h / 2 - 4); c.fillText('DIGAS', w / 2, h / 2 + 8); });
@@ -65,7 +68,10 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
     jugador.estado.accion = { tipo: 'jadea', t: 0, dur: 6 };
   }
   // ---------------- el baño en cada regreso
+  // la radio no está siempre igual: con cada vuelta, girada o corrida en la repisa (sin salir del alcance de la mano)
+  const radio = b.radio, radioPos = radio?.position.clone(), radioRot = radio?.rotation.y ?? 0;
   function alDespertar(motivo) {
+    if (radio) { const v = juego.vueltas || 0; radio.position.copy(radioPos); radio.position.z += v >= 1 ? -0.12 : 0; radio.rotation.y = radioRot + (v >= 2 ? Math.PI * 0.9 : v >= 1 ? 0.5 : 0); }
     abrigo.visible = (juego.muertes || 0) >= 1 || (juego.vueltas || 0) >= 1;
     const n = juego.muertes || 0;
     rayas.visible = n > 0; if (n !== rayasN && n > 0) { rayasN = n; rayas.material.map?.dispose(); rayas.material.map = rayasTex(Math.min(n, 20)); rayas.material.needsUpdate = true; }

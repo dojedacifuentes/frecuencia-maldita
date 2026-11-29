@@ -501,7 +501,7 @@ function despertar() {
   // el baño se pudre con cada vuelta
   b.luz.color.setHex([0xdfe8ff, 0xffb27a, 0xff6a5a, 0x9cff9c][Math.min(3, juego.vueltas)]);
   hud.limpiar();
-  hud.decir(juego.vueltas === 0 ? '03:17. Hay una luz ámbar en la repisa.' : `03:17. Otra vez el mismo baño.\n(${juego.vueltas + 1}ª vez)`, 3.5);
+  if (juego.vueltas > 0) hud.decir('03:17.', 2.5);   // la vuelta se cuenta en la pared (rayas), no en un letrero
   audio.pulsos3();
   juego.estado = 'jugando';
   if (plano.abierto) abrirPlano(false);
