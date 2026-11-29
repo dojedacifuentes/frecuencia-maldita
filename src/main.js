@@ -41,6 +41,7 @@ import { crearSangre } from './sangre.js';
 import { crearDano, crearVomito } from './dano.js';
 import { crearMision, DIAL_SOMBRA } from './mision.js';
 import { juntarQuietas } from './lote.js';
+import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
 crearPantallaCompleta();
@@ -49,7 +50,7 @@ const canvas = document.getElementById('lienzo');
 const { renderer, dibujar, post } = crearRender(canvas);
 const escena = new THREE.Scene();
 const NIEBLAS = {
-  ciudad: { color: new THREE.Color(0x46515a), densidad: 0.05 },
+  ciudad: { color: new THREE.Color(0x53656a), densidad: 0.033 },
   fiesta: { color: new THREE.Color(0x2a0707), densidad: 0.045 },
   pasillos: { color: new THREE.Color(0x1a0303), densidad: 0.07 },
   metro: { color: new THREE.Color(0x0c0e0c), densidad: 0.055 },
@@ -98,6 +99,7 @@ jugador.estado.suelo = (x, z, y) => suelo.altura(juego.zona, x, z, y);
 const cerro = crearCerro(escena, suelo);
 const sanatorio = crearSanatorio(escena, suelo);
 const barrio = crearBarrio(escena, ciudad);   // boca del cerro, techos, población circular, ventanas y monstruos
+const llolleo = crearLlolleo(escena, ciudad, suelo);
 const sustos = crearSustos({ audio, estadoJuego: { susto: (v) => estadoJuego.susto(v) } });
 const ratas = crearRatas(escena, ciudad, audio);
 const siniestro = crearSiniestro(escena, ciudad, renderer, audio);
@@ -106,6 +108,7 @@ const plano = crearPlano({ ciudad, siniestro, fiesta });
 const tutorial = crearTutorial(audio);
 const pistas = crearPistas({ ciudad, siniestro });
 const interaccion = crearInteraccion(hud);
+llolleo.registrar(interaccion);
 const emisoras = crearEmisoras(audio);
 const inventario = crearInventario(audio, hud);
 const puerta = crearPuerta(escena, ciudad);
@@ -497,6 +500,7 @@ function colisionesActuales() {
 }
 
 function actualizarTodo(dt, t) {
+  llolleo.actualizar(dt,t,juego,jugador.estado.pos,audio);
   if (juego.estado === 'jugando' || juego.estado === 'portada') {
     if (juego.estado === 'jugando') leerTeclas(dt);
     jugador.actualizar(dt, juego.estado === 'jugando' ? entrada : { adelante: 0, lado: 0, giro: 0.12, correr: false, ratonX: 0, ratonY: 0 },
@@ -702,7 +706,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

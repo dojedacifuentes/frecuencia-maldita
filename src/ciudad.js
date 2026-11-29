@@ -109,10 +109,9 @@ export function crearCiudad(escena) {
       }
       const nom = materialesMuro[Math.floor(r() * materialesMuro.length)];
       const bloque = nom === 't_bloque';
-      const alto = bloque ? 14 + Math.floor(r() * 3) * 3.5 : 7 + Math.floor(r() * 4) * 3.5;
+      const alto = bloque ? 6.2 + Math.floor(r() * 3) * .8 : 3.4 + Math.floor(r() * 4) * .9;
       const revestimiento = nom === 't_bloque' ? nom : 't_concreto';
-      const mat = (i+j)%3 !== 1 || cx === 0 ? hormigon(lado,alto)
-        : material(revestimiento, bloque ? [lado / 12.8, alto / 12.8] : [lado / 5, alto / 5], {color: 0xd1c8b4});
+      const mat = material('t_concreto', [lado / 5, alto / 5], {color: [0xabb8ad,0xbeb59c,0x8dabae,0xb5ac96][(i+j)%4]});
       const cercada = Object.keys(cercadas).find((k) => cercadas[k][0] === i && cercadas[k][1] === j);
       if (!cercada) {
         const techo = material('t_concreto', [3, 3], { color: 0x555555 });
@@ -120,6 +119,12 @@ export function crearCiudad(escena) {
         edificio.position.set(cx, alto / 2, cz);
         grupo.add(edificio);
         colisiones.push({ x0: cx - lado / 2, x1: cx + lado / 2, z0: cz - lado / 2, z1: cz + lado / 2 });
+        // Cubiertas a dos aguas de zinc: casonas y comercio bajo, sin torres genéricas.
+        const zinc=material('t_calamina',[2,2],{color:(i+j)%3===0?0x99785e:0x7e8a83});
+        for(const s of [-1,1]) {
+          const agua=caja(lado*.54,.12,lado+.65,zinc);
+          agua.position.set(cx+s*lado/4,alto+.75,cz);agua.rotation.z=-s*.24;grupo.add(agua);
+        }
       } else sitios.cercadas[cercada] = { x: cx, z: cz, lado };
       // las cuatro caras
       const caras = [
@@ -158,7 +163,10 @@ export function crearCiudad(escena) {
 
   cabezas.count = nCabezas; grupo.add(cabezas);
   // prender o apagar la cabeza de un farol (main.js, con la luz que le toca)
-  function colorFarol(f, hex) { cabezas.setColorAt(f.cabeza, tono.setHex(hex)); cabezas.instanceColor.needsUpdate = true; }
+  function colorFarol(f, hex) {
+    if(f.mallaLlolleo){f.mallaLlolleo.material.color.setHex(hex);return;}
+    cabezas.setColorAt(f.cabeza, tono.setHex(hex)); cabezas.instanceColor.needsUpdate = true;
+  }
 
   // muros del borde (la ciudad no tiene salida)
   const borde = material('t_concreto', [LADO / 4, 3]);
@@ -166,7 +174,7 @@ export function crearCiudad(escena) {
   const BOCA = { z0: centroCalle(2) - 2.6, z1: centroCalle(2) + 2.6 };
   sitios.bocaCerro = new THREE.Vector3(MITAD - 0.5, 0, centroCalle(2));
   const largoS = BOCA.z0 + MITAD + 1, largoN = MITAD + 1 - BOCA.z1;
-  for (const [x, z, w, d] of [[0, -MITAD - 0.5, LADO + 2, 1], [0, MITAD + 0.5, LADO + 2, 1], [-MITAD - 0.5, 0, 1, LADO + 2],
+  for (const [x, z, w, d] of [[0, -MITAD - 0.5, LADO + 2, 1],
     [MITAD + 0.5, -MITAD - 1 + largoS / 2, 1, largoS], [MITAD + 0.5, BOCA.z1 + largoN / 2, 1, largoN]]) {
     const m = caja(w, 12, d, borde);
     m.position.set(x, 6, z);

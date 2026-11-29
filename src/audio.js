@@ -396,12 +396,33 @@ export function crearAudio() {
     }
   }
 
+  // Fuentes costeras originales, sin muestras ni servicios externos.
+  function costa(tipo,pos,grado=0) {
+    if(ctx.state!=='running')return;
+    const t=ctx.currentTime,dist=Math.hypot(pos.x-oyente.pos.x,pos.z-oyente.pos.z);
+    const vol=volDist(dist,tipo==='barco'?90:tipo==='tren'?50:24)*.065;
+    const pan=paneo(new THREE.Vector3(pos.x,pos.y||0,pos.z));pan.connect(salida);
+    const dur=tipo==='barco'?4:tipo==='viento'?3:tipo==='tren'?2.2:1.1;
+    const g=ganancia(0);g.connect(pan);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    if(['barco','perro','tren'].includes(tipo)){
+      const base=tipo==='barco'?55:tipo==='tren'?185:270;
+      for(const ratio of tipo==='barco'?[1,1.48]:[1,1.08]){
+        const o=ctx.createOscillator();o.type=tipo==='perro'?'sawtooth':'sine';o.frequency.setValueAtTime(base*ratio,t);
+        o.frequency.exponentialRampToValueAtTime(base*ratio*(tipo==='perro'?.45:1+grado*.015),t+dur);
+        const f=filtro('lowpass',tipo==='perro'?700:500);o.connect(f).connect(g);o.start(t);o.stop(t+dur+.05);
+      }
+      if(tipo==='perro')for(const dt of [.2,.5,.8]){g.gain.setValueAtTime(vol,t+dt);g.gain.setTargetAtTime(.0001,t+dt+.08,.03);}
+    }else{
+      const s=fuenteRuido(false),f=filtro('bandpass',tipo==='zinc'?1250:250,tipo==='zinc'?12:.6);s.connect(f).connect(g);s.start(t);s.stop(t+dur);
+    }
+    setTimeout(()=>{g.disconnect();pan.disconnect();},(dur+.3)*1000);
+  }
   function silencioAnomalo(v) {
     // No suspende el contexto: el control M y el foco siguen funcionando.
     salida.gain.setTargetAtTime(v ? 0.001 : 0.9, ctx.currentTime, 0.18);
   }
 
-  return { pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
+  return { costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
     tecla, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada,
     lechoCiudad(v) { if (lechos.ok) { lechos.viento.gain.setTargetAtTime(0.07 * v, ctx.currentTime, 0.4); } } };
 }

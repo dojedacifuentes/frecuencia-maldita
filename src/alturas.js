@@ -12,6 +12,7 @@ export function crearSuelo() {
 
   function alturaEn(s, x, z) {
     if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) return null;
+    if (s.alturaFn) return s.alturaFn(x, z);
     if (s.y !== undefined) return s.y;
     const t = s.eje === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0);
     return s.y0 + (s.y1 - s.y0) * t;
