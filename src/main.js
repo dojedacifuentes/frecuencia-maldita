@@ -17,6 +17,7 @@ import { crearRegistro } from './registro.js';
 import { crearCine } from './cine.js';
 import { crearComienzo } from './comienzo.js';
 import { crearEcos } from './ecos.js';
+import { crearGuia } from './guia.js';
 import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
@@ -227,7 +228,12 @@ canvas.addEventListener('click', () => { if (juego.estado === 'jugando') captura
 
 function abrirPlano(v, alDiario = false) {
   director.pausa(v);
-  if (v) document.getElementById('inventario-pausa').innerHTML = hud.diarioHtml() + inventario.listaPausa() + alguien.listaPausa();
+  // los recuerdos: cuántos van y cuál sigue (el portón R9 se abre con los tres)
+  const sigue = ['tu sombra en el muro frente a la plaza (71.3)', 'la pieza 12 del sanatorio, en el cerro', 'volver al baño donde despertaste'][Math.min(2, juego.halladas)];
+  const lista = ['Tu sombra, en el muro frente a la plaza del baño (radio en 71.3)', 'La pieza 12 del Sanatorio de la Pendiente, en el cerro (sal por la boca del muro este)', 'El baño donde despertaste: el muro de los urinarios']
+    .map((t, i) => `<div class="${i < juego.halladas ? 'viejo' : i === juego.halladas ? 'ahora' : ''}">${i < juego.halladas ? '✓' : i === juego.halladas ? '▸' : '·'} ${t}</div>`).join('');
+  const rec = `<div class="diario"><b class="aj-titulo">RECUERDOS ${juego.halladas}/3 · con los tres se abre el portón R9</b>${lista}${juego.porton ? '<div class="ahora">▸ El portón R9 está abierto: al norte, cruzando el canal por el puente.</div>' : ''}</div>`;
+  if (v) document.getElementById('inventario-pausa').innerHTML = rec + hud.diarioHtml() + inventario.listaPausa() + alguien.listaPausa();
   if (v && alDiario) document.querySelector('#inventario-pausa .diario')?.scrollIntoView({ block: 'start' });
   if (!v) hud.recordarObjetivo(4);
   if (!v) document.activeElement?.blur?.();
@@ -493,7 +499,9 @@ function despertar() {
   ciudad.sitios.porton.position.y = 3;
   for (const f of siniestro.frecuencias) f.hallada = false;
   siniestro.reiniciar(juego.vueltas);
-  mision.reiniciar(juego.motivo); manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
+  mision.reiniciar(juego.motivo);
+  // si te atraparon con los tres recuerdos, el portón sigue abierto (antes quedaba cerrado para siempre)
+  if (juego.halladas >= 3) juego.porton = true; manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
   if (juego.motivo !== 'captura') alguien.reiniciar();
   if (juego.motivo === 'captura') registro.muerte();
   const motivoDesp = juego.motivo;
@@ -667,6 +675,7 @@ function actualizarTodo(dt, t) {
   if (!comienzo?.enIntro) audio.bano(enBano ? 1 : 0);
   comienzo?.actualizar(dt, enBano);
   ecos?.actualizar(dt, t, { peligro });
+  guia?.actualizar(dt, peligro);   // si pasas un rato sin avanzar: el objetivo vuelve y luego una pista
   // la primera llegada al cerro y a la fiesta, con un plano que muestra el lugar (una vez por partida)
   if (juego.estado === 'jugando' && !cine?.activa && !primerasVisitas.has(juego.zona)) {
     if (juego.zona === 'cerro') { primerasVisitas.add('cerro'); cine.alejarse('llegada-cerro', 6.5, 9, 6, 40); }
@@ -730,7 +739,9 @@ function actualizarTodo(dt, t) {
   cine?.actualizar(dt);            // las cinemáticas encuadran después del jugador
   sustos.actualizar(dt, camara);   // el temblor va después de mover la cámara
 
-  // el portón: con las tres manchas se abre y lleva a la fiesta
+  // el portón: con los tres recuerdos se abre y lleva a la fiesta. Se revisa siempre: si hay tres, está abierto
+  // (antes, si te atrapaban con los tres, quedaba cerrado y decía «faltan 0»)
+  if (juego.halladas >= 3 && !juego.porton && juego.estado === 'jugando') juego.porton = true;
   const velo = document.getElementById('velo');
   if (juego.porton && juego.estado === 'jugando' && juego.zona === 'ciudad') {
     const p = ciudad.sitios.porton;
@@ -802,6 +813,7 @@ const registro = crearRegistro(juego);
 var comienzo = crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, alguien, velo: document.getElementById('velo') });
 comienzo.registrar(interaccion);
 var ecos = crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo: r9.grupo, alguien, registro });
+var guia = crearGuia({ juego, mision, hud, conciencia, jugador, cine });
 hud.mantenerMientras(() => voces.hablando() && !voces.hablando('pensamiento'));   // el subtítulo dura lo que la voz (radio, finales, teléfono)
 var cine = crearCine({ camara, jugador, registro, ajustes, audio });   // var: el bucle puede consultarla antes de esta línea
 montarPanel(document.getElementById('ajustes-pausa'));

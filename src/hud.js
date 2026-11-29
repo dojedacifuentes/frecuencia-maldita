@@ -3,11 +3,11 @@
 // centro, de a dos líneas como máximo, y respetan los ajustes (tamaño, fondo, activos).
 import { ajustes, alCambiar } from './ajustes.js';
 
-// la frase breve del objetivo: hasta los dos puntos o el primer punto (sin instrucciones de cómo resolverlo)
+// el objetivo en pantalla: con el lugar (dónde ir), sin paréntesis ni instrucciones de teclas («pulsa E»)
 export function breve(t) {
   if (!t) return '';
-  let s = t.split(/[:.]\s/)[0].replace(/\s*\(.*?\)/g, '').replace(/\s+([.,;])/g, '$1').replace(/[.\s]+$/, '').trim();
-  if (s.length > 64) s = s.slice(0, 62).replace(/\s+\S*$/, '') + '…';
+  let s = t.replace(/\s*\([^)]*\)/g, '').replace(/[:,]?\s*(acércate[^.]*y\s+)?pulsa\s+\S+\.?/gi, '.').replace(/\s+([.,;:])/g, '$1').replace(/\.\.+/g, '.').trim();
+  if (s.length > 140) { const corte = s.lastIndexOf('. ', 140); s = corte > 40 ? s.slice(0, corte + 1) : s.slice(0, 138) + '…'; }
   return s;
 }
 
@@ -50,7 +50,7 @@ export function crearHud(audio) {
     dial.style.setProperty('--p', `${Math.max(0, Math.min(100, (frecuencia / 108) * 100))}%`);
     // los recuerdos: sólo se ven un momento cuando cambian
     if (halladas !== ultimasHalladas) { ultimasHalladas = halladas; manchas.textContent = `recuerdos ${halladas}/3`; manchasT = halladas ? 5 : 0; }
-    manchasT -= dt; manchas.classList.toggle('tenue', manchasT <= 0);
+    manchasT -= dt; manchas.classList.toggle('apagado', manchasT <= 0);   // siempre a la vista; brilla al cambiar
     // el objetivo se apaga solo
     objVisible -= dt; objCaja.classList.toggle('oculto', objVisible <= 0);
     if (radioViva) {
@@ -83,7 +83,7 @@ export function crearHud(audio) {
     if (t === objActual) return;
     objActual = t; objTexto.textContent = breve(t);
     if (t && diario[0] !== t) { const i = diario.indexOf(t); if (i >= 0) diario.splice(i, 1); diario.unshift(t); diario.length = Math.min(diario.length, 10); }
-    objVisible = t ? 7 : 0;
+    objVisible = t ? 12 : 0;
     objCaja.classList.remove('nuevo'); void objCaja.offsetWidth; objCaja.classList.add('nuevo');
   }
   function recordarObjetivo(seg = 5) { if (objActual) objVisible = seg; }

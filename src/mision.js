@@ -85,7 +85,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
       // lo ya recordado se queda: si te atraparon en el sanatorio después de la pieza 12, despiertas en el último paso
       m.paso = antes === 2 && m.pieza12 ? 3 : antes;
     } else { m.paso = 1; m.pieza12 = false; }
-    m.fase = m.paso === 1 ? 'ir' : m.paso === 3 ? 'volver' : 'subir';
+    m.fase = m.paso === 1 ? 'ir' : m.paso === 3 ? 'volver' : m.paso >= 4 ? 'listo' : 'subir';   // con los tres recuerdos, sigue listo
     ocultarOtras();
     m0.hallada = m.paso > 1; m0.fija.visible = m.paso > 1;
     if (m.paso > 1) { sangreMuro.activar(sangre.t - 120); }   // ya sangró

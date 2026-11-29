@@ -448,3 +448,24 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
 - **Subtítulos y pensamientos:** crecen algo más en pantallas grandes (máximo de 20 y 22 px; antes 17 y 19).
 - **Departamento** (cambio anterior): las tazas, el reloj y la foto quedaron sobre la mesa, no dentro, y el abrigo sobre
   el sofá. El reloj y la foto tienen un brillo leve.
+
+## Fase 6, orientación y portón (Claude Code, PC 1, 29-11-2026) · a pedido del propietario, que jugó y se perdió
+- **Fallo del portón:** si te atrapaban con los tres recuerdos, `despertar` dejaba `juego.porton = false`. La
+  misión quedaba en el paso 4 con la fase «subir» (sin sentido), y el portón decía «faltan 0 manchas» para siempre.
+  Corregido de tres formas:
+  - la misión mantiene la fase «listo» en el paso 4;
+  - `despertar` reabre el portón con tres recuerdos;
+  - cada cuadro, si `halladas >= 3`, el portón se abre, y empujarlo con tres lo abre.
+- **La meta vuelve a decirse:**
+  - **Portada:** recordar tres veces (tu sombra, el sanatorio del cerro, este baño), y con los tres se abre el portón R9.
+  - **Radio:** al recogerla por primera vez, 94.3 lo repite.
+  - **Contador «recuerdos n/3»:** siempre visible (brilla al cambiar).
+  - **Pausa:** la lista de los tres recuerdos con ✓, ▸ y ·, y dónde está cada uno.
+  - **Portón cerrado:** dice cuántos faltan y cuál sigue.
+- **Objetivo con lugar:** `breve()` ya no corta en los dos puntos. Muestra dónde ir y quita sólo los paréntesis y
+  «pulsa E». Queda 12 s en pantalla.
+- **Guía** (`src/guia.js`), si no avanzas:
+  - a los 35 s (o 6 s quieto), el objetivo reaparece;
+  - a los 75 s, el protagonista piensa una pista concreta del próximo recuerdo;
+  - a los 150 s, una pista con más detalle (la frecuencia 71.3, la boca del muro este, la ficha y la pieza 12, los
+    urinarios, el puente).

@@ -148,7 +148,7 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
 #reloj, #dial { font-size: clamp(12px, 1.5vw, 20px); opacity: .7; transition: opacity 1.2s; }
 #dial.tenue, #barras.tenue { opacity: .12; }
 #barras { transition: opacity 1.2s; width: 10%; }
-#manchas { transition: opacity 1.5s; } #manchas.tenue { opacity: 0; }
+#manchas { transition: opacity 1.5s, color 1.5s; opacity: .95; color: #f0e2c4; } #manchas.apagado { opacity: .6; color: inherit; }
 #inventario { top: 8%; font-size: clamp(9px, 1vw, 13px); opacity: .7; letter-spacing: .1em; }
 #objetivo { top: 3.2%; max-width: 46%; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
   font-family: Georgia, serif; font-style: italic; font-size: clamp(12px, 1.25vw, 17px); color: #e6dcc6; text-shadow: 0 0 6px #000, 0 0 2px #000;
