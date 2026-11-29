@@ -117,7 +117,7 @@ const cache = new Map();
 export function textura(nombre, repetir = [1, 1]) {
   const clave = nombre + repetir.join('x');
   if (cache.has(clave)) return cache.get(clave);
-  const t = cargador.load(`/assets/${nombre}.png`);
+  const t = cargador.load(`/assets/${nombre}.webp`);   // WebP: las mismas texturas, seis veces más livianas (herramientas/texturas.py)
   t.colorSpace = THREE.SRGBColorSpace;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
