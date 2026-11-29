@@ -532,6 +532,7 @@ function colisionesActuales() {
 
 function actualizarTodo(dt, t) {
   llolleo.actualizar(dt,t,juego,jugador.estado.pos,audio);
+  audio.lechosLlolleo?.(jugador.estado.pos, juego.zona === 'ciudad' && juego.estado === 'jugando');
   if (juego.estado === 'jugando' || juego.estado === 'portada') {
     const enCine = !!cine?.activa;
     if (juego.estado === 'jugando' && !enCine) leerTeclas(dt);

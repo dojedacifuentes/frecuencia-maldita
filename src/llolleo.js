@@ -243,9 +243,13 @@ export function crearLlolleo(escena, ciudad, suelo) {
     luces.forEach((l,i)=>l.visible=Math.sin(t*.7+i*2)>.1);
     if(juego.estado==='jugando'){
       sonidoEn-=dt;if(sonidoEn<=0){
-        const tipos=['barco','perro','tren','zinc','viento'];const tipo=tipos[sonido++%tipos.length];
+        // al azar, sin repetir el anterior; el perro y la bocina del puerto tienen voz propia (audio.ladrido, bocinaPuerto)
+        const tipos=['barco','perro','tren','zinc','viento'];let tipo;do{tipo=tipos[Math.floor(azar()*tipos.length)];}while(tipo===tipos[sonido]&&tipos.length>1);sonido=tipos.indexOf(tipo);
         const p=tipo==='barco'?{x:-120,y:4,z:-90}:tipo==='tren'?{x:-124,y:1,z:-15}:tipo==='perro'?{x:-76,y:0,z:17}:{x:pj.x+12,y:4,z:pj.z+6};
-        audio.costa?.(tipo,p,grado);sonidoEn=14+azar()*15;
+        if(tipo==='perro'&&audio.ladrido)audio.ladrido(azar()<.5?p:{x:pj.x-30+azar()*60,z:pj.z-30+azar()*60});
+        else if(tipo==='barco'&&audio.bocinaPuerto)audio.bocinaPuerto();
+        else audio.costa?.(tipo,p,grado);
+        sonidoEn=12+azar()*16;
       }
     }
   }

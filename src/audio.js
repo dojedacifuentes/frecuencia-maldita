@@ -424,6 +424,69 @@ export function crearAudio() {
     }
     setTimeout(()=>{g.disconnect();pan.disconnect();},(dur+.3)*1000);
   }
+  // Llolleo suena distinto del casco: lechos que crecen según dónde estés (producción, 29-11-2026), todos sintéticos.
+  //   mar: oleaje grave desde el poniente · agua: el estero y las lagunas, borboteo · cables: zumbido de 50 Hz de
+  //   tendidos y transformadores (la ex estación, el portón R9) · fluorescente: el tubo que parpadea en los locales
+  const LUGARES_SONIDO = {
+    agua: [[-94, -33, 26], [-124, 78, 34], [-66, 87, 18]],
+    cables: [[-108, -15, 22], [0, -58, 18], [-70, -15, 14]],
+    fluorescente: [[-22, 52, 9], [-79, 20, 10], [22, 30, 8]],
+  };
+  let llo = null;
+  function lechosLlolleo(pos, enCiudad) {
+    if (ctx.state !== 'running') return;
+    if (!llo) {
+      llo = {};
+      // mar: ruido muy grave que respira (dos LFO lentos)
+      const m = fuenteRuido(); const mf = filtro('lowpass', 260); llo.mar = ganancia(0);
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.08; const lg = ganancia(120); lfo.connect(lg).connect(mf.frequency); lfo.start();
+      m.connect(mf).connect(llo.mar).connect(buses.ambiente); m.start();
+      // agua: banda media con golpes de amplitud al azar
+      const a = fuenteRuido(); const af = filtro('bandpass', 620, 2.2); const am = ganancia(0.5); llo.agua = ganancia(0);
+      a.connect(af).connect(am).connect(llo.agua).connect(buses.ambiente); a.start();
+      setInterval(() => { if (llo.agua.gain.value > 0.001) am.gain.setTargetAtTime(0.25 + Math.random() * 0.9, ctx.currentTime, 0.05); af.frequency.setTargetAtTime(480 + Math.random() * 420, ctx.currentTime, 0.08); }, 140);
+      // cables: 50 Hz y armónicos, con temblor
+      llo.cables = ganancia(0);
+      for (const [f, v] of [[50, 0.5], [100, 0.35], [150, 0.18], [250, 0.08]]) { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = ganancia(v); o.connect(g).connect(llo.cables); o.start(); }
+      const tr = ctx.createOscillator(); tr.frequency.value = 5.3; const trg = ganancia(0.3); const cv = ganancia(0.7); tr.connect(trg).connect(cv.gain); tr.start();
+      llo.cables.connect(cv).connect(buses.ambiente);
+      // fluorescente: zumbido agudo cortado (parpadeo)
+      const fl = ctx.createOscillator(); fl.type = 'sawtooth'; fl.frequency.value = 100; const ff = filtro('bandpass', 3200, 4); llo.fluo = ganancia(0); const fp = ganancia(1);
+      fl.connect(ff).connect(fp).connect(llo.fluo).connect(buses.ambiente); fl.start();
+      setInterval(() => { fp.gain.setValueAtTime(Math.random() < 0.12 ? 0 : 1, ctx.currentTime); }, 90);
+    }
+    const t = ctx.currentTime;
+    const cerca = (lista) => lista.reduce((m, [x, z, r]) => Math.max(m, 1 - Math.min(1, Math.hypot(pos.x - x, pos.z - z) / r)), 0);
+    const oeste = enCiudad ? Math.min(1, Math.max(0, (-pos.x - 40) / 80)) : 0;   // más mar mientras más al poniente
+    llo.mar.gain.setTargetAtTime(enCiudad ? 0.02 + 0.07 * oeste : 0, t, 0.8);
+    llo.agua.gain.setTargetAtTime(enCiudad ? 0.05 * cerca(LUGARES_SONIDO.agua) : 0, t, 0.5);
+    llo.cables.gain.setTargetAtTime(enCiudad ? 0.035 * cerca(LUGARES_SONIDO.cables) : 0, t, 0.5);
+    llo.fluo.gain.setTargetAtTime(enCiudad ? 0.012 * cerca(LUGARES_SONIDO.fluorescente) : 0, t, 0.3);
+  }
+  // un perro de verdad: dos o tres ladridos (ruido con formante y un tono que cae), lejos y paneado
+  function ladrido(pos, n = 2 + Math.floor(Math.random() * 2)) {
+    if (ctx.state !== 'running') return;
+    const dist = Math.hypot(pos.x - oyente.pos.x, pos.z - oyente.pos.z), vol = volDist(dist, 40) * 0.09;
+    const pan = paneo(new THREE.Vector3(pos.x, 0, pos.z)); pan.connect(buses.ambiente);
+    for (let k = 0; k < n; k++) {
+      const t = ctx.currentTime + k * (0.28 + Math.random() * 0.12);
+      const g = ganancia(0); g.connect(pan);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      const s = fuenteRuido(false); const f = filtro('bandpass', 850 + Math.random() * 250, 3); s.connect(f).connect(g); s.start(t); s.stop(t + 0.2);
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.15);
+      const of = filtro('lowpass', 1400); const og = ganancia(0.35); o.connect(of).connect(og).connect(g); o.start(t); o.stop(t + 0.2);
+    }
+    setTimeout(() => pan.disconnect(), 2500);
+  }
+  // la bocina del puerto: dos tonos graves desafinados, larga, con eco de bahía
+  function bocinaPuerto() {
+    if (ctx.state !== 'running') return;
+    const t = ctx.currentTime, g = ganancia(0), eco = ctx.createDelay(1.5); eco.delayTime.value = 0.9; const ge = ganancia(0.35);
+    g.connect(buses.ambiente); g.connect(eco).connect(ge).connect(buses.ambiente); ge.connect(eco);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.4); g.gain.setValueAtTime(0.05, t + 2.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
+    for (const f of [87, 130.5, 131.6]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const lf = filtro('lowpass', 420); o.connect(lf).connect(g); o.start(t); o.stop(t + 3.8); }
+    setTimeout(() => { g.disconnect(); ge.disconnect(); }, 9000);
+  }
   // tos seca (más ronca con más deterioro)
   function tos(n = 1) {
     const t = ctx.currentTime;
@@ -455,7 +518,7 @@ export function crearAudio() {
     salida.gain.setTargetAtTime(v ? 0.001 : 0.9, ctx.currentTime, 0.18);
   }
 
-  return { buses, volumenes, atenuar, costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
+  return { lechosLlolleo, ladrido, bocinaPuerto, buses, volumenes, atenuar, costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
     tecla, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
     lechoCiudad(v) { if (lechos.ok) { lechos.viento.gain.setTargetAtTime(0.07 * v, ctx.currentTime, 0.4); } } };
 }
