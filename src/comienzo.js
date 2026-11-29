@@ -18,7 +18,7 @@ function lienzo(w, h, pintar) {
   return t;
 }
 
-export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, velo }) {
+export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, alguien, velo }) {
   const b = ciudad.sitios.bano, g = new THREE.Group(); ciudad.grupo.add(g);
   const xO = b.centro.x - b.W / 2 + 0.11, zM = b.centro.z - 0.2;   // muro oeste, por dentro
   // el espejo: marco + reflejo + dos láminas que lo reemplazan según la historia
@@ -51,6 +51,16 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
   const pie = new THREE.MeshBasicMaterial({ color: 0x3a0a08, transparent: true, opacity: 0.85, depthWrite: false });
   for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.26), pie); p.rotation.x = -Math.PI / 2; p.position.set(b.centro.x + (i % 2 ? 0.12 : -0.12), 0.172, b.centro.z - 1.4 + i * 0.45); pisadas.add(p); }
 
+  // objetos que vienen de otra parte: lo que encontraste en Llolleo aparece en el baño la vuelta siguiente
+  const cuaderno = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.22), [0, 0, 0, 0, 0, 0].map((_, i) => i === 2
+    ? new THREE.MeshBasicMaterial({ map: lienzo(60, 44, (c, w, h) => { c.fillStyle = '#d8d0b4'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a2a6a'; c.font = '7px monospace';
+      ['158+159=317', '200+117=317', '300+17=317', 'papa 3:17'].forEach((t, k) => c.fillText(t, 4, 10 + k * 9)); }) })
+    : new THREE.MeshLambertMaterial({ color: 0x8a2a20 })));
+  cuaderno.position.set(b.centro.x - 1.2, 0.19, b.centro.z + 0.4); cuaderno.rotation.y = 0.7; cuaderno.visible = false; g.add(cuaderno);
+  const cartel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.56), new THREE.MeshBasicMaterial({ transparent: true, map: lienzo(42, 56, (c, w, h) => {
+    c.fillStyle = '#d6ccae'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1612'; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.fillText('SE BUSCA', w / 2, 9);
+    c.fillStyle = '#3a4430'; c.fillRect(13, 14, 16, 22); c.fillStyle = '#c9b89a'; c.fillRect(17, 15, 8, 8); c.fillStyle = '#1a1612'; c.font = '5px monospace'; c.fillText('31 FEB', w / 2, 46); }) }));
+  cartel.rotation.y = -Math.PI / 2; cartel.position.set(b.centro.x + b.W / 2 - 0.115, 1.55, b.centro.z + 0.3); cartel.visible = false; g.add(cartel);
   // ---------------- el despertar
   let intro = null;
   function despertarInicial() {
@@ -76,6 +86,9 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
     const n = juego.muertes || 0;
     rayas.visible = n > 0; if (n !== rayasN && n > 0) { rayasN = n; rayas.material.map?.dispose(); rayas.material.map = rayasTex(Math.min(n, 20)); rayas.material.needsUpdate = true; }
     pisadas.visible = !!mision.depurar.pieza12 || !!juego.mensaje;
+    const h = alguien?.depurar?.halladas;
+    if (h?.has('cuaderno') && motivo) cuaderno.visible = true;   // apareció en el suelo del baño, abierto
+    if ((h?.has('cartel2') || h?.has('cartel')) && motivo) cartel.visible = true;   // el cartel de Los Aromos, pegado aquí
     const cambio = juego.mensaje || motivo === 'final' ? 'vacio' : mision.depurar.pieza12 ? 'vaho' : null;
     vaho.visible = cambio === 'vaho'; vacio.visible = cambio === 'vacio';
     reflejo.visible = !cambio;
@@ -106,6 +119,8 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
   }
   // mirarse al espejo: un pensamiento corto según cómo está
   function registrar(interaccion) {
+    interaccion.agregar({ zona: 'ciudad', pos: { x: cuaderno.position.x, z: cuaderno.position.z }, radio: 1.2, activo: () => cuaderno.visible, etiqueta: 'mirar el cuaderno', accion: () => { conciencia.pensar('El cuaderno de Kumon.\nLo dejé en Llolleo. Alguien lo trajo antes que yo.', { id: 'obj:cuaderno', ya: true }); return null; } });
+    interaccion.agregar({ zona: 'ciudad', pos: { x: cartel.position.x - 0.5, z: cartel.position.z }, radio: 1.2, activo: () => cartel.visible, etiqueta: 'mirar el cartel', accion: () => { conciencia.pensar('El mismo cartel de Los Aromos.\nPegado del lado de adentro, para que lo vea al despertar.', { id: 'obj:cartel', ya: true }); return null; } });
     interaccion.agregar({ zona: 'ciudad', pos: { x: xO + 0.5, z: zM }, radio: 1.4, etiqueta: 'mirarte', prioridad: 1, accion: () => {
       if (vacio.visible) conciencia.pensar('Ya no me refleja.\nAlguien escribió en el vidrio desde adentro.', { id: 'espejo:vacio', ya: true });
       else if (vaho.visible) conciencia.pensar('Alguien escribió mi número con el dedo.\nDel otro lado del vidrio.', { id: 'espejo:vaho', ya: true });

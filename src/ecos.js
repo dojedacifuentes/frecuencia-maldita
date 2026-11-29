@@ -17,7 +17,7 @@ import { RO } from './r9.js';
 
 const CALLES = [0, 1, 2, 3, 4, 5].map(centroCalle);
 
-export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo }) {
+export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo, alguien }) {
   let doble = null, ev = null, pausa = 40, porVuelta = 0, quieto = 0, farol = null, ultimoBus = -1;
   const rastro = [];   // [t, x, z, rumbo] cada 0,25 s, el último minuto y medio
   let reloj = 0, muestra = 0;
@@ -107,7 +107,7 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
   }
 
   // ---------------- el departamento: la rutina interrumpida
-  let deptoListo = false, marcoFoto = null;
+  let deptoListo = false, marcoFoto = null, relojDepto = null;
   function armarDepto() {
     if (deptoListo) return null;
     deptoListo = true;
@@ -121,7 +121,10 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     const t2 = new THREE.Mesh(taza, loza); t2.position.set(o.x + 2.6, 0.83, o.z - 1.7);
     marcoFoto = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.2), new THREE.MeshBasicMaterial({ map: escenas?.foto?.textura || null, color: 0xb0a890 }));
     marcoFoto.position.set(o.x + 2.85, 0.92, o.z - 1.95); marcoFoto.rotation.y = -0.4; marcoFoto.visible = false;
-    g.add(abrigo, charco, t1, t2, marcoFoto); g.visible = false;
+    // el reloj con tus iniciales que perdiste en la feria: está en la mesa, dando las 03:17
+    relojDepto = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.015, 12), new THREE.MeshLambertMaterial({ color: 0xb8a060 }));
+    relojDepto.position.set(o.x + 2.35, 0.8, o.z - 1.35); relojDepto.visible = false;
+    g.add(abrigo, charco, t1, t2, marcoFoto, relojDepto); g.visible = false;
     return g;
   }
   let grupoDepto = null;
@@ -136,7 +139,7 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     // depto y cine (se preparan al entrar)
     if (juego.zona === 'depto') {
       grupoDepto = grupoDepto || armarDepto();
-      if (grupoDepto) { grupoDepto.visible = conciencia.capitulo() >= 2; marcoFoto.visible = !!escenas?.depurar?.foto; }
+      if (grupoDepto) { grupoDepto.visible = conciencia.capitulo() >= 2; marcoFoto.visible = !!escenas?.depurar?.foto; relojDepto.visible = !!alguien?.depurar?.halladas?.has('feria'); }
     } else if (grupoDepto) grupoDepto.visible = false;
     if (juego.zona === 'cine') pintarCine();
 
