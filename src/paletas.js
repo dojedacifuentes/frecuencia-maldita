@@ -81,7 +81,7 @@ export function crearPaletas() {
   let anomalia = 0, amenaza = 0, psico = 0;
 
   function destino(zona, pj) {
-    const base = zona === 'sanatorio' ? PERFILES.sanatorio : zona === 'fiesta' || zona === 'pasillos' ? PERFILES.r9
+    const base = zona === 'sanatorio' ? PERFILES.sanatorio : zona === 'fiesta' || zona === 'pasillos' || zona === 'r9' ? PERFILES.r9
       : zona === 'ciudad' || zona === 'cerro' ? PERFILES.residencial : PERFILES.quimico;   // metro e interiores: químico
     poner(meta, base);
     if (zona === 'ciudad') {

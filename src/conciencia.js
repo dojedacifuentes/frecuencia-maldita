@@ -64,7 +64,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
   // --------------------------------------------------- capítulos
   function capitulo() {
     if (juego.estado === 'final' || juego.estado === 'epilogo') return 6;
-    if (juego.porton || juego.zona === 'fiesta' || juego.zona === 'pasillos') return 5;
+    if (juego.porton || juego.zona === 'fiesta' || juego.zona === 'pasillos' || juego.zona === 'r9') return 5;
     if (mision.paso >= 3) return 4;
     if (mision.paso === 2) return juego.zona === 'cerro' || juego.zona === 'sanatorio' ? 3 : 2;
     return mision.fase === 'sombra' || mision.fase === 'revela' ? 1 : 0;
@@ -176,7 +176,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
 
   // --------------------------------------------------- el cuerpo
   function narrativo() {
-    if (juego.zona === 'fiesta' || juego.zona === 'pasillos') return 5;
+    if (juego.zona === 'fiesta' || juego.zona === 'pasillos' || juego.zona === 'r9') return 5;
     if (juego.porton) return 4;
     if (mision.depurar.pieza12 || mision.paso >= 3) return 3;
     if (mision.paso === 2 && (juego.zona === 'cerro' || juego.zona === 'sanatorio')) return 2;
@@ -248,7 +248,10 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
       juego.muertes++;
       const t = DESPERTAR[(juego.muertes - 1) % DESPERTAR.length];
       cola.push({ texto: t }); espera = 4;
-    } else if (motivo === 'final') { juego.muertes = 0; estadoCuerpo = 0; vomitoSangre = false; visitados.clear(); }
+    } else if (motivo === 'final') {
+      juego.muertes = 0; estadoCuerpo = 0; vomitoSangre = false; visitados.clear();
+      cola.push({ texto: juego.mensaje ? 'Esa voz en la radio, la de 94.3…\nse parece a la mía.' : 'No recuerdo cerrar los ojos.\nHay una mancha nueva en el muro. Tiene mi forma.', ya: true }); espera = 5;
+    }
     if (motivo !== 'captura') estadoCuerpo = 0;
     for (const k of Object.keys(antes)) if (typeof antes[k] === 'boolean') antes[k] = false;
     antes.paso = mision.paso; antes.fase = mision.fase;

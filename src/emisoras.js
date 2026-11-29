@@ -71,7 +71,7 @@ export function crearEmisoras(audio) {
       'La siguiente copia ya ha empezado a soñar.',
     ] },
     { f: 66.0, nombre: 'NÚMEROS', lineas: (c) => c.numeros() },
-    { f: 94.3, nombre: 'LA VOZ', lineas: (c) => [...(DISIDENTE[c.capitulo ?? 0] || []), ...GUIA.slice(2),
+    { f: 94.3, nombre: 'LA VOZ', lineas: (c) => [...(c.mensaje ? ['Soy yo. El de la vuelta anterior. Te dejé dicho que no les dijeras nada.'] : []), ...(DISIDENTE[c.capitulo ?? 0] || []), ...GUIA.slice(2),
       ...(c.vueltas > 0 ? ['No confíes en la voz de 77.3. No recuerda tu primera muerte.'] : []), ...(c.muertes > 1 ? ['Ya moriste ' + c.muertes + ' veces. Yo también. Por eso sé el camino.'] : [])] },
     { f: 101.7, nombre: 'NOTICIAS DE AYER', lineas: (c) => [...Object.entries(NOTICIAS_LUEGO).filter(([k]) => (c.capitulo ?? 0) >= +k).flatMap(([, l]) => l).reverse(), ...NOTICIAS] },
   ];

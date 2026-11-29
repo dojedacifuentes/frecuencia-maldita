@@ -48,6 +48,7 @@ import { crearFachadas } from './fachadas.js';
 import { crearEscenas } from './escenas.js';
 import { crearConciencia } from './conciencia.js';
 import { crearAlguien } from './alguien.js';
+import { crearR9 } from './r9.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -63,6 +64,7 @@ const NIEBLAS = {
   metro: { color: new THREE.Color(0x0c0e0c), densidad: 0.055 },
   cerro: { color: new THREE.Color(0x3a434c), densidad: 0.034 },
   sanatorio: { color: new THREE.Color(0x0c100e), densidad: 0.06 },
+  r9: { color: new THREE.Color(0x1b1416), densidad: 0.035 },
   ...Object.fromEntries(Object.entries(INTERIORES).map(([k, v]) => [k, { color: new THREE.Color(v.niebla.color), densidad: v.niebla.densidad }])),
 };
 escena.background = NIEBLAS.ciudad.color.clone();
@@ -275,7 +277,10 @@ const estadoJuego = {
   },
   salida() {
     if (juego.estado !== 'jugando') return;
-    juego.estado = 'final'; juego.final = 0; juego.desenlace = director.desenlace(inventario.lleva.foto); director.final(); audio.golpe(1.0);
+    juego.estado = 'final'; juego.final = 0;
+    // si contestó «sí» en el núcleo de R9, la reconstrucción sigue; si calló, deciden las pruebas (como siempre)
+    juego.desenlace = juego.eleccion === 'continuar' ? 'RECONSTRUCCIÓN' : director.desenlace(inventario.lleva.foto); director.final(); audio.golpe(1.0);
+    if (juego.desenlace === 'RECONOCIMIENTO') juego.mensaje = true;   // deja un mensaje: la próxima vez, la voz de 94.3 es la suya
   },
 };
 
@@ -349,7 +354,8 @@ function irA(zona, lado) {
     const bc = ciudad.sitios.bocaCerro;
     const l = (zona === 'ciudad' ? { ...metro.llegadas.ciudad, ...interiores.llegadas.ciudad, cerro: { x: bc.x - 2.2, z: bc.z, rumbo: -Math.PI / 2 } }
       : zona === 'metro' ? metro.llegadas.metro : zona === 'cerro' ? cerro.llegadas.cerro
-        : zona === 'sanatorio' ? sanatorio.llegadas.sanatorio : interiores.llegadas[zona])[lado];
+        : zona === 'sanatorio' ? sanatorio.llegadas.sanatorio : zona === 'r9' ? r9.llegadas.r9
+          : zona === 'fiesta' ? { pasillo: { x: ORIGEN.x, z: fiesta.zona.zNorte - 1.5, rumbo: Math.PI } } : interiores.llegadas[zona])[lado];
     if (interiores.tiene(desde)) interiores.salir(desde);
     if (desde === 'sanatorio') sanatorio.salir();
     if (zona === 'sanatorio') sanatorio.entrar();
@@ -368,6 +374,8 @@ function irA(zona, lado) {
       'cerro:abajo': 'El cerro. 137 peldaños hasta el sanatorio.\nAlguien baja. No: alguien sube.',
       'cerro:patio': 'El patio del sanatorio.\nAbajo, la ciudad parece una sola pieza iluminada.',
       sanatorio: 'Sanatorio de la Pendiente.\nHuele a cloro y a algo que se pudre debajo.',
+      r9: 'La fábrica R9 por dentro.\nHuele a goma quemada. Y a pan recién hecho.',
+      'fiesta:pasillo': 'Los pasillos otra vez.\nAlgo respira detrás de ti. Corre.',
       'ciudad:cerro': 'Volviste a la ciudad.\nEl sanatorio te mira por encima del muro.',
     };
     hud.decir(TEXTOS[`${zona}:${lado}`] || TEXTOS[zona] || (lado === 'norte' ? 'Saliste al otro lado del canal.\nLa capilla. El portón está al norte.'
@@ -395,6 +403,7 @@ function objetivoActual(pj, enBano) {
   if (juego.zona === 'metro') return metro.objetivo(pj);
   if (juego.zona === 'cerro') return cerro.objetivo(pj, mision.paso >= 3);
   if (juego.zona === 'sanatorio') return sanatorio.objetivo(pj);
+  if (juego.zona === 'r9') return r9.objetivo(pj);
   if (interiores.tiene(juego.zona)) return interiores.objetivo(juego.zona);
   if (juego.zona === 'fiesta') return ['Cruza la pista hasta la puerta del norte, donde baila tu doble.', { x: ORIGEN.x, z: fiesta.zona.zNorte }];
   if (juego.zona === 'pasillos') return ['Corre por el pasillo hasta la luz del fondo. No te detengas.', { x: ORIGEN.x, z: fiesta.zona.zFin }];
@@ -428,10 +437,11 @@ function ponerZona(zona) {
   const enCerro = zona === 'cerro';   // al aire libre, como la ciudad
   lluvia.visible = enCiudad || enCerro;
   ratas.malla.visible = enCiudad;
+  r9.grupo.visible = zona === 'r9';
   luzDeCalle.visible = enCiudad;
   luces.forEach((l) => { l.intensity = enCiudad ? l.intensity : 0; });
-  hemi.intensity = enCiudad ? 1.4 : enCerro ? 0.8 : 0.35;
-  ambiente.intensity = enCiudad ? 0.8 : enCerro ? 0.5 : zona === 'sanatorio' ? 0.45 : 0.35;
+  hemi.intensity = enCiudad ? 1.4 : enCerro ? 0.8 : zona === 'r9' ? 1.0 : 0.35;
+  ambiente.intensity = enCiudad ? 0.8 : enCerro ? 0.5 : zona === 'sanatorio' ? 0.45 : zona === 'r9' ? 0.8 : 0.35;
   jugador.estado.techo = enCiudad || enCerro ? Infinity : zona === 'metro' ? 3.7 : zona === 'sanatorio' ? 3.6
     : INTERIORES[zona] ? INTERIORES[zona].techo : 5.6;
   audio.lechoCiudad(enCiudad ? 1 : enCerro ? 0.6 : 0.2);
@@ -464,6 +474,7 @@ function despertar() {
   telefonos.reiniciar();
   calles.reiniciar();
   cerro.reiniciar(); sanatorio.reiniciar(); barrio.reiniciar(); sustos.limpiar();
+  juego.r9Hecho = false; juego.eleccion = null; r9.reiniciar();
   juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 87.9; juego.halladas = 0; juego.porton = false;
   ciudad.sitios.porton.position.y = 3;
   for (const f of siniestro.frecuencias) f.hallada = false;
@@ -506,7 +517,7 @@ function cuadro() {
 
 function colisionesActuales() {
   return juego.zona === 'ciudad' ? ciudad.colisiones : juego.zona === 'metro' ? metro.col
-    : juego.zona === 'cerro' ? cerro.col : juego.zona === 'sanatorio' ? sanatorio.col
+    : juego.zona === 'cerro' ? cerro.col : juego.zona === 'sanatorio' ? sanatorio.col : juego.zona === 'r9' ? r9.col
       : interiores.tiene(juego.zona) ? interiores.col[juego.zona] : fiesta.zona.col;
 }
 
@@ -575,6 +586,9 @@ function actualizarTodo(dt, t) {
     const c = cerro.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas);
     peligro = c.peligro; nieblaExtra = c.niebla || 0;
     audio.setFiesta(0, 200);
+  } else if (juego.zona === 'r9') {
+    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud }).peligro;
+    audio.setFiesta(0.12, 260);   // la música de la fiesta, apagada, a través de los muros
   } else if (juego.zona === 'sanatorio') {
     peligro = sanatorio.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas).peligro;
     const k = sanatorio.piso(pj);
@@ -583,6 +597,8 @@ function actualizarTodo(dt, t) {
   } else {
     const f = fiesta.actualizar(dt, t, jugador.estado, camara, estadoJuego, beat);
     peligro = f.peligro;
+    // antes de los pasillos, la fábrica por dentro (una vez por vuelta; quien llega ya corriendo desde más allá no entra)
+    if (f.enPasillo && !juego.r9Hecho && juego.estado === 'jugando' && pj.z > fiesta.zona.zNorte - 3) { juego.r9Hecho = true; irA('r9', 'entrada'); }
     if (f.enPasillo && juego.zona !== 'pasillos') { juego.zona = 'pasillos'; hud.limpiar(); hud.decir('Los pasillos respiran.\nCorre.', 3); }
     jugador.estado.techo = f.enPasillo ? 2.85 : 5.6;
     audio.setFiesta(f.enDisco ? 0.55 : 0.28, f.enDisco ? 2600 : 380);
@@ -602,7 +618,7 @@ function actualizarTodo(dt, t) {
 
   const cercaDe317 = Math.max(0, 1 - Math.abs(juego.dial - 31.7) / 6);
   const emisora = emisoras.actualizar(dt, tieneRadio ? juego.dial : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
-    capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo });
+    capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje });
   let senal = null;
   if (juego.zona === 'ciudad' && juego.modo317 && juego.halladas < 3) {
     const x = pistas.masCercana(pj);
@@ -703,7 +719,7 @@ function actualizarTodo(dt, t) {
     post.uDestello.value = Math.min(1, juego.final / 2);
     if (juego.final > 2 && juego.final - dt <= 2) {
       hud.limpiar();
-      const finales = {'RECONSTRUCCIÓN':'No era un baño. Era una sala de nacimiento.\nOtra copia despierta a las 03:17.', 'RECONOCIMIENTO':'La foto no es un recuerdo. Es un molde.\nYa sé quién era. Igual vuelvo.', 'RECHAZO DEL PROTOCOLO':'La fábrica espera que vuelva a despertar.\nEsta vez, no contesto.'};
+      const finales = {'RECONSTRUCCIÓN':'No era un baño. Era una sala de nacimiento.\nOtra copia despierta a las 03:17. Casi igual.', 'RECONOCIMIENTO':'La foto no es un recuerdo. Es un molde.\nLe dejo un mensaje al siguiente: «No les digas lo que recuerdas».', 'RECHAZO DEL PROTOCOLO':'No necesito recordar quién fui para decidir quién soy.\nNo contesto. Quiero que pase un minuto.'};
       hud.decir(finales[juego.desenlace], 4);
     }
     if (juego.final > 9) {
@@ -714,8 +730,10 @@ function actualizarTodo(dt, t) {
         panel.style.cssText = 'position:absolute;inset:0;z-index:9;background:#090b0a;color:#c9c2ae;display:grid;place-content:center;text-align:center;font-family:monospace;padding:2em';
         const titulo = document.createElement('h1'); titulo.textContent = '03:18';
         const texto = document.createElement('p'); texto.textContent = 'R9 · TRANSMISIÓN INTERRUMPIDA / SUJETO NO LOCALIZADO';
+        const marcas = document.createElement('p'); marcas.style.cssText = 'font-family:Georgia,serif;font-style:italic;opacity:.8'; marcas.textContent = 'Las marcas siguen ahí. El reloj dice 03:18. Nadie sabe si eso es salir.';
+        texto.after?.(marcas);
         const boton = document.createElement('button'); boton.textContent = 'Volver al inicio'; boton.onclick = () => location.reload();
-        panel.append(titulo, texto, boton); document.getElementById('marco').append(panel);
+        panel.append(titulo, texto, marcas, boton); document.getElementById('marco').append(panel);
       } else { juego.vueltas++; juego.motivo = 'final'; despertar(); }
     }
   } else {
@@ -738,6 +756,9 @@ const escenas = crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, ju
 const conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director });
 // «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
 const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director });
+// R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
+const r9 = crearR9({ escena, ciudad, sangre, escenas });
+r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
 
 // lo quieto de la ciudad (edificios, techos, muros, baño, bocas del metro, fachadas de los interiores) en una malla por
 // material; la radio de la repisa y el portón se mueven: quedan aparte
@@ -749,7 +770,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

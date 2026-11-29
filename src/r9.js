@@ -1,0 +1,208 @@
+// El interior de la fábrica R9 (historia, fase 5, 29-11-2026). Entre la puerta norte de la fiesta (donde se va el doble)
+// y los pasillos que se cierran: cinco salas sin persecución, para mirar y entender a medias. Al final, el núcleo: una
+// pregunta por la radio. Después, la puerta del fondo devuelve a los pasillos y todo sigue como antes (la garganta, la
+// luz, los tres finales con sus mismas condiciones).
+//   1 Línea de producción   abrigos numerados, cuerpos tapados en una cinta, fotos tuyas en la pared.
+//   2 Geografía             la ciudad entera en una mesa (las mismas piezas del casco, chicas); tu figurita en el baño.
+//   3 Archivo de iteraciones monitores: tu foto de esta noche y lo que hiciste en Llolleo, hecho por «otro».
+//   4 Sala de nacimiento    cinco baños iguales con cinco cuerpos, cada uno más deteriorado. El 0317, vacío.
+//   5 Núcleo                «¿Confirma la continuidad del sujeto 0317?»: contestar «sí» (Reconstrucción) o callar
+//                           (el final lo deciden las pruebas, como siempre).
+// Zona aparte en RO = (300, 0, -300). Todo quieto va en un lote; sólo se mueven la cinta y las pantallas.
+import * as THREE from 'three';
+import { crearLote } from './lote.js';
+import { material } from './ps1.js';
+import { cuerpoListo, crearCuerpo3d } from './cuerpo.js';
+
+export const RO = new THREE.Vector3(300, 0, -300);
+const Z = 'r9';
+const SALAS = [   // [z0, z1, medio ancho, nombre]
+  [6, -14, 4.5, 'LÍNEA DE PRODUCCIÓN'], [-14, -30, 4.5, 'GEOGRAFÍA'], [-30, -46, 4.5, 'ARCHIVO DE ITERACIONES'],
+  [-46, -66, 9, 'SALA DE NACIMIENTO'], [-66, -78, 5, 'NÚCLEO'],
+];
+const ALTO = 5;
+
+function lienzo(w, h, pintar) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  return t;
+}
+
+export function crearR9({ escena, ciudad, sangre, escenas }) {
+  const grupo = new THREE.Group(); grupo.name = 'R9 por dentro'; grupo.visible = false; escena.add(grupo);
+  const A = (x, z) => ({ x: RO.x + x, z: RO.z + z });
+  const lote = crearLote();
+  const M = {
+    concreto: material('t_concreto', [1, 1], { vertexColors: true }),
+    metal: new THREE.MeshLambertMaterial({ vertexColors: true }),
+    azulejo: material('t_azulejo', [1, 1], { vertexColors: true }),
+  };
+  const col = [];
+  const choque = (x0, x1, z0, z1) => col.push({ x0: RO.x + Math.min(x0, x1), x1: RO.x + Math.max(x0, x1), z0: RO.z + Math.min(z0, z1), z1: RO.z + Math.max(z0, z1) });
+  const caja = (mat, w, h, d, x, y, z, op = {}) => lote.caja(mat, w, h, d, RO.x + x, y, RO.z + z, op);
+
+  // ---------- el edificio: piso, techo, muros, tabiques con puerta
+  caja(M.concreto, 20, 0.2, 86, 0, -0.1, -36, { tile: 3, color: 0x5a5048 });
+  caja(M.concreto, 20, 0.2, 86, 0, ALTO + 0.1, -36, { tile: 3, color: 0x2a2624 });
+  for (const [z0, z1, m] of SALAS) {
+    const largo = z0 - z1, zc = (z0 + z1) / 2;
+    for (const s of [-1, 1]) { caja(M.concreto, 0.3, ALTO, largo, s * (m + 0.15), ALTO / 2, zc, { tile: 2.5, color: 0x6a6058 }); choque(s * m, s * (m + 0.3), z1, z0); }
+  }
+  caja(M.concreto, 10, ALTO, 0.3, 0, ALTO / 2, 6.15, { tile: 2.5, color: 0x6a6058 }); choque(-5, 5, 6, 6.3);
+  // tabiques entre salas, con un vano de 2 m al centro
+  for (let k = 0; k < SALAS.length - 1; k++) {
+    const z = SALAS[k][1], m = Math.max(SALAS[k][2], SALAS[k + 1][2]);
+    for (const s of [-1, 1]) { const w = m - 1; caja(M.concreto, w, ALTO, 0.3, s * (1 + w / 2), ALTO / 2, z, { tile: 2.5, color: 0x5e554e }); choque(s * 1, s * m, z - 0.15, z + 0.15); }
+    caja(M.concreto, 2, ALTO - 2.6, 0.3, 0, 2.6 + (ALTO - 2.6) / 2, z, { color: 0x5e554e });
+  }
+  // muro del fondo (la puerta del núcleo se abre después de la pregunta)
+  for (const s of [-1, 1]) { caja(M.concreto, 4, ALTO, 0.3, s * 3, ALTO / 2, -78.15, { tile: 2.5, color: 0x5e554e }); choque(s * 1, s * 5, -78.3, -78); }
+  const puertaFondo = new THREE.Mesh(new THREE.BoxGeometry(2, 2.8, 0.2), new THREE.MeshLambertMaterial({ color: 0x2a2018, emissive: 0x1a0402 }));
+  puertaFondo.position.set(RO.x, 1.4, RO.z - 78.1); grupo.add(puertaFondo);
+  const choquePuerta = { x0: RO.x - 1, x1: RO.x + 1, z0: RO.z - 78.3, z1: RO.z - 78 }; col.push(choquePuerta);
+
+  // rótulos de cada sala, sobre su vano
+  SALAS.forEach(([z0, , , nombre]) => {
+    const t = lienzo(256, 40, (g, w, h) => { g.fillStyle = '#1a1614'; g.fillRect(0, 0, w, h); g.fillStyle = '#d48a58'; g.font = 'bold 18px monospace'; g.textAlign = 'center'; g.fillText('R9 · ' + nombre, w / 2, 27); });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.5), new THREE.MeshBasicMaterial({ map: t })); p.position.set(RO.x, 3.4, RO.z + z0 - 0.2); p.rotation.y = Math.PI; grupo.add(p);
+  });
+
+  // ---------- 1 · línea de producción
+  caja(M.metal, 2, 0.75, 18, 0, 0.38, -4, { color: 0x3a3a3e });
+  for (const s of [-1, 1]) caja(M.metal, 0.1, 0.9, 18, s * 1.05, 0.45, -4, { color: 0x2a2a2e });
+  const NAB = 22;
+  const abrigos = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 1.15, 0.16), new THREE.MeshLambertMaterial({ color: 0x3c5238 }), NAB * 2);
+  const d = new THREE.Object3D();
+  for (let i = 0; i < NAB * 2; i++) { const s = i < NAB ? -1 : 1; d.position.set(RO.x + s * 3.4, 2.1, RO.z + 4.5 - (i % NAB) * 0.78); d.rotation.set(0, Math.PI / 2, (i % 3 - 1) * 0.05); d.updateMatrix(); abrigos.setMatrixAt(i, d.matrix); }
+  grupo.add(abrigos);
+  for (const s of [-1, 1]) caja(M.metal, 0.06, 0.06, 18, s * 3.4, 2.72, -4, { color: 0x555555 });
+  const cinta = [];   // cuerpos tapados sobre la cinta (se mueven despacio)
+  const sabana = new THREE.MeshLambertMaterial({ color: 0xc8c4b8 });
+  for (let k = 0; k < 3; k++) {
+    const g = new THREE.Group(); g.position.set(RO.x, 0.78, RO.z + 3 - k * 6); grupo.add(g);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.32, 1.8), sabana); s.position.y = 0.16; s.rotation.y = (k - 1) * 0.04; g.add(s);
+    cinta.push(g);
+  }
+  // fotos tuyas en la pared este (la foto de esta noche, la que te sacaron al salir del baño)
+  const fotoTex = escenas?.foto?.textura;
+  for (let k = 0; k < 4; k++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.82), new THREE.MeshBasicMaterial({ map: fotoTex || null, color: fotoTex ? 0xffffff : 0x404040 }));
+    m.position.set(RO.x + 4.33, 1.7, RO.z + 2 - k * 3.6); m.rotation.y = -Math.PI / 2; grupo.add(m);
+  }
+
+  // ---------- 2 · geografía: la ciudad en una mesa
+  caja(M.metal, 7, 0.9, 7, 0, 0.45, -22, { color: 0x4a3a2e }); choque(-3.6, 3.6, -25.6, -18.4);
+  const maqueta = new THREE.Group(); maqueta.position.set(RO.x, 0.92, RO.z - 22); maqueta.scale.setScalar(0.05); grupo.add(maqueta);
+  const matMaqueta = new THREE.MeshLambertMaterial({ color: 0xcfc6b0 });
+  let maquetaArmada = false;
+  const figurita = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.08), new THREE.MeshBasicMaterial({ color: 0x5aa05a }));
+  figurita.position.set(RO.x + 0, 1.02, RO.z - 22 + 46 * 0.05); grupo.add(figurita);   // en el baño de la maqueta
+
+  // ---------- 3 · archivo de iteraciones: monitores
+  const estatica = lienzo(64, 48, (g, w, h) => { for (let i = 0; i < 1200; i++) { const v = Math.random() * 255; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 1); } });
+  estatica.wrapS = estatica.wrapT = THREE.RepeatWrapping;
+  const pantallas = [];
+  for (const s of [-1, 1]) for (let fila = 0; fila < 3; fila++) for (let k = 0; k < 5; k++) {
+    const x = s * 3.9, y = 0.9 + fila * 1.05, z = -33 - k * 2.6;
+    caja(M.metal, 0.7, 0.85, 1.0, x, y, z, { color: 0x1e1e22 });
+    const usarFoto = fotoTex && (fila + k + (s > 0 ? 1 : 0)) % 3 === 0;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.62), new THREE.MeshBasicMaterial({ map: usarFoto ? fotoTex : estatica, color: usarFoto ? 0xc8e0c8 : 0x9aa49a }));
+    p.position.set(RO.x + x - s * 0.36, y, RO.z + z); p.rotation.y = -s * Math.PI / 2; grupo.add(p); pantallas.push(p);
+  }
+  for (const s of [-1, 1]) choque(s * 3.5, s * 4.5, -45, -31);
+
+  // ---------- 4 · sala de nacimiento: cinco baños iguales
+  const cubiculos = [];
+  for (let k = 0; k < 5; k++) {
+    const x = -7.2 + k * 3.6, z = -60;
+    caja(M.azulejo, 3.2, 3, 0.2, x, 1.5, z - 1.6, { tile: 1.2, color: [0xb0ab9c, 0xa8a090, 0x9a8a78, 0x8a6a5a, 0xb8b4a8][k] });
+    for (const sx of [-1, 1]) caja(M.azulejo, 0.2, 3, 3.2, x + sx * 1.6, 1.5, z, { tile: 1.2, color: 0xa8a294 });
+    caja(M.azulejo, 3.2, 0.06, 3.2, x, 0.03, z, { tile: 1.2, color: 0x9a9a8a });
+    caja(M.metal, 0.5, 0.8, 0.35, x, 0.9, z - 1.35, { color: 0xb4b2a4 });   // el urinario
+    choque(x - 1.7, x + 1.7, z - 1.8, z - 1.5); for (const sx of [-1, 1]) choque(x + sx * 1.6 - 0.1, x + sx * 1.6 + 0.1, z - 1.6, z + 1.6);
+    const n = lienzo(96, 32, (g, w, h) => { g.fillStyle = '#d8d0b8'; g.fillRect(0, 0, w, h); g.fillStyle = k === 4 ? '#7a1510' : '#1a1612'; g.font = 'bold 20px monospace'; g.textAlign = 'center'; g.fillText('0' + (313 + k), w / 2, 24); });
+    const cartel = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.3), new THREE.MeshBasicMaterial({ map: n })); cartel.position.set(RO.x + x, 3.25, RO.z + z + 1.7); grupo.add(cartel);
+    if (k < 4) sangre.agregar(null, RO.x + x, 1.5, RO.z + z - 1.48, 0, 1.2 + k * 0.5, 2.6, -30 - k * 40, grupo);   // cada uno sangra más
+    cubiculos.push({ x, z, k });
+  }
+  const cuerpos = [];
+  function armarCuerpos() {
+    if (cuerpos.length || !cuerpoListo()) return;
+    cubiculos.slice(0, 4).forEach(({ x, z, k }) => {
+      const c = crearCuerpo3d(); c.brasa.visible = false;
+      const m = c.malla.material.clone(); m.color = new THREE.Color().setHSL(0.08, 0.15 + k * 0.1, 0.62 - k * 0.1); c.malla.material = m;
+      c.malla.rotation.x = -Math.PI / 2; c.malla.position.set(RO.x + x, 0.12, RO.z + z + 0.9); grupo.add(c.malla); cuerpos.push(c);
+    });
+    // la maqueta: las mismas piezas del casco, chicas
+    if (!maquetaArmada) { maquetaArmada = true; for (const m of ciudad.grupo.children) if (m.isMesh && !m.isInstancedMesh) maqueta.add(new THREE.Mesh(m.geometry, matMaqueta)); }
+  }
+
+  // ---------- 5 · núcleo: la consola y la pregunta
+  caja(M.metal, 3.4, 1.2, 1.2, 0, 0.6, -74, { color: 0x2a2622 }); choque(-1.8, 1.8, -74.7, -73.3);
+  const dial = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), new THREE.MeshBasicMaterial({ color: 0xd48a58 })); dial.position.set(RO.x, 1.0, RO.z - 73.38); grupo.add(dial);
+
+  // luces: pocas, cálidas y rojas
+  for (const [x, z, c, i] of [[0, -4, 0xd66b42, 6], [0, -38, 0x8fa0a0, 4], [0, -56, 0xb92336, 7], [0, -72, 0xe9a86d, 6]]) { const l = new THREE.PointLight(c, i * 2.2, 22, 1.2); l.position.set(RO.x + x, 4.2, RO.z + z); grupo.add(l); }
+  lote.construir(grupo);
+
+  // ---------------------------------------------------------------- vivo
+  const est = { decision: null, abierta: false, salas: new Set(), preguntaT: 0 };
+  function actualizar(dt, t, jugador, ctx) {
+    armarCuerpos();
+    for (const g of cinta) { g.position.z += dt * 0.25; if (g.position.z > RO.z + 4.5) g.position.z -= 18; }
+    estatica.offset.set(Math.random(), Math.random());
+    figurita.visible = Math.sin(t * 3) > -0.6;
+    const p = jugador.pos, z = p.z - RO.z;
+    // un pensamiento al entrar a cada sala (la primera vez)
+    const sala = SALAS.findIndex(([z0, z1]) => z <= z0 && z > z1);
+    if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); } }
+    return { peligro: 0 };
+  }
+  const PENSAMIENTOS = [
+    'Abrigos con número. Cuerpos tapados en una cinta.\nNinguno tiene la cara terminada.',
+    'La ciudad cabe en una mesa.\nMi figurita está en el baño. Yo estoy aquí. Ella también.',
+    'Me muestran lo que hice esta noche.\nO lo que hizo el anterior. Ya no sé cuál.',
+    'Ninguna de esas salas es la primera.\nLa última está vacía. Es la mía.',
+    'Si me fabricaron para repetir una decisión, ¿puedo tomar otra?',
+  ];
+
+  function abrir() { est.abierta = true; puertaFondo.visible = false; const i = col.indexOf(choquePuerta); if (i >= 0) col.splice(i, 1); }
+  function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien }) {
+    const en = (c) => interaccion.agregar({ zona: Z, radio: 2.4, ...c });
+    en({ pos: A(0, -2), etiqueta: 'mirar la cinta', accion: () => 'Bajo las sábanas hay hombres sin terminar.\nUno tiene la boca. Otro, las manos. Ninguno los ojos.' });
+    en({ pos: A(3.2, -2), etiqueta: 'mirar los abrigos', accion: () => `Abrigos verdes, cada uno con un número: 0301, 0302…\nEl último que cuelga dice 03${String(17 + (juego.vueltas || 0)).padStart(2, '0')}.` });
+    en({ pos: A(2.6, -21), etiqueta: 'mirar la maqueta', accion: () => 'Es la ciudad. El casco, el canal, la plaza del ojo.\nEn el baño hay una figurita con abrigo verde. Parpadea.\nLa maqueta del sanatorio era una copia de esta. O al revés.' });
+    en({ pos: A(0, -38), etiqueta: 'mirar los monitores', accion: () => {
+      const h = alguien?.depurar.halladas || new Map();
+      const vistos = [['tel', 'contesta el teléfono de la plaza'], ['cartel', 'mira un cartel dos veces'], ['cuaderno', 'recoge un cuaderno de niño'], ['libro', 'lee un libro de pasajeros'], ['laguna', 'se agacha frente a una laguna']].filter(([k]) => h.has(k)).map(([, t]) => t);
+      return vistos.length ? `En los monitores, un hombre con tu abrigo ${vistos.slice(0, 3).join(', ')}.\nLo hiciste tú esta noche. La fecha de las grabaciones es de hace años.`
+        : 'En los monitores, un hombre con tu abrigo sale de un baño.\nLuego otro. Luego otro. La fecha de cada grabación es distinta.';
+    } });
+    en({ pos: A(7.2, -58), radio: 2.6, etiqueta: 'mirar la última sala', accion: () => 'La 0317 está vacía.\nLas baldosas todavía están tibias.' });
+    en({ pos: A(-3.6, -58), radio: 2.6, etiqueta: 'mirar los cuerpos', accion: () => 'Cuatro cuerpos, cuatro baños. El primero parece dormido.\nEl cuarto tiene tus heridas. Y una que todavía no tienes.' });
+    // la pregunta
+    en({ pos: A(-0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'contestar «sí»', accion: () => {
+      est.decision = 'si'; juego.eleccion = 'continuar'; abrir(); audio.pulsos3?.();
+      return '«Continuidad confirmada. Gracias, sujeto 0317».\nSe abre la puerta del fondo.';
+    } });
+    en({ pos: A(0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'quedarte callado', accion: () => {
+      est.decision = 'no'; juego.eleccion = 'callar'; abrir(); audio.silencioAnomalo?.(true); setTimeout(() => audio.silencioAnomalo?.(false), 2500);
+      conciencia?.pensar('No contesté. Por primera vez, nadie terminó la frase por mí.', { id: 'r9:callar', ya: true });
+      return 'No contestas. La radio espera. Nadie había esperado tanto.\nSe abre la puerta del fondo, como si no supiera qué hacer.';
+    } });
+    en({ pos: A(0, -77), radio: 2.2, prioridad: 2, activo: () => est.abierta, etiqueta: 'cruzar la puerta del fondo', accion: () => { irA('fiesta', 'pasillo'); return null; } });
+  }
+
+  function reiniciar() {
+    est.decision = null; est.abierta = false; est.salas.clear(); puertaFondo.visible = true;
+    if (!col.includes(choquePuerta)) col.push(choquePuerta);
+  }
+  function objetivo(pj) {
+    const z = pj.z - RO.z;
+    if (est.abierta) return ['Cruza la puerta del fondo del núcleo (E). Después, corre.', A(0, -77)];
+    if (z > -66) return ['Atraviesa la fábrica R9 hasta el núcleo, al fondo. Mira lo que quieras: aquí nada te persigue.', A(0, -70)];
+    return ['La radio pregunta. Contesta «sí» (izquierda) o quédate callado (derecha) frente a la consola.', A(0, -72.6)];
+  }
+  const llegadas = { r9: { entrada: { x: RO.x, z: RO.z + 4.2, rumbo: Math.PI } } };
+  return { col, actualizar, registrar, reiniciar, objetivo, llegadas, grupo, depurar: est };
+}

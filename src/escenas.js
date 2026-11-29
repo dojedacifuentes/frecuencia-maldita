@@ -100,5 +100,5 @@ export function crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, ju
   // al despertar: la foto se vuelve a sacar; la calle vuelve a regresar; las huellas y el cielo avisan de nuevo
   function reiniciar() { e.regreso = false; e.foto = false; e.fotoVista = false; e.huellasAviso = false; e.cielo = false; marco.visible = foto.visible = false; }
 
-  return { actualizar, reiniciar, depurar: e, foto: { pos, sacarFoto } };
+  return { actualizar, reiniciar, depurar: e, foto: { pos, sacarFoto, textura: rt.texture } };
 }

@@ -156,3 +156,29 @@ disparadores).
 - **Pendiente** (fase 5 del encargo): ampliar R9 (línea de producción, archivo de iteraciones, sala de nacimiento con
   baños repetidos), el estado del cuerpo en cada final, la frase de emancipación del final secreto y opciones de
   accesibilidad (destellos, cuerpo).
+
+## Historia, fase 5 (Claude Code, PC 1, 29-11-2026) · R9 por dentro y finales · `src/r9.js`
+- **Nueva zona `r9`** en RO = (300, 0, -300). Al cruzar la puerta norte de la fiesta (banda `zNorte` a `zNorte - 3`,
+  una vez por vuelta: `juego.r9Hecho`) se entra a cinco salas sin persecución:
+  1. línea de producción: abrigos numerados, cuerpos tapados en una cinta, la foto de esta noche en la pared;
+  2. geografía: la maqueta, hecha con las mismas mallas del casco, y la figurita en el baño;
+  3. archivo de iteraciones: monitores con estática y la foto; el texto cita las pistas de Llolleo que encontraste,
+     hechas por «otro»;
+  4. sala de nacimiento: cinco baños 0313–0317, cuatro con cuerpos cada vez más dañados, el 0317 vacío;
+  5. núcleo: «¿Confirma la continuidad del sujeto 0317?».
+     - «contestar sí» → `juego.eleccion = 'continuar'` → RECONSTRUCCIÓN;
+     - «quedarte callado» → deciden las pruebas, como siempre.
+
+  La puerta del fondo devuelve a los pasillos (`irA('fiesta', 'pasillo')`), donde siguen la garganta y la luz.
+  `capturas.mjs recorrido` se teletransporta más allá de la banda y no entra a R9: el recorrido sigue igual.
+- **Finales.** Las condiciones de `resolverDesenlace` no cambian.
+  - **Reconstrucción:** «Casi igual»; al despertar, «Hay una mancha nueva en el muro. Tiene mi forma».
+  - **Reconocimiento:** deja un mensaje: «No les digas lo que recuerdas». `juego.mensaje` hace que 94.3 diga «Soy yo.
+    El de la vuelta anterior».
+  - **Rechazo:** «No necesito recordar quién fui para decidir quién soy… Quiero que pase un minuto». El epílogo 03:18
+    suma «Las marcas siguen ahí. Nadie sabe si eso es salir».
+- **Probado:** el recorrido por R9; los tres finales (sin foto y callando → Reconstrucción, con foto y callando →
+  Reconocimiento, con foto y «sí» → Reconstrucción, con puerta + ficha + foto y callando → Rechazo con epílogo); la
+  misión, la captura, la historia y las pruebas, en verde.
+- **Pendiente:** fase 6 completa a mano (una partida de punta a punta jugada por una persona), opciones de
+  accesibilidad (reducir destellos y efectos corporales), voz interior con audio (ElevenLabs) y mejorar el aspecto de R9.
