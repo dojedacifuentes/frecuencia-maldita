@@ -18,14 +18,17 @@ import { RO } from './r9.js';
 const CALLES = [0, 1, 2, 3, 4, 5].map(centroCalle);
 
 export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo, alguien, registro }) {
-  let doble = null, ev = null, pausa = 40, porVuelta = 0, quieto = 0, farol = null, ultimoBus = -1;
+  let doble = null, raiz = null, ev = null, pausa = 40, porVuelta = 0, quieto = 0, farol = null, ultimoBus = -1;
   const rastro = [];   // [t, x, z, rumbo] cada 0,25 s, el último minuto y medio
   let reloj = 0, muestra = 0;
   const vista = new THREE.Vector3(), aux = new THREE.Vector3();
 
   function asegurarDoble() {
     if (doble || !cuerpoListo()) return doble;
-    doble = crearCuerpo3d(); doble.brasa.visible = false; doble.malla.visible = false; escena.add(doble.malla);
+    // posar() deja la malla en el origen de su padre: se mueve un grupo que la contiene
+    doble = crearCuerpo3d(); doble.brasa.visible = false; raiz = new THREE.Group(); raiz.add(doble.malla); raiz.visible = false; escena.add(raiz);
+    // un brillo apenas: que se lea entre la niebla y la lluvia sin parecer un fantasma
+    doble.malla.material = doble.malla.material.clone(); doble.malla.material.emissive?.setHex(0x1c2016); if ('emissiveIntensity' in doble.malla.material) doble.malla.material.emissiveIntensity = 1;
     return doble;
   }
   // ¿se ve un punto? (delante de la cámara y a menos de cierto ángulo)
@@ -47,20 +50,23 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
   }
   function ponerDoble(x, z, rumbo) {
     const d = asegurarDoble(); if (!d) return false;
-    d.malla.position.set(x, 0.15, z); d.malla.rotation.y = rumbo; d.malla.visible = true;
+    raiz.position.set(x, 0.15, z); raiz.rotation.y = rumbo; raiz.visible = true;
     return true;
   }
-  function esconder() { if (doble) doble.malla.visible = false; ev = null; pausa = 55 + Math.random() * 40; }
+  function esconder() { if (raiz) raiz.visible = false; ev = null; pausa = 55 + Math.random() * 40; }
 
   // un punto de esquina delante del jugador, a 22–36 m, que se vea
   function esquinaDelante(pj) {
-    const cand = [];
-    for (const x of CALLES) for (const z of CALLES) {
-      const d = Math.hypot(x - pj.x, z - pj.z);
-      if (d > 18 && d < 42 && mirado({ x, y: 1, z }, 38, true) && despejado(x, z)) cand.push({ x, z });
+    // puntos de calle delante de la mirada, a 9–18 m, que se vean sin nada en medio
+    camara.getWorldDirection(vista); vista.y = 0; vista.normalize();
+    const cand = [], cerca = (v) => CALLES.some((c) => Math.abs(v - c) < 2.4);
+    for (const d of [9, 12, 15, 18]) for (const off of [-3.5, -1.5, 1.5, 3.5]) {   // más lejos, la niebla lo borra
+      const x = pj.x + vista.x * d - vista.z * off, z = pj.z + vista.z * d + vista.x * off;
+      if ((cerca(x) || cerca(z)) && Math.abs(x) < 60 && Math.abs(z) < 60 && despejado(x, z)) cand.push({ x, z });
     }
     return cand[Math.floor(Math.random() * cand.length)];
   }
+
 
   // ---------------- la micro
   const micro = new THREE.Group(); micro.visible = false; escena.add(micro);
@@ -175,20 +181,20 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     if (!tranquilo && ev) { esconder(); return; }
     if (ev) {
       ev.t += dt;
-      const d = doble, p = d.malla.position, dist = Math.hypot(p.x - pj.x, p.z - pj.z), visto = mirado({ x: p.x, y: 1.2, z: p.z }, 16);
+      const d = doble, p = raiz.position, dist = Math.hypot(p.x - pj.x, p.z - pj.z), visto = mirado({ x: p.x, y: 1.2, z: p.z }, 16);
       if (visto && !ev.notado) { ev.notado = true; registro?.acontecimiento('doble:' + ev.tipo); conciencia.pensar('Ese abrigo es igual al mío.', { id: 'doble:abrigo' }); if (ev.tipo === 'pasos') conciencia.pensar('Por ahí pasé yo.\nHace un minuto.', { id: 'doble:pasos', ya: true }); }
       if (ev.tipo === 'esquina') {
-        if (!ev.va && (dist < 16 || (visto && (ev.mirado = (ev.mirado || 0) + dt) > 2.5))) { ev.va = true; ev.giro = Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2; d.malla.rotation.y += ev.giro; }
-        if (ev.va) { const r = d.malla.rotation.y; p.x += Math.sin(r) * 1.5 * dt; p.z += Math.cos(r) * 1.5 * dt; d.posar('camina', ev.t * 5, t); ev.fuera = (ev.fuera || 0) + (visto ? 0 : dt); if (ev.fuera > 1.2 || ev.t > 14) esconder(); }
+        if (!ev.va && (dist < 6.5 || (visto && (ev.mirado = (ev.mirado || 0) + dt) > 2.5))) { ev.va = true; ev.giro = Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2; raiz.rotation.y += ev.giro; }
+        if (ev.va) { const r = raiz.rotation.y; p.x += Math.sin(r) * 1.5 * dt; p.z += Math.cos(r) * 1.5 * dt; d.posar('camina', ev.t * 5, t); ev.fuera = (ev.fuera || 0) + (visto ? 0 : dt); if (ev.fuera > 1.2 || ev.t > 14) esconder(); }
         else d.posar('quieto', 0, t);
         if (ev && ev.t > 40) esconder();
       } else if (ev.tipo === 'vitrina') {
         d.posar(ev.fase === 2 ? 'mira' : 'quieto', 0, t);
         if (ev.fase === 0 && visto) ev.fase = 1;
-        if (ev.fase === 1 && !visto) { ev.fase = 2; d.malla.rotation.y = Math.atan2(pj.x - p.x, pj.z - p.z); }   // cambió de postura sin que lo vieras
+        if (ev.fase === 1 && !visto) { ev.fase = 2; raiz.rotation.y = Math.atan2(pj.x - p.x, pj.z - p.z); }   // cambió de postura sin que lo vieras
         else if (ev.fase === 2 && visto) { ev.fase = 3; ev.t3 = ev.t; conciencia.pensar('Me estaba mirando.\nO yo lo estaba mirando a él desde allá.', { id: 'doble:vitrina', ya: true }); }
         if (ev.fase === 3 && !visto && ev.t - ev.t3 > 1) esconder();
-        if (ev && (ev.t > 45 || dist < 4)) esconder();
+        if (ev && (ev.t > 45 || dist < 3)) esconder();
       } else if (ev.tipo === 'pasos') {
         // reproduce el rastro de hace ev.atras segundos
         const objetivoT = reloj - ev.atras;
@@ -197,9 +203,9 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
         const a = rastro[i - 1], b = rastro[i], k = (objetivoT - a[0]) / Math.max(1e-3, b[0] - a[0]);
         const nx = a[1] + (b[1] - a[1]) * k, nz = a[2] + (b[2] - a[2]) * k;
         const mov = Math.hypot(nx - p.x, nz - p.z);
-        p.set(nx, 0.15, nz); d.malla.rotation.y = a[3];
+        p.set(nx, 0.15, nz); raiz.rotation.y = a[3];
         d.posar(mov > 0.02 ? 'camina' : 'quieto', ev.t * 5, t);
-        if (dist < 5) esconder();
+        if (dist < 3.5) esconder();
       }
       return;
     }
@@ -216,7 +222,7 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
       for (const atras of [60, 50, 70, 45, 75]) {
         const r = rastro.find((x) => x[0] >= reloj - atras); if (!r) continue;
         const d = Math.hypot(r[1] - pj.x, r[2] - pj.z);
-        if (d > 14 && d < 40 && mirado({ x: r[1], y: 1, z: r[2] }, 35) && despejado(r[1], r[2]) && ponerDoble(r[1], r[2], r[3])) { ev = { tipo, t: 0, atras }; porVuelta++; return; }
+        if (d > 8 && d < 20 && mirado({ x: r[1], y: 1, z: r[2] }, 35) && despejado(r[1], r[2]) && ponerDoble(r[1], r[2], r[3])) { ev = { tipo, t: 0, atras }; porVuelta++; return; }
       }
       pausa = 6; return;
     }
@@ -227,5 +233,5 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
   }
 
   function reiniciar() { esconder(); porVuelta = 0; pausa = 40; ultimoBus = -1; bus = null; micro.visible = false; cineMostrado = null; if (farol) { farol.f.apagadoHasta = 0; farol = null; } }
-  return { actualizar, reiniciar, depurar: { despejado, golpes: (x, z) => { despejado(x, z); return rayo.intersectObject(ciudad.grupo, true).slice(0, 4).map((h) => [h.object.type, h.object.name, +h.distance.toFixed(1), h.object.geometry?.type]); }, get ev() { return ev; }, get reloj() { return reloj; }, rastro, micro, lanzarMicro, forzar: (tipo) => { pausa = 0; porVuelta = 0; return tipo; } } };
+  return { actualizar, reiniciar, depurar: { get doble() { return raiz; }, despejado, golpes: (x, z) => { despejado(x, z); return rayo.intersectObject(ciudad.grupo, true).slice(0, 4).map((h) => [h.object.type, h.object.name, +h.distance.toFixed(1), h.object.geometry?.type]); }, get ev() { return ev; }, get reloj() { return reloj; }, rastro, micro, lanzarMicro, forzar: (tipo) => { pausa = 0; porVuelta = 0; return tipo; } } };
 }

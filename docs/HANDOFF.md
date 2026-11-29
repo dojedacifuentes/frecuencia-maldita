@@ -419,3 +419,11 @@ el final siguen pasando; `npm test` pasa 4 de 4.
   - el farol y la micro;
   - misión, captura y mando simulado; `npm test` pasa 4 de 4.
 - **Por mirar jugando:** que el doble de los pasos se distinga bien a 15–40 m entre autos y lluvia.
+
+## Fase 6, el doble se ve (Claude Code, PC 1, 29-11-2026)
+- **Fallo corregido:** `posar()` de `cuerpo.js` devuelve la malla al origen de su padre en cada cuadro, así que el doble
+  siempre estaba en (0, 0). Ahora se mueve un grupo que la contiene (`raiz` en `ecos.js`).
+- **Distancias:** la niebla de la ciudad borra una figura a más de unos 20 m. El doble aparece ahora a 9–18 m: en puntos
+  de calle delante de la mirada, con la línea de vista despejada. El que repite tus pasos aparece a 8–20 m.
+- **Visibilidad:** tiene un brillo tenue (emisivo 0x1c2016, con su propio material).
+- **Probado:** en la captura aparece la silueta de espaldas al fondo de la calle; la misión y la captura pasan.
