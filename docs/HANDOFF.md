@@ -182,3 +182,37 @@ disparadores).
   misión, la captura, la historia y las pruebas, en verde.
 - **Pendiente:** fase 6 completa a mano (una partida de punta a punta jugada por una persona), opciones de
   accesibilidad (reducir destellos y efectos corporales), voz interior con audio (ElevenLabs) y mejorar el aspecto de R9.
+
+## Producción, fase A (Claude Code, PC 1, 29-11-2026) · voces, ajustes y registro de partida
+- **Respaldo:** la etiqueta `checkpoint-antes-audio` apunta a `00b6199`. El trabajo se hizo en la rama `audio/voces` y
+  se fusionó a `main`.
+- **Voces:** cuatro voces diseñadas en HeyGen y 35 líneas grabadas en `public/audio/voces/` (868 KB), con el manifiesto
+  `src/AUDIO_MANIFEST.json` y el módulo `src/voces.js`. Todo está documentado en `docs/AUDIO_PRODUCTION.md`: voice_id,
+  ajustes, créditos (799 → 763) y proceso. Para rehacer los MP3 desde los brutos: `sh herramientas/voces.sh` y después
+  `python herramientas/manifiesto_voces.py`.
+  - suenan los pensamientos (`conciencia.mostrar`), la radio (`emisoras.js`, que no cambia de frase mientras habla una
+    voz), el núcleo de R9, el teléfono de La Estrella y los tres finales;
+  - si falta un archivo, queda el subtítulo.
+- **Buses de volumen** en `audio.js`: ambiente, cuerpo, interferencia y voces. Mientras habla una voz, el ambiente baja
+  (`atenuar`).
+- **Ajustes** (`src/ajustes.js`, en la pausa, guardados en `localStorage`):
+  - cuatro volúmenes;
+  - sacudidas de cámara (`sustos.js`) y distorsión de imagen (`uOnda` y `uPsico`);
+  - sustos a pantalla completa (si se apagan, el rostro sale tenue y breve);
+  - sangre y vómito visibles (si se apagan, se ocultan las paredes que sangran y las partículas y charcos);
+  - daño corporal intenso (si se apaga, el máximo es 2).
+- **Registro de partida** (`src/registro.js`): local y anónimo, se exporta desde la pausa. Ver `docs/PLAYTEST.md`.
+- **Probado** con Chrome sin interfaz:
+  - las voces: carga diferida, que no se repitan, que no se pisen, la radio sostenida, el corte al cambiar de dial,
+    los finales forzados y una línea inexistente sin error;
+  - los ajustes: se aplican, se guardan y se restauran;
+  - el registro;
+  - la misión completa y la captura; `npm test` pasa 4 de 4.
+- **Sin probar:** nadie ha escuchado todavía las tomas.
+- **Próxima acción, en este orden:**
+  1. el propietario escucha el lote y marca las tomas que hay que repetir;
+  2. segundo lote de voces (sombra 71.3, pieza 12, regreso al baño, viejas, capítulo 5), con las mismas voice_id;
+  3. sistema ligero de cinemáticas, omitible con Enter y que anote `registro.omitida`: despertar, sombra, pieza 12,
+     vómito con sangre y sala de nacimiento;
+  4. paletas por sala de R9 (los colores del encargo) en `r9.js`, usando `PERFILES` de `paletas.js`;
+  5. sonidos de Llolleo (viento, bocina portuaria, zinc, perros).

@@ -51,7 +51,7 @@ const DISIDENTE = {
   5: ['No es un molde. Es una prueba. No la entregues.', 'Cuando llegues al final, no contestes.'],
 };
 
-export function crearEmisoras(audio) {
+export function crearEmisoras(audio, voces) {
   const caja = document.getElementById('emisora');
   const nombre = caja.querySelector('.em-nombre'), linea = caja.querySelector('.em-linea');
   // numeros(): frases calculadas en el momento (hacia dónde queda la mancha más cercana)
@@ -80,17 +80,18 @@ export function crearEmisoras(audio) {
   function actualizar(dt, dial, contexto) {
     const est = ESTACIONES.find((e) => Math.abs(e.f - dial) < 0.45) || null;
     if (est !== actual) {
-      actual = est; t = 99; k = 0;
+      actual = est; t = 99; k = 0; voces?.callarRadio();
       caja.hidden = !est;
       audio.voz(est ? 1 : 0);
       if (est) nombre.textContent = `FM ${est.f.toFixed(1)} · ${est.nombre}`;
     }
     if (!est) return null;
     t += dt;
-    if (t > 5.5) {
+    if (t > 5.5 && !voces?.hablando()) {   // no cambia de frase mientras habla una voz grabada (la radio o él)
       t = 0;
       const ls = est.lineas(contexto);
       linea.textContent = ls[k % ls.length];
+      voces?.decir(linea.textContent);
       if(est.f===13.9 && k>=2) contexto.registrar?.('archivo');
       if(est.f===77.3 && k>=2) contexto.registrar?.('eco');
       k++;
@@ -98,7 +99,7 @@ export function crearEmisoras(audio) {
     return est;
   }
 
-  function callar() { if (actual) { actual = null; caja.hidden = true; audio.voz(0); } }
+  function callar() { if (actual) { actual = null; caja.hidden = true; audio.voz(0); voces?.callarRadio(); } }
 
   return { actualizar, callar };
 }

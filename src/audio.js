@@ -10,6 +10,13 @@ export function crearAudio() {
   const limitador = ctx.createDynamicsCompressor();
   limitador.threshold.value = -10; limitador.ratio.value = 12;
   salida.connect(limitador).connect(analizador).connect(ctx.destination);
+  // buses con volumen propio (ajustes): ambiente, cuerpo, interferencias y voces. Las voces atenúan el ambiente.
+  const buses = { ambiente: ctx.createGain(), cuerpo: ctx.createGain(), interferencia: ctx.createGain(), voces: ctx.createGain() };
+  const duck = ctx.createGain();
+  buses.ambiente.connect(duck); buses.interferencia.connect(duck); duck.connect(salida);
+  buses.cuerpo.connect(salida); buses.voces.connect(salida);
+  function volumenes(v) { for (const k in v) if (buses[k]) { buses[k].gain.cancelScheduledValues(ctx.currentTime); buses[k].gain.value = v[k]; } }
+  function atenuar(on) { duck.gain.setTargetAtTime(on ? 0.45 : 1, ctx.currentTime, on ? 0.12 : 0.6); }
 
   const oyente = { pos: new THREE.Vector3(), der: new THREE.Vector3(1, 0, 0) };
   function setOyente(camara) {
@@ -52,7 +59,7 @@ export function crearAudio() {
       const fl = filtro('lowpass', 900); const g = ganancia(0);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.08);
       g.gain.setValueAtTime(0.09, t + 1.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-      o.connect(fl).connect(g).connect(salida); o.start(t); o.stop(t + 1.65);
+      o.connect(fl).connect(g).connect(buses.ambiente); o.start(t); o.stop(t + 1.65);
     }
   }
   // patitas: tres golpecitos secos, muy bajos
@@ -62,7 +69,7 @@ export function crearAudio() {
       const t = ctx.currentTime + k * 0.045 + Math.random() * 0.02;
       const s = fuenteRuido(false); const f = filtro('highpass', 3500); const g = ganancia(0);
       g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
-      s.connect(f).connect(g).connect(salida); s.start(t); s.stop(t + 0.03);
+      s.connect(f).connect(g).connect(buses.ambiente); s.start(t); s.stop(t + 0.03);
     }
   }
   // el hilo de la araña que baja: un roce agudo que cae
@@ -70,7 +77,7 @@ export function crearAudio() {
     const t = ctx.currentTime, s = fuenteRuido(false); const f = filtro('bandpass', 5000, 3); const g = ganancia(0);
     f.frequency.setValueAtTime(6000, t); f.frequency.exponentialRampToValueAtTime(1800, t + 1.2);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
-    s.connect(f).connect(g).connect(salida); disparo(s, 1.4);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 1.4);
   }
   // un susurro corto (la voz de las emisoras, a media voz)
   function susurro(seg = 0.8) {
@@ -85,13 +92,13 @@ export function crearAudio() {
     filtroRoce.frequency.exponentialRampToValueAtTime(430,t+.48);
     volumen.gain.exponentialRampToValueAtTime(Math.max(.001,nivel),t+.05);
     volumen.gain.exponentialRampToValueAtTime(.0001,t+.55);
-    ruido.connect(filtroRoce).connect(volumen).connect(pn).connect(salida);
+    ruido.connect(filtroRoce).connect(volumen).connect(pn).connect(buses.ambiente);
     ruido.onended=()=>{pn.disconnect();volumen.disconnect();filtroRoce.disconnect();};
     ruido.start(t);ruido.stop(t+.57);
   }
   // golpes desde adentro de una puerta, con dirección
   function golpes(pos, dist) {
-    const v = volDist(dist, 3) * 0.55, pn = paneo(pos); pn.connect(salida);
+    const v = volDist(dist, 3) * 0.55, pn = paneo(pos); pn.connect(buses.ambiente);
     for (let k = 0; k < 3; k++) {
       const t = ctx.currentTime + k * 0.3 + Math.random() * 0.05;
       const o = ctx.createOscillator(); o.type = 'triangle';
@@ -104,7 +111,7 @@ export function crearAudio() {
   function radioLejana(pos, dist) {
     const v = volDist(dist, 4) * 0.13;
     if (v < 0.004) return;
-    const t = ctx.currentTime, pn = paneo(pos); pn.connect(salida);
+    const t = ctx.currentTime, pn = paneo(pos); pn.connect(buses.ambiente);
     const s = fuenteRuido(false); const f = filtro('bandpass', 1400 + Math.random() * 900, 1.2); const g = ganancia(0);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
     s.connect(f).connect(g).connect(pn); disparo(s, 0.4);
@@ -117,7 +124,7 @@ export function crearAudio() {
     const t = ctx.currentTime; const o = ctx.createOscillator(); o.frequency.value = 951;
     const g = ganancia(0); g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.04 + 0.08 * p, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-    o.connect(g).connect(salida); o.start(t); o.stop(t + 0.1);
+    o.connect(g).connect(buses.ambiente); o.start(t); o.stop(t + 0.1);
   }
   function iniciar() {
     if (lechos.ok) return;
@@ -126,29 +133,29 @@ export function crearAudio() {
     const v = fuenteRuido(); const vf = filtro('lowpass', 420); const vg = ganancia(0.07);
     const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09; const lfg = ganancia(160);
     lfo.connect(lfg).connect(vf.frequency); lfo.start();
-    v.connect(vf).connect(vg).connect(salida); v.start();
+    v.connect(vf).connect(vg).connect(buses.ambiente); v.start();
     // zumbido grave (dos sierras desafinadas)
     const zg = ganancia(0.035); const zf = filtro('lowpass', 300);
     for (const f of [41.2, 41.9, 49.0]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(zf); o.start(); }
-    zf.connect(zg).connect(salida);
+    zf.connect(zg).connect(buses.ambiente);
     // lluvia
     const ll = fuenteRuido(); const llf = filtro('highpass', 2200); const llg = ganancia(0.04);
-    ll.connect(llf).connect(llg).connect(salida); ll.start();
+    ll.connect(llf).connect(llg).connect(buses.ambiente); ll.start();
     // gotas gruesas: un tamborileo grave sobre la calamina y los charcos
     const lg = fuenteRuido(); const lgf = filtro('bandpass', 700, 1.2); const lgg = ganancia(0.012);
-    lg.connect(lgf).connect(lgg).connect(salida); lg.start();
+    lg.connect(lgf).connect(lgg).connect(buses.ambiente); lg.start();
     // radio: estática + tono 317
     const est = fuenteRuido(); const ef = filtro('bandpass', 2200, 0.6); const eg = ganancia(0);
-    est.connect(ef).connect(eg).connect(salida); est.start();
+    est.connect(ef).connect(eg).connect(buses.interferencia); est.start();
     const t317 = ctx.createOscillator(); t317.frequency.value = 317; const tg = ganancia(0);
-    t317.connect(tg).connect(salida); t317.start();
+    t317.connect(tg).connect(buses.ambiente); t317.start();
     // tubo del baño
     const tubo = ctx.createOscillator(); tubo.type = 'square'; tubo.frequency.value = 100;
     const tf = filtro('lowpass', 900); const tbg = ganancia(0);
-    tubo.connect(tf).connect(tbg).connect(salida); tubo.start();
+    tubo.connect(tf).connect(tbg).connect(buses.ambiente); tubo.start();
     // voz de las emisoras: ruido por dos filtros que se mueven como vocales, cortado en sílabas
     const vz = fuenteRuido(); const vf1 = filtro('bandpass', 700, 3); const vf2 = filtro('bandpass', 1700, 4); const vzg = ganancia(0);
-    vz.connect(vf1).connect(vzg); vz.connect(vf2).connect(vzg); vzg.connect(salida); vz.start();
+    vz.connect(vf1).connect(vzg); vz.connect(vf2).connect(vzg); vzg.connect(buses.interferencia); vz.start();
     setInterval(() => {
       const t = ctx.currentTime;
       if (vozNivel > 0) {
@@ -179,7 +186,7 @@ export function crearAudio() {
     const t = ctx.currentTime;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(corriendo ? 0.22 : 0.15, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-    s.connect(f).connect(g).connect(salida); disparo(s, 0.16);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 0.16);
   }
 
   // un paso en otro lugar (los pasos que suben detrás de ti por la escalera del cerro)
@@ -188,11 +195,11 @@ export function crearAudio() {
     const t = ctx.currentTime, v = (corriendo ? 0.2 : 0.14) * volDist(dist, 3);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    s.connect(f).connect(g).connect(paneo(pos)).connect(salida); disparo(s, 0.18);
+    s.connect(f).connect(g).connect(paneo(pos)).connect(buses.ambiente); disparo(s, 0.18);
   }
   // el obturador del Testigo: un clic seco y el arrastre de la película
   function obturador(pos, dist) {
-    const t = ctx.currentTime, v = 0.5 * volDist(dist, 4), pn = paneo(pos); pn.connect(salida);
+    const t = ctx.currentTime, v = 0.5 * volDist(dist, 4), pn = paneo(pos); pn.connect(buses.ambiente);
     for (const [dt, fr] of [[0, 2400], [0.07, 1500]]) {
       const s = fuenteRuido(false); const f = filtro('bandpass', fr, 3); const g = ganancia(0);
       g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + dt + 0.004);
@@ -213,7 +220,7 @@ export function crearAudio() {
     const bp = filtro('bandpass', 3200, 2); const g = ganancia(0);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * volDist(dist, 2), t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-    o.connect(bp).connect(g).connect(paneo(pos)).connect(salida); disparo(o, 0.15);
+    o.connect(bp).connect(g).connect(paneo(pos)).connect(buses.ambiente); disparo(o, 0.15);
   }
   function chillidos(pos, n) {
     for (let k = 0; k < n; k++) setTimeout(() => chillido(pos, 5 + Math.random() * 6), k * 60 + Math.random() * 300);
@@ -222,7 +229,7 @@ export function crearAudio() {
     const t = ctx.currentTime;
     for (let k = 0; k < 40; k++) g.gain.setValueAtTime(k % 2 ? 0.0 : 0.05, t + k * 0.045);
     g.gain.setValueAtTime(0, t + 2);
-    s.connect(f).connect(g).connect(salida); disparo(s, 2.1);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 2.1);
   }
 
   function timbre(dist) {
@@ -234,7 +241,7 @@ export function crearAudio() {
       am.connect(amg).connect(g.gain);
       g.gain.setValueAtTime(0.0, t + k); g.gain.linearRampToValueAtTime(0.12 * volDist(dist, 4), t + k + 0.02);
       g.gain.setValueAtTime(0.12 * volDist(dist, 4), t + k + 0.32); g.gain.linearRampToValueAtTime(0, t + k + 0.36);
-      o.connect(g).connect(salida); o.start(t + k); am.start(t + k); o.stop(t + k + 0.4); am.stop(t + k + 0.4);
+      o.connect(g).connect(buses.ambiente); o.start(t + k); am.start(t + k); o.stop(t + k + 0.4); am.stop(t + k + 0.4);
     }
   }
 
@@ -242,13 +249,13 @@ export function crearAudio() {
     const t = ctx.currentTime;
     const o = ctx.createOscillator(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.5);
     const g = ganancia(0); g.gain.setValueAtTime(0.5 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-    o.connect(g).connect(salida); disparo(o, 1);
+    o.connect(g).connect(buses.ambiente); disparo(o, 1);
     const s = fuenteRuido(false); const f = filtro('highpass', 900); const g2 = ganancia(0);
     g2.gain.setValueAtTime(0.35 * v, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-    s.connect(f).connect(g2).connect(salida); disparo(s, 0.3);
+    s.connect(f).connect(g2).connect(buses.ambiente); disparo(s, 0.3);
     const m = ctx.createOscillator(); m.frequency.value = 311; const g3 = ganancia(0);
     g3.gain.setValueAtTime(0.12 * v, t); g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-    m.connect(g3).connect(salida); disparo(m, 0.7);
+    m.connect(g3).connect(buses.ambiente); disparo(m, 0.7);
   }
 
   function chirrido() {
@@ -256,7 +263,7 @@ export function crearAudio() {
     const o = ctx.createOscillator(); o.type = 'sawtooth';
     o.frequency.setValueAtTime(2400, t); o.frequency.linearRampToValueAtTime(2900, t + 0.3);
     const g = ganancia(0); g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-    o.connect(filtro('bandpass', 2600, 3)).connect(g).connect(salida); disparo(o, 0.45);
+    o.connect(filtro('bandpass', 2600, 3)).connect(g).connect(buses.ambiente); disparo(o, 0.45);
   }
 
   function crujido() {
@@ -264,7 +271,7 @@ export function crearAudio() {
     const t = ctx.currentTime;
     for (let k = 0; k < 6; k++) g.gain.setValueAtTime(Math.random() * 0.12, t + k * 0.06);
     g.gain.setValueAtTime(0, t + 0.4);
-    s.connect(f).connect(g).connect(salida); disparo(s, 0.45);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 0.45);
   }
 
   function rechinar() {
@@ -272,14 +279,14 @@ export function crearAudio() {
     const s = fuenteRuido(false); const f = filtro('bandpass', 600, 2); const g = ganancia(0);
     for (let k = 0; k < 20; k++) g.gain.setValueAtTime(0.05 + Math.random() * 0.15, t + k * 0.08);
     g.gain.setValueAtTime(0, t + 1.8);
-    s.connect(f).connect(g).connect(salida); disparo(s, 1.9);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 1.9);
   }
 
   function tecla() {
     const s = fuenteRuido(false); const f = filtro('bandpass', 2400, 1.5); const g = ganancia(0);
     const t = ctx.currentTime;
     g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    s.connect(f).connect(g).connect(salida); disparo(s, 0.06);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 0.06);
   }
 
   function pulsos3() {
@@ -288,7 +295,7 @@ export function crearAudio() {
       const o = ctx.createOscillator(); o.frequency.setValueAtTime(49, t); o.frequency.linearRampToValueAtTime(46, t + 0.4);
       const g = ganancia(0); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-      o.connect(g).connect(salida); o.start(t); o.stop(t + 0.45);
+      o.connect(g).connect(buses.ambiente); o.start(t); o.stop(t + 0.45);
     }
   }
 
@@ -298,7 +305,7 @@ export function crearAudio() {
       const o = ctx.createOscillator(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.15);
       const g = ganancia(0); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45 * a * v, t + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-      o.connect(g).connect(salida); o.start(t); o.stop(t + 0.32);
+      o.connect(g).connect(buses.ambiente); o.start(t); o.stop(t + 0.32);
     }
   }
 
@@ -310,7 +317,7 @@ export function crearAudio() {
     o.frequency.setValueAtTime(330, t);
     for (let k = 0; k < 3; k++) { o.frequency.linearRampToValueAtTime(760, t + k * 7 + 3.5); o.frequency.linearRampToValueAtTime(330, t + k * 7 + 7); }
     const g = ganancia(0); g.gain.linearRampToValueAtTime(0.05, t + 4); g.gain.linearRampToValueAtTime(0, t + 21);
-    o.connect(filtro('bandpass', 800, 0.8)).connect(g).connect(salida); o.start(t); o.stop(t + 21.5);
+    o.connect(filtro('bandpass', 800, 0.8)).connect(g).connect(buses.ambiente); o.start(t); o.stop(t + 21.5);
     setTimeout(() => { sirenaOn = false; }, 22000);
   }
 
@@ -320,7 +327,7 @@ export function crearAudio() {
   function iniciarFiesta() {
     fiesta.filtro = filtro('lowpass', 220, 0.8);
     fiesta.bus = ganancia(0);
-    fiesta.bus.connect(fiesta.filtro).connect(salida);
+    fiesta.bus.connect(fiesta.filtro).connect(buses.ambiente);
     fiesta.prox = ctx.currentTime + 0.1;
     setInterval(() => {
       if (ctx.state !== 'running') { fiesta.prox = ctx.currentTime + 0.05; return; }
@@ -357,7 +364,7 @@ export function crearAudio() {
     const t = ctx.currentTime;
     const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(48, t); o.frequency.linearRampToValueAtTime(30, t + 2.5);
     const g = ganancia(0); g.gain.linearRampToValueAtTime(0.35, t + 0.4); g.gain.linearRampToValueAtTime(0, t + 2.6);
-    o.connect(filtro('lowpass', 500)).connect(g).connect(salida); disparo(o, 2.7);
+    o.connect(filtro('lowpass', 500)).connect(g).connect(buses.ambiente); disparo(o, 2.7);
     crujido();
   }
 
@@ -365,7 +372,7 @@ export function crearAudio() {
     const s = fuenteRuido(false); const f = filtro('bandpass', 2600, 0.9); const g = ganancia(0);
     const t = ctx.currentTime;
     g.gain.linearRampToValueAtTime(0.06, t + 0.3); g.gain.setValueAtTime(0.06, t + 2.2); g.gain.linearRampToValueAtTime(0, t + 2.8);
-    s.connect(f).connect(g).connect(salida); disparo(s, 2.9);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 2.9);
   }
 
   const datos = new Uint8Array(analizador.frequencyBinCount);
@@ -377,7 +384,7 @@ export function crearAudio() {
     const g = ganancia(0); const f = filtro('lowpass', 1800);
     for (const [a, b] of [[0, 0.32], [0.42, 0.62], [0.7, 1.9]]) { g.gain.setValueAtTime(0.16, t + a); g.gain.setValueAtTime(0, t + b); }
     for (const hz of [392, 466]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = hz; o.connect(f); disparo(o, 2.0); }
-    f.connect(g).connect(salida);
+    f.connect(g).connect(buses.ambiente);
   }
   // arcada (k = 0: el primer aviso, una respiración que se corta; k = 1: el vómito y lo que cae al suelo)
   function arcada(k = 1) {
@@ -385,14 +392,14 @@ export function crearAudio() {
     const o = ctx.createOscillator(); o.type = 'sawtooth';
     o.frequency.setValueAtTime(k ? 150 : 110, t); o.frequency.exponentialRampToValueAtTime(k ? 70 : 80, t + (k ? 0.7 : 0.4));
     const g = ganancia(0); g.gain.linearRampToValueAtTime(k ? 0.2 : 0.09, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + (k ? 0.8 : 0.45));
-    o.connect(filtro('lowpass', 700)).connect(g).connect(salida); disparo(o, 0.9);
+    o.connect(filtro('lowpass', 700)).connect(g).connect(buses.cuerpo); disparo(o, 0.9);
     const s = fuenteRuido(false); const f = filtro('bandpass', k ? 900 : 1400, 0.8); const g2 = ganancia(0);
     g2.gain.linearRampToValueAtTime(k ? 0.22 : 0.08, t + 0.05); g2.gain.exponentialRampToValueAtTime(0.0001, t + (k ? 0.75 : 0.35));
-    s.connect(f).connect(g2).connect(salida); disparo(s, 0.8);
+    s.connect(f).connect(g2).connect(buses.cuerpo); disparo(s, 0.8);
     if (k) {   // lo que cae: un chapoteo
       const c = fuenteRuido(false); const cf = filtro('lowpass', 1600); const cg = ganancia(0);
       cg.gain.setValueAtTime(0, t + 0.35); cg.gain.linearRampToValueAtTime(0.18, t + 0.42); cg.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-      c.connect(cf).connect(cg).connect(salida); c.start(t); c.stop(t + 1.2);
+      c.connect(cf).connect(cg).connect(buses.cuerpo); c.start(t); c.stop(t + 1.2);
     }
   }
 
@@ -401,7 +408,7 @@ export function crearAudio() {
     if(ctx.state!=='running')return;
     const t=ctx.currentTime,dist=Math.hypot(pos.x-oyente.pos.x,pos.z-oyente.pos.z);
     const vol=volDist(dist,tipo==='barco'?90:tipo==='tren'?50:24)*.065;
-    const pan=paneo(new THREE.Vector3(pos.x,pos.y||0,pos.z));pan.connect(salida);
+    const pan=paneo(new THREE.Vector3(pos.x,pos.y||0,pos.z));pan.connect(buses.ambiente);
     const dur=tipo==='barco'?4:tipo==='viento'?3:tipo==='tren'?2.2:1.1;
     const g=ganancia(0);g.connect(pan);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     if(['barco','perro','tren'].includes(tipo)){
@@ -423,7 +430,7 @@ export function crearAudio() {
     for (const d of [0, 0.32]) {
       const s = fuenteRuido(false); const f = filtro('bandpass', 900 - n * 60, 1.4); const g = ganancia(0);
       g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.16, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22);
-      s.connect(f).connect(g).connect(salida); s.start(t + d); s.stop(t + d + 0.3);
+      s.connect(f).connect(g).connect(buses.cuerpo); s.start(t + d); s.stop(t + d + 0.3);
     }
   }
   // jadeo: tres respiraciones rápidas
@@ -432,13 +439,13 @@ export function crearAudio() {
     for (let k = 0; k < 4; k++) {
       const s = fuenteRuido(false); const f = filtro('bandpass', k % 2 ? 1300 : 700, 0.9); const g = ganancia(0); const d = k * 0.38;
       g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.05 + n * 0.008, t + d + 0.08); g.gain.linearRampToValueAtTime(0, t + d + 0.34);
-      s.connect(f).connect(g).connect(salida); s.start(t + d); s.stop(t + d + 0.4);
+      s.connect(f).connect(g).connect(buses.cuerpo); s.start(t + d); s.stop(t + d + 0.4);
     }
   }
   // respiración continua (0..1): un ruido suave que entra y sale
   let resp = null;
   function respirar(v) {
-    if (!resp) { const s = fuenteRuido(); const f = filtro('bandpass', 650, 0.8); const g = ganancia(0); s.connect(f).connect(g).connect(salida); s.start(); resp = { g, f }; }
+    if (!resp) { const s = fuenteRuido(); const f = filtro('bandpass', 650, 0.8); const g = ganancia(0); s.connect(f).connect(g).connect(buses.cuerpo); s.start(); resp = { g, f }; }
     const ciclo = 0.5 + 0.5 * Math.sin(ctx.currentTime * (2.2 + v * 3));
     resp.g.gain.setTargetAtTime(v * 0.028 * ciclo, ctx.currentTime, 0.08);
   }
@@ -448,7 +455,7 @@ export function crearAudio() {
     salida.gain.setTargetAtTime(v ? 0.001 : 0.9, ctx.currentTime, 0.18);
   }
 
-  return { costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
+  return { buses, volumenes, atenuar, costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
     tecla, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
     lechoCiudad(v) { if (lechos.ok) { lechos.viento.gain.setTargetAtTime(0.07 * v, ctx.currentTime, 0.4); } } };
 }

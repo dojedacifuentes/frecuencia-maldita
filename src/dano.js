@@ -7,7 +7,9 @@ import { azar } from './ciudad.js';
 export function crearDano(material) {
   const original = material.map;
   let lienzo = null, tex = null, nivel = -1, pendiente = null;
+  let pedido = 0;
   function poner(n) {
+    pedido = n; n = Math.min(n, api.limite);   // ajustes: «daño corporal intenso» apagado = moderado
     n = Math.max(0, Math.min(4, Math.round(n)));
     if (n === nivel) return;
     const img = original?.image;
@@ -67,7 +69,8 @@ export function crearDano(material) {
     tex.needsUpdate = true;
     material.map = tex; material.emissiveMap = tex; material.needsUpdate = true;
   }
-  return { poner, reintentar() { if (pendiente !== null) poner(pendiente); }, get nivel() { return nivel; } };
+  const api = { poner, limite: 5, reintentar() { poner(pendiente !== null ? pendiente : pedido); }, get nivel() { return nivel; } };
+  return api;
 }
 
 // el vómito: dos arcadas; cada una lanza un chorro desde la boca que cae y deja un charco
@@ -136,5 +139,7 @@ export function crearVomito(escena, audio) {
     for (const c of charcos) if (c.userData.crece < 1) { c.userData.crece = Math.min(1, c.userData.crece + dt * 0.9); c.scale.set(0.55 * c.userData.crece, 0.42 * c.userData.crece, 1); }
   }
   function limpiar() { charcos.forEach((c) => escena.remove(c)); charcos.length = 0; vivo.fill(0); pos.fill(-999); geo.attributes.position.needsUpdate = true; v.activo = false; }
-  return { empezar, actualizar, limpiar, get activo() { return v.activo; } };
+  // sin sangre visible: el vómito y sus charcos no se dibujan (el sonido, la animación y el pensamiento siguen)
+  function visible(b) { puntos.visible = b; for (const c of charcos) if (c) c.visible = b; v.oculto = !b; }
+  return { empezar, actualizar, limpiar, visible, get activo() { return v.activo; } };
 }

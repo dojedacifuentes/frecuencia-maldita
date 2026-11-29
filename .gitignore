@@ -12,3 +12,6 @@ __pycache__/
 # fotos de prueba (las saca herramientas/capturas.mjs) y hojas de revisión sueltas
 capturas/
 /*.jpg
+fuentes/voces/brutos/
+fuentes/voces/urls.txt
+fuentes/voces/*.wav

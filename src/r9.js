@@ -155,7 +155,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     const p = jugador.pos, z = p.z - RO.z;
     // un pensamiento al entrar a cada sala (la primera vez)
     const sala = SALAS.findIndex(([z0, z1]) => z <= z0 && z > z1);
-    if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); } }
+    if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
     return { peligro: 0 };
   }
   const PENSAMIENTOS = [
