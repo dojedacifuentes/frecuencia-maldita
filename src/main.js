@@ -11,6 +11,7 @@ import { crearSiniestro } from './siniestro.js';
 import { crearFiesta, ORIGEN } from './fiesta.js';
 import { crearDetalles } from './detalles.js';
 import { crearAudio } from './audio.js';
+import { crearVoces } from './voces.js';
 import { crearHud } from './hud.js';
 import { crearPlano } from './plano.js';
 import { crearTutorial } from './tutorial.js';
@@ -79,6 +80,7 @@ luzDeCalle.position.set(-22, 32, 21);
 escena.add(luzDeCalle);
 
 const audio = crearAudio();
+const voces = crearVoces(audio);   // voces grabadas (src/AUDIO_MANIFEST.json); sin archivo, queda el subtítulo
 const paletas = crearPaletas();   // la luz y el color de cada zona (paletas.js)
 const cielo = crearCielo(escena);   // cielo de color con brillo en el horizonte (cielo.js)
 const hud = crearHud(audio);
@@ -121,7 +123,7 @@ const tutorial = crearTutorial(audio);
 const pistas = crearPistas({ ciudad, siniestro });
 const interaccion = crearInteraccion(hud);
 llolleo.registrar(interaccion);
-const emisoras = crearEmisoras(audio);
+const emisoras = crearEmisoras(audio, voces);
 const inventario = crearInventario(audio, hud);
 const puerta = crearPuerta(escena, ciudad);
 plano.agregarLugar({ zona: 'ciudad', pos: puerta.pos, nota: 'puerta con candado' });
@@ -587,7 +589,7 @@ function actualizarTodo(dt, t) {
     peligro = c.peligro; nieblaExtra = c.niebla || 0;
     audio.setFiesta(0, 200);
   } else if (juego.zona === 'r9') {
-    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud }).peligro;
+    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces }).peligro;
     audio.setFiesta(0.12, 260);   // la música de la fiesta, apagada, a través de los muros
   } else if (juego.zona === 'sanatorio') {
     peligro = sanatorio.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas).peligro;
@@ -720,7 +722,7 @@ function actualizarTodo(dt, t) {
     if (juego.final > 2 && juego.final - dt <= 2) {
       hud.limpiar();
       const finales = {'RECONSTRUCCIÓN':'No era un baño. Era una sala de nacimiento.\nOtra copia despierta a las 03:17. Casi igual.', 'RECONOCIMIENTO':'La foto no es un recuerdo. Es un molde.\nLe dejo un mensaje al siguiente: «No les digas lo que recuerdas».', 'RECHAZO DEL PROTOCOLO':'No necesito recordar quién fui para decidir quién soy.\nNo contesto. Quiero que pase un minuto.'};
-      hud.decir(finales[juego.desenlace], 4);
+      hud.decir(finales[juego.desenlace], 4); voces.decir('final:' + juego.desenlace, { forzar: true });
     }
     if (juego.final > 9) {
       post.uDestello.value = 0;
@@ -753,9 +755,9 @@ const casasPareadas = crearFachadas(escena, ciudad);   // las caras del casco pi
 // escenas de terror de la fase 4: la calle que regresa, la foto donde ya estás, huellas en el sanatorio, la ciudad al revés
 const escenas = crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, juego, mision, interaccion, estadoJuego, sustos });
 // la conciencia: capítulos, pensamientos y el cuerpo que se deteriora con la historia (conciencia.js)
-const conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director });
+const conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director, voces });
 // «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
-const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director });
+const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces });
 // R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
 const r9 = crearR9({ escena, ciudad, sangre, escenas });
 r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
@@ -770,7 +772,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

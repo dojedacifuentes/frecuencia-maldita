@@ -12,7 +12,7 @@ function lienzo(w, h, pintar) {
   return t;
 }
 
-export function crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director }) {
+export function crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces }) {
   const grupo = new THREE.Group(); grupo.name = 'alguien te esperaba'; escena.add(grupo);
   const halladas = new Map();   // id → texto de la inconsistencia
   const inconsistencias = [];
@@ -32,6 +32,7 @@ export function crearAlguien({ escena, ciudad, jugador, hud, audio, juego, inter
         tel.contesto = true; tel.suena = false; audio.susurro?.(1.4);
         anotar('tel', 'Una llamada en Plaza La Estrella: «Te esperamos. No tardes esta vez». Una cena que nunca ocurrió.');
         conciencia.pensar('Conozco esa voz. No sé de quién es.\nSé que la quise.', { id: 'alg:tel', ya: true });
+        voces?.decir('telefono:estrella', { forzar: true });
         return 'Una voz de mujer, cerca, como en la misma pieza:\n«Te esperamos. No tardes esta vez. Puse dos platos».\nCuelga antes de que digas algo.';
       }
       return tel.contesto ? 'Tono de ocupado. Siempre ocupado.' : 'Silencio. Un silencio con alguien adentro.';

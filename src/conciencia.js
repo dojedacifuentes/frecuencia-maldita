@@ -27,13 +27,13 @@ const QUIETO = {
     'Debo haber perdido el conocimiento.', 'Tengo frío.', 'Conozco esta calle. Creo.'],
   2: ['He estado aquí antes.', 'Sé lo que hay al final de esta calle.', '¿Cómo puedo recordarlo si nunca vine?',
     'Alguien me esperaba.', 'Esa ventana debería estar en otro piso.', 'Tengo hambre, pero pensar en comida me da náuseas.',
-    'Me duele la mandíbula.'],
+    'Me duele la mandíbula.', 'Creo que tenía un perro.'],
   3: ['La radio no me está guiando. Está comprobando algo.', '¿Por qué esa voz sabe lo que voy a hacer?',
     'La calle no cambió. Cambié yo de lugar.', '¿Y si la sombra no me sigue? Quizá soy yo quien la sigue.',
     'No sé cuál de las dos voces quiero creer.', 'Quisiera sentarme un momento.'],
   4: ['Ese hombre tenía mi cara.', 'No parecía sorprendido de verme.', '¿Cuál de los dos despertó primero?',
     'Mi cuerpo recuerda cosas que yo no.', '¿Cuántas veces he tenido este pensamiento?', 'Quizá recordar sea una forma de obedecer.',
-    'Si él dormía, ¿quién estaba soñando?'],
+    'Si él dormía, ¿quién estaba soñando?', 'Me gustaría volver a casa. Aunque no exista.'],
   5: ['No recuerdo haber nacido. Recuerdo despertar.', '¿Y si nunca hubo un antes?', '¿Quién decidió que esta era mi cara?',
     'Quizá esta ciudad no está vacía. Todavía no termina de existir.', '¿Soy un hombre que recuerda, o un recuerdo que cree ser un hombre?',
     'Si me hicieron para repetir una decisión, ¿puedo tomar otra?'],
@@ -52,7 +52,7 @@ const CUERPO = {
   5: 'No sé cuánto de mí queda.',
 };
 
-export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director }) {
+export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director, voces }) {
   const caja = document.getElementById('pensamiento');
   const rotulo = document.getElementById('capitulo');
   const vistos = new Set();          // pensamientos ya mostrados (entre muertes también)
@@ -90,6 +90,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     ultimo = texto;
     caja.textContent = texto;
     caja.classList.remove('fuera'); caja.classList.add('dentro');
+    voces?.decir(texto);   // si hay grabación, la dice el protagonista
     mostrando = seg ?? Math.min(7, 2.8 + texto.length / 18);
   }
   function mostrarCapitulo(c) {
