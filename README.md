@@ -163,9 +163,11 @@ recuerdos en orden, cada uno en un lugar y con una manera distinta de pasarlo; e
 
 ## Lugares donde se entra y los nichos (28-nov, `interiores.js`)
 Cada uno es una zona aparte (como el metro), con fundido al entrar y salir; adentro «no hay plano».
-- **Tu departamento** (puerta «DEPTO 317» junto a la plaza sur): fotos familiares con tu cara raspada, la mesa puesta
+- **Tu departamento** (puerta «DEPTO 317» junto a la plaza sur): fotos familiares con las caras lijadas, la mesa puesta
   para tres con la comida podrida, dibujos de niño («PAPÁ», «NO MIRES», «3:17»), calendario tachado menos hoy, tele con
-  estática y la radio de la mesa. Si curioseas tres cosas, golpean la puerta con voz de niño.
+  estática y la radio de la mesa. Si curioseas tres cosas, golpean la puerta con voz de niño. Desde el 01-12-2026
+  (`depto317.js`): pasillo con calefont que se enciende al entrar, baño, dormitorio, citófono que zumba sin nadie al otro
+  lado, y la mesa y las sillas que se ponen en fila mirando el pasillo después de que revisas el baño o el dormitorio.
 - **Radio 31.7** (antena con luz roja en el techo, frente a la calle que va al puente): estudio con «AL AIRE», consola,
   cintas que giran y alguien de espaldas en la cabina (si golpeas el vidrio, se da vuelta). El micrófono revela en el
   plano la mancha que sigue.
