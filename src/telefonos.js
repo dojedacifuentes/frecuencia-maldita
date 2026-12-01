@@ -45,7 +45,7 @@ const LLAMADAS = [
 export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interaccion, plano, estadoJuego, leerJuego, emisoras }) {
   const vidrio = ps1Material(new THREE.MeshLambertMaterial({ color: 0x4a1210, transparent: true, opacity: 0.85 }));
   const negro = ps1Material(new THREE.MeshLambertMaterial({ color: 0x111111 }));
-  let conciencia = null;
+  let conciencia = null, alTerminar = null;   // alTerminar(k, 'contestada' | 'perdida'): historia.js
 
   // ---------------- la llamada: un panel con lo que dice y tres respuestas (navegable con el mando: .panel-final)
   const panel = document.createElement('div'); panel.id = 'llamada'; panel.className = 'panel-final'; panel.hidden = true;
@@ -70,6 +70,7 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
     hud.limpiar(); hud.decir(`${respuesta}\n${L.cierra}`, 6);
     if (L.anota) emisoras?.anotar(L.anota, 'teléfono');
     if (L.piensa) setTimeout(() => conciencia?.pensar(L.piensa, { id: 'tel:' + c.k, ya: true }), 7000);
+    alTerminar?.(c.k, 'contestada');
   }
   panel.addEventListener('click', (e) => { const i = e.target.dataset?.i; if (i != null) responder(+i); });
   addEventListener('keydown', (e) => { if (enCurso && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) responder(+e.code.slice(-1) - 1); });
@@ -114,7 +115,7 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
       if (c.timbre <= 0) { audio.timbre(Math.min(d, 12)); c.timbre = 2.2; }
       if (c.plazo <= 0) {
         c.estado = 'perdido';
-        (juego.perdidas ||= []).push(LLAMADAS[c.k].quien);
+        (juego.perdidas ||= []).push(LLAMADAS[c.k].quien); alTerminar?.(c.k, 'perdida');
         const s = siniestro.sombra;
         if (!s.activa) { s.forzar = true; s.espera = 0; }
         estadoJuego.susto(0.6);
@@ -130,5 +131,5 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
   }
   function reiniciar() { for (const c of cabinas) c.estado = 'espera'; panel.hidden = true; enCurso = null; const j = leerJuego(); if (j) j.enLlamada = false; }
 
-  return { actualizar, sonando, reiniciar, responder, conectar: (o) => { conciencia = o.conciencia; }, get enLlamada() { return !!enCurso; }, depurar: { cabinas, LLAMADAS } };
+  return { actualizar, sonando, reiniciar, responder, conectar: (o) => { conciencia = o.conciencia ?? conciencia; alTerminar = o.alTerminar ?? alTerminar; }, get enLlamada() { return !!enCurso; }, depurar: { cabinas, LLAMADAS } };
 }

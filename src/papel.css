@@ -1,0 +1,216 @@
+/* El papel del juego (01-12-2026, referencias del propietario): el cuaderno del protagonista, las hojas sueltas de la
+   basura, la ficha del sanatorio y la última hoja. Papel viejo y rasgado (clip-path desde cuaderno.js), grano (SVG),
+   manchas, letra a mano (Kalam) en grafito y en tinta roja de otra mano, y la ficha a máquina (Special Elite).
+   Todo dibujado con CSS: sin imágenes. */
+:root {
+  --grafito: #2a2520; --grafito-suave: rgba(42, 37, 32, .62); --tinta: #a3241a; --papel: #d6c6a1; --papel-luz: #e6d8b7;
+  --a-mano: 'Kalam', 'Segoe Print', 'Bradley Hand', cursive; --a-maquina: 'Special Elite', 'Courier New', monospace;
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .42 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ el papel */
+.papel { position: relative; color: var(--grafito); font-family: var(--a-mano);
+  background: var(--grano), radial-gradient(ellipse 70% 60% at 48% 42%, rgba(250, 242, 220, .45), transparent 75%),
+    radial-gradient(ellipse 30% 22% at 88% 12%, rgba(120, 80, 30, .25), transparent 70%),
+    radial-gradient(ellipse 34% 26% at 10% 90%, rgba(100, 70, 30, .22), transparent 70%), var(--papel);
+  box-shadow: inset 0 0 70px rgba(110, 70, 25, .5), inset 0 0 16px rgba(80, 50, 20, .55); }
+/* renglones y margen rojo */
+.papel.rayado::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent 38px, rgba(170, 45, 35, .4) 38px 39.5px, transparent 39.5px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(60, 85, 125, .2) 25px 26px); background-position: 0 14px; }
+.papel.cuadriculado { background: var(--grano), linear-gradient(rgba(60, 85, 125, .17) 1px, transparent 1px) 0 0 / 15px 15px,
+  linear-gradient(90deg, rgba(60, 85, 125, .17) 1px, transparent 1px) 0 0 / 15px 15px, var(--papel-luz);
+  box-shadow: inset 0 0 50px rgba(110, 70, 25, .45); }
+/* los agujeros del espiral, arrancados */
+.papel.agujeros::before { content: ''; position: absolute; left: 9px; top: 18px; bottom: 18px; width: 16px; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 8px 10px, #0e0b09 0 5px, rgba(14, 11, 9, .45) 5.5px, transparent 7px) 0 0 / 16px 46px repeat-y; }
+/* la esquina doblada */
+.papel.oreja > :first-child::before { content: ''; position: absolute; top: 0; right: 0; width: 7.2%; aspect-ratio: 1; z-index: 2;
+  background: linear-gradient(225deg, transparent 49%, #b8a47a 50%, #e8dcbf 75%, #cdbb93); clip-path: polygon(0 0, 0 100%, 100% 100%);
+  box-shadow: -3px 3px 6px rgba(0, 0, 0, .3); }
+.cafe { position: absolute; width: 120px; aspect-ratio: 1; pointer-events: none; border-radius: 50%; mix-blend-mode: multiply;
+  background: radial-gradient(circle, transparent 54%, rgba(120, 75, 30, .3) 57%, rgba(120, 75, 30, .14) 61%, transparent 64%),
+    radial-gradient(circle at 40% 45%, rgba(130, 85, 35, .1), transparent 55%); }
+.huella { position: absolute; right: 14%; bottom: 16%; width: 70px; height: 86px; pointer-events: none; border-radius: 48% 52% 46% 54%;
+  background: repeating-radial-gradient(ellipse at 50% 55%, rgba(40, 34, 28, .22) 0 1.5px, transparent 1.5px 4px); filter: blur(.4px); transform: rotate(-18deg); opacity: .8; }
+
+/* ------------------------------------------------------------------ la letra y los garabatos */
+.papel .otra, .papel.otra { color: var(--tinta); font-family: var(--a-mano); font-style: normal; }
+.papel .lapiz { color: var(--grafito-suave); }
+.subraya { display: block; width: min(100%, 15em); height: .55em; margin-top: -.1em; overflow: visible; }
+.subraya path { fill: none; stroke: var(--grafito); stroke-width: 2.2; stroke-linecap: round; opacity: .85; }
+.garabato { position: absolute; pointer-events: none; color: var(--grafito); opacity: .62; }
+.garabato path, .garabato circle { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.garabato .relleno rect { fill: currentColor; stroke: none; opacity: .55; }
+.circulo { position: relative; display: inline-block; padding: 0 .12em; white-space: nowrap; }
+.circulo::after { content: ''; position: absolute; inset: -.2em -.32em -.12em -.3em; border: 2px solid var(--tinta); border-radius: 50%;
+  transform: rotate(-5deg); opacity: .85; pointer-events: none; }
+.caja { outline: 2px solid var(--tinta); outline-offset: 2px; transform: rotate(-1.5deg); }
+.subrayado { text-decoration: underline; text-decoration-color: var(--tinta); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.borrado { display: inline-block; width: 7em; height: 1.05em; vertical-align: -.15em; opacity: .9; transform: rotate(-1deg);
+  background: repeating-linear-gradient(-58deg, var(--grafito) 0 2px, transparent 2px 4px), repeating-linear-gradient(32deg, rgba(42, 37, 32, .75) 0 1.6px, transparent 1.6px 5px);
+  border-radius: 40% 30% 45% 35%; filter: blur(.35px); }
+.borrado.corto { width: 3.2em; }
+.borrado.largo { display: block; width: 9em; margin: .3em 0 .2em 1em; }
+.iniciales { display: inline-block; margin-left: .3em; filter: blur(1.2px); color: #2a3a6a; font-weight: 700; }
+.casilla { display: inline-block; width: .9em; height: .9em; margin-right: .45em; vertical-align: -.08em; flex: none;
+  border: 1.8px solid var(--grafito); border-radius: 2px 3px 1px 3px; transform: rotate(-3deg); }
+.casilla.marcada { background: linear-gradient(45deg, transparent 42%, var(--grafito) 42% 56%, transparent 56%),
+  linear-gradient(-45deg, transparent 42%, var(--grafito) 42% 56%, transparent 56%); }
+.casilla.roja { border-color: var(--tinta); }
+.casilla.marcada.roja { background: linear-gradient(45deg, transparent 40%, var(--tinta) 40% 58%, transparent 58%), linear-gradient(-45deg, transparent 40%, var(--tinta) 40% 58%, transparent 58%); }
+.palotes { display: inline-flex; align-items: center; gap: .55em; vertical-align: middle; }
+.pal { display: inline-block; width: 2.2px; height: 1.05em; margin: 0 .13em; background: var(--grafito); border-radius: 1px; transform: rotate(5deg); }
+.pal:nth-child(even) { transform: rotate(-3deg); height: 1.12em; }
+.palo5 { position: relative; display: inline-flex; }
+.palo5::after { content: ''; position: absolute; left: -.25em; right: -.25em; top: 50%; height: 2.2px; background: var(--grafito); transform: rotate(-24deg); }
+/* mientras se lee (el cuaderno o un papel), lo de arriba del juego no se transparenta */
+body.leyendo #objetivo, body.leyendo #emisora, body.leyendo #aviso-cuaderno, body.leyendo #accion { visibility: hidden; }
+.margen-arriba { position: absolute; top: 14px; right: 22px; text-align: right; line-height: 1.15; font-size: .95em; color: var(--grafito-suave); transform: rotate(4deg); }
+.margen-nota { position: absolute; left: 4px; width: 5.2em; text-align: center; line-height: 1.05; font-size: .9em; transform: rotate(-10deg); z-index: 2; }
+.exclama { position: absolute; right: 26px; top: 46px; font-size: 2em; font-weight: 700; transform: rotate(12deg); }
+.flecha-roja { color: var(--tinta); font-weight: 700; margin-left: -1.25em; margin-right: .25em; }
+.recuadro { margin: .6em 0 .6em 1.2em; padding: .35em .8em .45em; border: 2px solid var(--grafito); border-radius: 3px 8px 4px 9px;
+  transform: rotate(-.8deg); font-size: 1.2em; line-height: 1.5; box-shadow: 3px 3px 0 -1px rgba(42, 37, 32, .25); }
+.recuadro::after { content: ''; display: block; height: 3px; margin-top: .25em; background: var(--tinta); opacity: .75; border-radius: 2px; transform: rotate(-.6deg); }
+
+/* ------------------------------------------------------------------ el cuaderno (J) */
+#libreta { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; align-content: center; gap: .7rem;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, .55), rgba(0, 0, 0, .92)); }
+#libreta-cuerpo { width: min(92vw, 580px); }
+#libreta > p { margin: 0; font-size: clamp(11px, 1.1vw, 14px); opacity: .75; }
+.cuaderno { display: grid; gap: 10px; font-size: 16px; line-height: 26px; }
+.cu-libro { position: relative; height: min(74vh, 606px); perspective: 1300px; transform: rotate(-.6deg);
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .85)); }
+.cu-pagina { position: absolute; inset: 0; overflow: hidden; padding: 20px 24px 18px 50px; backface-visibility: hidden; }
+.cu-pagina[hidden] { display: none; }
+.cu-pagina > * { position: relative; z-index: 1; }
+.cu-pagina > .garabato, .cu-pagina > .margen-arriba, .cu-pagina > .margen-nota, .cu-pagina > .exclama, .cu-pagina > .cafe { position: absolute; }
+.cu-pagina.pasa-ad { animation: cu-pasa-ad .45s cubic-bezier(.2, .7, .3, 1); transform-origin: left center; }
+.cu-pagina.pasa-at { animation: cu-pasa-at .45s cubic-bezier(.2, .7, .3, 1); transform-origin: left center; }
+@keyframes cu-pasa-ad { from { transform: rotateY(-78deg); filter: brightness(.55); } to { transform: none; filter: none; } }
+@keyframes cu-pasa-at { from { transform: translateX(-6%) rotateY(28deg); opacity: .2; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cu-pagina.pasa-ad, .cu-pagina.pasa-at { animation: none; } }
+.cu-pagina h4 { margin: 2px 0 6px; font: 700 1.45em/1.1 var(--a-mano); letter-spacing: .02em; text-transform: none; color: var(--grafito); }
+.cu-pagina h4 small { font-size: .55em; font-weight: 400; }
+.cu-recuerdos { position: absolute; top: 26px; right: 92px; font-size: .85em; color: var(--grafito-suave); transform: rotate(-2deg); }
+.cu-pagina > .estrella { left: 58%; bottom: 22px; width: 58px; transform: rotate(-12deg); }
+.cu-pagina > .sigilo { right: 18px; bottom: 16px; width: 108px; }
+.cu-pagina > .margen-nota { top: 96px; }
+/* la tapa */
+.cu-tapa { display: grid; align-content: center; justify-items: start; height: 100%; gap: 4px; padding-left: 8px; }
+.cu-tapa p { margin: 0; }
+.cu-tapa .estrella { position: absolute; left: 6px; top: 6px; width: 62px; }
+.cu-tapa .sigilo { position: absolute; right: 8px; bottom: 4px; width: 132px; }
+.cu-de { font-size: 1.1em; }
+.cu-nombre { font-size: 1.7em; min-height: 1.4em; }
+.cu-dev { margin-top: 10px !important; }
+.cu-vuelta { margin-top: 26px !important; font-size: 1.25em; transform: rotate(-3deg); }
+.cu-palotes { font-size: 1.3em; }
+.cu-legado { margin-top: 18px !important; font-size: 1.2em; transform: rotate(-2deg); }
+/* la lista */
+.cu-lista { margin: 4px 0 0; padding: 0 0 0 4px; list-style: none; }
+.cu-lista li { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .2em; margin: 0; }
+.cu-lista li .casilla { align-self: center; }
+.cu-lista li.tachada .cu-txt { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(30, 26, 22, .85); color: var(--grafito-suave); }
+.cu-lista li.ahora { font-weight: 700; }
+.cu-lista li.otra .cu-txt { color: var(--tinta); }
+.cu-lista li.mojada { color: rgba(42, 37, 32, .5); }
+.cu-lista li.mojada .cu-txt { filter: blur(1.6px); text-shadow: 0 0 6px rgba(40, 60, 100, .45); }
+.cu-nota, .cu-re { font-size: .92em; transform: rotate(-1deg); display: inline-block; }
+/* las frecuencias */
+.cu-frec { display: grid; grid-template-columns: 3.6em 1fr; column-gap: 8px; margin: 0 0 4px; line-height: 1.25; }
+.cu-frec .num { grid-row: span 2; align-self: start; font-size: 1.35em; font-weight: 700; padding: 0 .1em; justify-self: start; }
+.cu-frec .f-se { font-size: 1.1em; }
+.cu-frec small { font-size: .78em; color: var(--grafito-suave); }
+.cu-al-pie { margin: 8px 0 0; font-size: .82em; color: var(--grafito-suave); }
+.cu-inc p { margin: 2px 0 6px; font-size: .92em; line-height: 1.35; }
+.cu-vacio { margin: 6px 0; color: var(--grafito-suave); }
+/* las hojas sueltas, pegadas con cinta */
+.suelta-caja { position: relative; margin: 10px 6px 4px 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.suelta { padding: 16px 12px 8px 14px; font-size: .9em; line-height: 1.35; }
+.nota-pag { display: inline-block; margin-right: .6em; font-size: .85em; color: var(--grafito-suave); }
+.firma { display: block; text-align: right; color: var(--grafito-suave); font-size: .9em; }
+.cinta { position: absolute; top: -9px; left: 40%; width: 74px; height: 20px; z-index: 2; transform: rotate(-4deg);
+  background: linear-gradient(90deg, rgba(240, 232, 200, .55), rgba(225, 215, 180, .7)); box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 45%); }
+.ficha-pegada { position: relative; margin-top: 10px; }
+/* la tira de abajo: pasar la hoja */
+.cu-tira { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px; transform: rotate(.5deg);
+  clip-path: polygon(0 12%, 3% 0, 30% 8%, 62% 0, 97% 6%, 100% 40%, 98% 100%, 60% 92%, 25% 100%, 1% 90%); }
+.cu-flecha { font: 700 1.1em var(--a-mano); color: var(--grafito); background: none; border: 0; padding: 2px 10px; cursor: pointer; }
+.cu-flecha:hover:not(:disabled), .cu-flecha:focus-visible { color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; outline: none; }
+.cu-flecha:disabled { opacity: .3; cursor: default; }
+.cu-num { font: 1em var(--a-mano); color: var(--grafito-suave); }
+
+/* ------------------------------------------------------------------ los papeles sueltos (papeles.js) */
+#papel { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; align-content: center; gap: 14px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .35), rgba(0, 0, 0, .8)); }
+.papel-frase { margin: 0; font: italic clamp(14px, 1.5vw, 21px) Georgia, serif; color: #efe5cc; text-shadow: 0 0 6px #000; }
+.papel-hoja { position: relative; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .9)); }
+.papel-tira { display: flex; align-items: center; gap: 14px; padding: 8px 26px; font-size: clamp(15px, 1.4vw, 21px);
+  clip-path: polygon(0 18%, 4% 0, 33% 10%, 66% 0, 96% 8%, 100% 45%, 97% 100%, 62% 88%, 30% 100%, 2% 86%); }
+.papel-tira button, .opcion-casilla { font: 700 1em var(--a-mano); color: var(--grafito); background: none; border: 0; padding: 2px 6px; cursor: pointer; }
+.papel-tira button::before { content: '> '; visibility: hidden; color: var(--tinta); }
+.papel-tira button:focus-visible::before, .papel-tira button:hover::before { visibility: visible; }
+.papel-tira button:focus-visible, .papel-tira button:hover { color: var(--grafito); text-decoration: underline; text-decoration-color: var(--tinta); text-decoration-thickness: 2px; outline: none; }
+.papel-tira .sep { color: var(--grafito-suave); font-size: 1.2em; }
+/* la nota arrancada (una hoja suelta de la basura) */
+.nota-caja { width: min(82vw, 470px); transform: rotate(-1.4deg); }
+.nota { padding: 46px 30px 24px 30px; min-height: 360px; font-size: clamp(18px, 1.7vw, 25px); line-height: 1.5; }
+.nota-palotes { float: right; font-size: .9em; }
+.nota-texto { margin: 18px 0 14px; }
+.nota .cafe { width: 150px; }
+/* la última hoja */
+.hoja-papel-final { width: min(86vw, 560px); }
+.papel-hoja.final { width: min(86vw, 560px); }
+.papel-hoja.final .hoja-final { padding: 26px 30px 16px 62px; min-height: 470px; font-size: clamp(16px, 1.45vw, 21px); line-height: 1.5; }
+.hoja-final { position: relative; }
+.hoja-final h3 { margin: 0 0 10px; font: 700 1.5em var(--a-mano); letter-spacing: .06em; }
+.hoja-final p { margin: 0 0 6px; }
+.hoja-final > .estrella { left: 12px; top: 20px; width: 46px; }
+.hoja-final > .sigilo { right: 16px; bottom: 70px; width: 104px; }
+.hoja-final > .margen-nota { top: 178px; left: 2px; }
+.hoja-final > .exclama { top: 150px; }
+.hoja-final .falta { margin-top: 4px; font-size: .9em; }
+.papel-hoja.final .casillas { position: relative; z-index: 2; display: grid; gap: 2px; padding: 0 30px 26px 74px; margin-top: -10px; }
+.opcion-casilla { display: flex; align-items: center; font-size: clamp(17px, 1.55vw, 23px); text-align: left; padding: 3px 4px; }
+.opcion-casilla:focus-visible, .opcion-casilla:hover { outline: none; color: var(--grafito); }
+.opcion-casilla:focus-visible .casilla, .opcion-casilla:hover .casilla { background: linear-gradient(45deg, transparent 42%, var(--tinta) 42% 56%, transparent 56%), linear-gradient(-45deg, transparent 42%, var(--tinta) 42% 56%, transparent 56%); border-color: var(--tinta); }
+.opcion-casilla:focus-visible, .opcion-casilla:hover { text-decoration: underline; text-decoration-color: var(--tinta); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ------------------------------------------------------------------ la ficha del sanatorio, a máquina */
+.ficha { position: relative; width: min(88vw, 640px); padding: 22px 30px 26px; color: #2a2622; font: 15px/1.55 var(--a-maquina);
+  background: var(--grano), linear-gradient(90deg, transparent 49.6%, rgba(90, 70, 40, .22) 49.8%, rgba(255, 250, 235, .3) 50.2%, transparent 50.4%),
+    linear-gradient(180deg, transparent 49.6%, rgba(90, 70, 40, .2) 49.8%, rgba(255, 250, 235, .3) 50.2%, transparent 50.4%),
+    radial-gradient(ellipse 30% 22% at 92% 8%, rgba(110, 70, 30, .3), transparent 70%), #d4c39b;
+  box-shadow: inset 0 0 80px rgba(110, 70, 25, .55), inset 0 0 18px rgba(70, 45, 20, .55); text-shadow: 0 0 .6px rgba(30, 26, 22, .6); }
+.f-cab { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 12px; margin-bottom: 12px; }
+.f-emblema { width: 64px; height: 64px; }
+.f-emblema circle, .f-emblema path { fill: none; stroke: #2a2622; stroke-width: 2; }
+.f-inst { display: grid; justify-items: center; line-height: 1.25; }
+.f-inst b { font-weight: 400; letter-spacing: .3em; font-size: 1.15em; }
+.f-inst span { font-size: .78em; letter-spacing: .2em; }
+.f-inst b + span { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(42, 38, 34, .6); }
+.f-num { align-self: start; margin-top: 18px; }
+.f-tabla { display: grid; grid-template-columns: 1fr 9em; border: 1.5px solid rgba(42, 38, 34, .75); margin-bottom: 10px; }
+.f-tabla span { padding: 3px 10px; border-bottom: 1px solid rgba(42, 38, 34, .45); }
+.f-tabla span:nth-child(even) { border-left: 1.5px solid rgba(42, 38, 34, .75); font-size: .9em; }
+.f-tabla span:nth-last-child(-n+2) { border-bottom: 0; }
+.f-campo { margin: 8px 0 0; }
+.f-linea { margin: 0 0 0 18px; }
+.f-linea s { text-decoration-thickness: 2px; }
+.sub-rojo { text-decoration: underline; text-decoration-color: var(--tinta); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.ficha .lapiz { font-family: var(--a-mano); color: rgba(42, 37, 32, .7); margin-left: .4em; }
+.circulo-grande { position: absolute; top: 96px; right: 150px; padding: 6px 18px; font: 700 2.3em var(--a-mano); color: var(--tinta);
+  border: 2.5px solid var(--tinta); border-radius: 50%; transform: rotate(-8deg); opacity: .9; }
+.sello { position: absolute; right: 26px; top: 46%; padding: 6px 12px; font: 1.2em/1.1 var(--a-maquina); letter-spacing: .12em; text-align: center;
+  color: rgba(80, 72, 110, .7); border: 3px double rgba(80, 72, 110, .65); transform: rotate(-10deg); mix-blend-mode: multiply; }
+.nota-roja { position: absolute; right: 30px; bottom: 30px; font: 1.25em/1.3 var(--a-mano); color: var(--tinta); transform: rotate(-7deg); text-align: center; }
+.nota-roja::after { content: ''; display: block; height: 2px; width: 70%; margin: 4px auto 0; background: var(--tinta); transform: rotate(-3deg); }
+.ficha.mini { width: auto; font-size: 10.5px; padding: 12px 14px 14px; transform: rotate(.8deg); }
+.ficha.mini .f-cab { grid-template-columns: 40px 1fr auto; gap: 6px; margin-bottom: 6px; }
+.ficha.mini .f-emblema { width: 38px; height: 38px; }
+.ficha.mini .circulo-grande { top: 64px; right: 70px; font-size: 1.8em; padding: 2px 10px; }
+.ficha.mini .nota-roja { right: 12px; bottom: 12px; font-size: 1.15em; }
+.ficha.mini .sello { right: 10px; font-size: 1em; }

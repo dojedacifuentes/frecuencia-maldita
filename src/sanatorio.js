@@ -362,6 +362,7 @@ export function crearSanatorio(escena, suelo) {
     return { peligro };
   }
 
+  let sabeNumero = () => true;   // historia.js: el número de la ficha se oye en el metro (66.0)
   function objetivo(pj) {
     const p = rel(pj), k = pisoDe(p.y);
     if (s.caza === 'caza' || s.caza === 'apagon') {
@@ -370,6 +371,7 @@ export function crearSanatorio(escena, suelo) {
     }
     if (!s.ficha) {
       if (k > 0) return ['Baja a la planta baja: tu ficha está en el archivo.', A(k === 2 ? 14 : 18, 9)];
+      if (!sabeNumero()) return ['Hay cientos de fichas en el archivo. Sin tu número no vas a encontrar la tuya: lo leen en 66.0, bajo tierra (el metro).', A(-8, -4)];
       return ['Busca tu ficha en el ARCHIVO (planta baja, segunda puerta del norte) y pulsa E.', A(-8, -4)];
     }
     if (!s.pieza12) {
@@ -382,6 +384,7 @@ export function crearSanatorio(escena, suelo) {
 
   function registrar(interaccion, ctx) {
     const { irA, inventario, director, juego, sustos, audio, estadoJuego } = ctx;
+    if (ctx.sabeNumero) sabeNumero = ctx.sabeNumero;
     const en = (k, c) => interaccion.agregar({ zona: Z, ...c, activo: () => pisoDe(ultimo.y) === k && (c.activo ? c.activo() : true) });
     const ultimo = { y: 0 };
     for (const [y,etiqueta,texto] of [
@@ -391,8 +394,10 @@ export function crearSanatorio(escena, suelo) {
     en(0, { pos: A(-19.2, 0), radio: 2.2, prioridad: 2, etiqueta: 'salir al patio', accion: () => { irA('cerro', 'patio'); ctx.mision?.evento('salio'); return null; } });
     en(0, { pos: A(-15, -4.6), radio: 2.2, etiqueta: 'tocar el timbre', accion: () => { audio.timbre(8); return 'Ding.\nArriba, alguien toca otro timbre. Dos veces.'; } });
     en(0, { pos: A(-8, -4.4), radio: 2.6, etiqueta: 'buscar tu ficha', accion: () => {
+      if (!s.ficha && !sabeNumero()) return 'Cientos de fichas, todas del abrigo verde. Todas con tu cara.\nSin el número no sé cuál es la mía.';
       s.ficha = true; director.registrarCanal('archivo');
       const v = juego.vueltas;
+      if (ctx.verFicha) { ctx.verFicha(v); return null; }   // la ficha, en papel (historia.js, papeles.js)
       return `FICHA 0317 · «EL DEL ABRIGO VERDE» · PIEZA 12, PISO 2\nObservaciones: «Recuerda a su madre. No corregir». Al pie: «Control continuo: canal 13.9».\nIngresos: ${v + 1}. Muertes registradas: ${v}${v === 0 ? ' (a lápiz: «todavía»)' : ''}.\nDiagnóstico: insiste en que es la primera vez. Sigue en su pieza.`;
     } });
     en(0, { pos: A(0, -4.2), radio: 2.6, etiqueta: 'mirar los abrigos', accion: () => 'Cientos de abrigos verdes. Cada uno con una etiqueta: un número de muerte.\nEl último está mojado. Es el tuyo.' });
@@ -430,6 +435,7 @@ export function crearSanatorio(escena, suelo) {
     ];
     MIRILLAS.forEach((m, i) => en(2, { pos: A(m.x, m.z), radio: 1.7, etiqueta: 'mirar por la mirilla', accion: () => { s.mirillas.add(i); return VISTAS[i % VISTAS.length](); } }));
     en(2, { pos: A(1.8, -7.6), radio: 2.4, etiqueta: 'mirar al que duerme', accion: () => {
+      if (!s.ficha) return 'Alguien duerme de espaldas, con un abrigo verde.\nNo sé si esta es mi pieza. Primero, mi ficha.';
       if (!s.pieza12) { s.pieza12 = true; if (ctx.mision?.evento('pieza12')) return null; }
       estadoJuego.susto(0.6); return 'Eres tú. Duermes con el abrigo puesto.\nCuando te acercas, abres los ojos al mismo tiempo.'; } });
     en(2, { pos: A(-15, -9.6), radio: 2.4, etiqueta: 'escuchar las cintas', accion: () => {

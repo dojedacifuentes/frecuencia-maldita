@@ -57,6 +57,14 @@ import { crearEscenas } from './escenas.js';
 import { crearConciencia } from './conciencia.js';
 import { crearAlguien } from './alguien.js';
 import { crearR9 } from './r9.js';
+import { crearHistoria } from './historia.js';
+import { crearPapeles } from './papeles.js';
+// el papel del cuaderno, las notas y la ficha (papel.css): letra a mano (Kalam, OFL) y a máquina (Special Elite, Apache 2.0)
+import '@fontsource/kalam/latin-400.css';
+import '@fontsource/kalam/latin-700.css';
+import '@fontsource/special-elite/latin-400.css';
+import './papel.css';
+import { resolverFinal } from './cuaderno.js';
 import { crearLlolleo } from './llolleo.js';
 
 pintarControles();
@@ -219,12 +227,20 @@ const teclas = new Set();
 addEventListener('keydown', (e) => {
   teclas.add(e.code);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
-  // el plano: Tab o Q lo abren y lo cierran (Esc también lo cierra); mientras está abierto, el juego se detiene
-  if ((e.code === 'Tab' || e.code === 'KeyQ' || e.code === 'KeyJ') && !e.repeat && juego.estado === 'jugando') { abrirPlano(!plano.abierto, e.code === 'KeyJ'); return; }
+  // el plano (Tab o Q) y el cuaderno (J) se abren por separado; Esc cierra el que esté abierto. Con uno abierto, el
+  // juego se detiene; desde uno se pasa al otro
+  if (juego.enPapel) return;   // un papel abierto (la nota, la ficha, la última hoja) espera una respuesta
+  if ((e.code === 'Tab' || e.code === 'KeyQ') && !e.repeat && juego.estado === 'jugando') { if (cuadernoAbierto) abrirCuaderno(false); abrirPlano(!plano.abierto); return; }
+  if (e.code === 'KeyJ' && !e.repeat && juego.estado === 'jugando') { if (plano.abierto) abrirPlano(false); abrirCuaderno(!cuadernoAbierto); return; }
   if (e.code === 'Escape' && plano.abierto) { abrirPlano(false); return; }
+  if (e.code === 'Escape' && cuadernoAbierto) { abrirCuaderno(false); return; }
+  // el cuaderno abierto: las flechas (o A / D; en el mando, LB / RB o la cruceta) pasan la hoja hacia el lado
+  if (cuadernoAbierto && ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'PageUp', 'PageDown'].includes(e.code)) {
+    historia.pagina(['ArrowLeft', 'KeyA', 'PageUp'].includes(e.code) ? -1 : 1); return;
+  }
   if (e.code === 'Enter' && cine?.activa) { cine.saltar(); audio.tecla(); return; }
   if (e.code === 'Enter' && tutorial.activo) { tutorial.terminar(); audio.tecla(); return; }
-  if (plano.abierto || juego.enLlamada) return;
+  if (plano.abierto || cuadernoAbierto || juego.enLlamada || juego.enPapel) return;
   if (e.code === 'KeyF' && juego.estado === 'jugando') {
     // sin batería y sin pilas, no enciende
     if (!jugador.estado.linternaOn && inventario.bateria <= 0 && !inventario.cambiarPilas()) {
@@ -253,20 +269,14 @@ addEventListener('mousemove', (e) => {
   // con el ratón capturado (clic en la imagen) o arrastrando con el botón apretado
   if (document.pointerLockElement === canvas || (e.buttons & 1)) { entrada.ratonX += e.movementX; entrada.ratonY += e.movementY; }
 });
-addEventListener('wheel', (e) => { if (juego.estado === 'jugando' && inventario.lleva.radio && !plano.abierto) juego.dial = Math.max(0, Math.min(108, juego.dial - Math.sign(e.deltaY) * 0.4)); });
+addEventListener('wheel', (e) => { if (juego.estado === 'jugando' && inventario.lleva.radio && !plano.abierto && !cuadernoAbierto) juego.dial = Math.max(0, Math.min(108, juego.dial - Math.sign(e.deltaY) * 0.4)); });
 function capturarRaton() { try { const r = canvas.requestPointerLock?.(); r?.catch?.(() => {}); } catch { /* el navegador no lo permite aquí */ } }
 canvas.addEventListener('click', () => { if (juego.estado === 'jugando') capturarRaton(); });
 
-function abrirPlano(v, alDiario = false) {
+function abrirPlano(v) {
   director.pausa(v);
-  // los recuerdos: cuántos van y cuál sigue (el portón R9 se abre con los tres)
-  const sigue = ['tu sombra en el muro frente a la plaza (71.3)', 'la pieza 12 del sanatorio, en el cerro', 'volver al baño donde despertaste'][Math.min(2, juego.halladas)];
-  const lista = ['Tu sombra, en el muro frente a la plaza del baño (radio en 71.3)', 'La pieza 12 del Sanatorio de la Pendiente, en el cerro (sal por la boca del muro este)', 'El baño donde despertaste: el muro de los urinarios']
-    .map((t, i) => `<div class="${i < juego.halladas ? 'viejo' : i === juego.halladas ? 'ahora' : ''}">${i < juego.halladas ? '✓' : i === juego.halladas ? '▸' : '·'} ${t}</div>`).join('');
-  const rec = `<div class="diario"><b class="aj-titulo">RECUERDOS ${juego.halladas}/3 · con los tres se abre el portón R9</b>${lista}${juego.porton ? '<div class="ahora">▸ El portón R9 está abierto: al norte, cruzando el canal por el puente.</div>' : ''}</div>`;
-  const libreta = `<div class="diario"><b class="aj-titulo">FRECUENCIAS ANOTADAS</b><div class="ahora">${emisoras.conocidas.length ? emisoras.conocidas.map((f) => f.toFixed(1)).join(' · ') : 'Ninguna todavía. Los números están escritos en la ciudad.'}</div>${(juego.perdidas || []).length ? `<div class="viejo" style="text-decoration:none">Llamadas perdidas: ${juego.perdidas.join(', ')}</div>` : ''}<div class="viejo" style="text-decoration:none">C (o LB + RB): apagar o encender la radio</div></div>`;
-  if (v) document.getElementById('inventario-pausa').innerHTML = rec + libreta + hud.diarioHtml() + inventario.listaPausa() + alguien.listaPausa();
-  if (v && alDiario) document.querySelector('#inventario-pausa .diario')?.scrollIntoView({ block: 'start' });
+  if (v) document.getElementById('inventario-pausa').innerHTML = inventario.listaPausa();   // lo que llevas
+  historia.pausa(v);
   if (!v) hud.recordarObjetivo(4);
   if (!v) document.activeElement?.blur?.();
   plano.abrir(v, jugador.estado, juego.zona);
@@ -274,6 +284,24 @@ function abrirPlano(v, alDiario = false) {
   audio.tecla();
   entrada.ratonX = 0; entrada.ratonY = 0;   // que la cámara no salte al cerrarlo
   if (!v) tutorial.planoCerrado();
+}
+
+// el cuaderno, aparte del plano (pedido del propietario, 01-12-2026): se abre con J, una página a la vez (historia.js,
+// cuaderno.js); mientras está abierto, el juego se detiene
+let cuadernoAbierto = false;
+function abrirCuaderno(v) {
+  if (v === cuadernoAbierto) return;
+  cuadernoAbierto = v;
+  director.pausa(v);
+  if (v) { document.getElementById('libreta-cuerpo').innerHTML = historia.html(); if (document.pointerLockElement) document.exitPointerLock?.(); }
+  document.getElementById('libreta').hidden = !v;
+  document.body.classList.toggle('leyendo', v);
+  historia.pausa(v);
+  if (v) historia.abrirPagina();
+  plano.mostrarMini(!v && ajustes.minimapa);
+  if (!v) { hud.recordarObjetivo(4); document.activeElement?.blur?.(); }
+  (audio.papel || audio.tecla)();
+  entrada.ratonX = 0; entrada.ratonY = 0;
 }
 
 function leerTeclas(dt) {
@@ -336,7 +364,8 @@ const estadoJuego = {
     if (juego.estado !== 'jugando') return;
     juego.estado = 'final'; juego.final = 0;
     // si contestó «sí» en el núcleo de R9, la reconstrucción sigue; si calló, deciden las pruebas (como siempre)
-    juego.desenlace = juego.eleccion === 'continuar' ? 'RECONSTRUCCIÓN' : director.desenlace(inventario.lleva.foto); director.final(); audio.golpe(1.0); registro.final(juego.desenlace);
+    // el final: «sí» → reconstrucción; callar → lo que escribió en la última hoja del cuaderno (cuaderno.js, resolverFinal)
+    juego.desenlace = resolverFinal(juego.eleccion, juego.ultimaHoja, director.desenlace(inventario.lleva.foto)); director.final(); audio.golpe(1.0); registro.final(juego.desenlace);
     if (juego.desenlace === 'RECONOCIMIENTO') juego.mensaje = true;   // deja un mensaje: la próxima vez, la voz de 94.3 es la suya
   },
 };
@@ -399,7 +428,7 @@ function accion() {
   }
 }
 
-registrarCosas({ interaccion, ciudad, siniestro, detalles, fiesta, plano, pistas, audio, juego, estadoJuego, orinar, inventario, puerta });
+registrarCosas({ interaccion, ciudad, siniestro, detalles, fiesta, plano, pistas, audio, juego, estadoJuego, orinar, inventario, puerta, avisar: (n, d) => historia?.evento(n, d), siguiente: () => historia?.siguiente() });
 lugares.registrar(interaccion, { audio, siniestro, inventario });
 
 // bajar al metro / subir a la calle: fundido a negro y aparecer al otro lado
@@ -442,7 +471,7 @@ function irA(zona, lado) {
 metro.registrar(interaccion, irA);
 interiores.registrar(interaccion, { audio, siniestro, plano, pistas, hud, estadoJuego, irA });
 cerro.registrar(interaccion, { irA, hud });
-sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) } });
+sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true, verFicha: (v) => historia?.verFicha(v) });
 manzanas.registrar(interaccion);
 for (const [k, nota] of [['juegos', 'juegos'], ['obra', 'obra gruesa'], ['autos', 'autos quemados']]) if (ciudad.sitios.cercadas[k]) plano.agregarLugar({ zona: 'ciudad', pos: ciudad.sitios.cercadas[k], nota });
 barrio.registrar(interaccion, { irA, audio, jugador: () => jugador.estado.pos });
@@ -461,7 +490,7 @@ function objetivoActual(pj, enBano) {
   if (juego.zona === 'cerro') return cerro.objetivo(pj, mision.paso >= 3);
   if (juego.zona === 'sanatorio') return sanatorio.objetivo(pj);
   if (juego.zona === 'r9') return r9.objetivo(pj);
-  if (interiores.tiene(juego.zona)) return interiores.objetivo(juego.zona);
+  if (interiores.tiene(juego.zona)) return historia.objetivoInterior?.(juego.zona) || interiores.objetivo(juego.zona);
   if (juego.zona === 'fiesta') return ['Cruza la pista hasta la puerta del norte, donde baila tu doble.', { x: ORIGEN.x, z: fiesta.zona.zNorte }];
   if (juego.zona === 'pasillos') return ['Corre por el pasillo hasta la luz del fondo. No te detengas.', { x: ORIGEN.x, z: fiesta.zona.zFin }];
   if (juego.porton) {
@@ -469,8 +498,11 @@ function objetivoActual(pj, enBano) {
     return [d === ciudad.sitios.porton.position ? 'El portón R9 se abrió: ve al norte (la marca roja del minimapa).'
       : 'El portón R9 se abrió. Está al otro lado del canal: cruza por el puente (la flecha te lleva).', d];
   }
-  if (juego.halladas >= 3) return ['Ve al portón R9, al norte (cruza el canal por el puente), y sintoniza el canal escrito en su letrero.', porElPuente(pj, ciudad.sitios.porton.position)];
   if (enBano && !juego.afuera && mision.paso !== 3) return ['Sal del baño: la puerta está a tu espalda.', ciudad.sitios.bano.puerta];
+  // lo que sigue en la lista del cuaderno (historia.js); si es la sombra de cerca, el baño o el portón, lo dicen mision.js y lo de abajo
+  const oh = historia.objetivo(pj);
+  if (oh) return oh;
+  if (juego.halladas >= 3) return ['Ve al portón R9, al norte (cruza el canal por el puente), y sintoniza el canal escrito en su letrero.', porElPuente(pj, ciudad.sitios.porton.position)];
   const om = mision.objetivo(pj, enBano);
   if (om) return om;
   const x = pistas.masCercana(pj);
@@ -480,7 +512,10 @@ function objetivoActual(pj, enBano) {
 }
 // la emisora de números: hacia dónde queda la mancha más cercana, desde donde estás
 function numeros() {
+  if (juego.zona === 'metro') return ['Cero tres cero uno. Cero tres cero dos. Carga.', 'Cero tres uno seis. Cero tres uno siete. Destino: sanatorio.'];
   if (juego.zona !== 'ciudad') return ['Norte. Norte.', 'No vuelvas.'];
+  const h = historia?.numeros(jugador.estado.pos);   // el rumbo a lo que sigue en la lista
+  if (h) return h;
   const x = pistas.masCercana(jugador.estado.pos);
   if (!x) return ['Norte. El portón.', 'Repito: norte.'];
   const d = pistas.desde(jugador.estado.pos, x.f.pos);
@@ -532,13 +567,14 @@ function despertar() {
   telefonos.reiniciar();
   calles.reiniciar();
   cerro.reiniciar(); sanatorio.reiniciar(); barrio.reiniciar(); sustos.limpiar();
-  juego.r9Hecho = false; juego.eleccion = null; r9.reiniciar();
+  juego.r9Hecho = false; juego.eleccion = null; juego.ultimaHoja = null; r9.reiniciar();
   juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 101.7; juego.halladas = 0; juego.porton = false; juego.portonEspera = 0; juego.pistaPorton = 0; juego.avisoApagada = false; juego.radioApagada = false;
   if (juego.motivo === 'final') juego.portonAutorizado = false;
   ciudad.sitios.porton.position.y = 3;
   for (const f of siniestro.frecuencias) f.hallada = false;
   siniestro.reiniciar(juego.vueltas);
   mision.reiniciar(juego.motivo);
+  historia?.reiniciar(juego.motivo); juego.avisoLista = null;
   // si te atraparon con los tres recuerdos, el portón sigue abierto (antes quedaba cerrado para siempre)
   if (juego.halladas >= 3 && juego.portonAutorizado) juego.porton = true;   // si ya te dejaron pasar, sigue abierto
   manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
@@ -556,6 +592,7 @@ function despertar() {
   audio.pulsos3();
   juego.estado = 'jugando';
   if (plano.abierto) abrirPlano(false);
+  if (cuadernoAbierto) abrirCuaderno(false);
   tutorial.terminar();
   director.reiniciar(juego.vueltas);
 }
@@ -579,7 +616,7 @@ function cuadro() {
   const dt = Math.min(0.05, reloj.getDelta());
   mando.actualizar(dt);
   tiempoJuego += dt;
-  if (!plano.abierto && !juego.enLlamada) actualizarTodo(dt, tiempoJuego);   // con el plano abierto o en una llamada, todo se detiene
+  if (!plano.abierto && !cuadernoAbierto && !juego.enLlamada && !juego.enPapel) actualizarTodo(dt, tiempoJuego);   // con el plano, el cuaderno o una llamada, todo se detiene
   dibujar(escena, camara, tiempoJuego);
 }
 
@@ -678,7 +715,7 @@ function actualizarTodo(dt, t) {
   vomito.actualizar(dt);
   mision.actualizar(dt, t, camara, tieneRadio);
   const latido = 0.22 + Math.pow(Math.max(0, Math.sin(t * 2.4)), 4) * 0.25;
-  faros.forEach((m, i) => { m.visible = juego.zona === 'ciudad' && !siniestro.frecuencias[i].hallada; m.material.opacity = latido; });
+  faros.forEach((m, i) => { m.visible = juego.zona === 'ciudad' && !siniestro.frecuencias[i].hallada && (i !== 0 || historia.permite('sombra')); m.material.opacity = latido; });
   faroPorton.visible = juego.zona === 'ciudad' && juego.porton; faroPorton.material.opacity = latido;   // arañas, cucarachas, polillas (sólo en la ciudad)
   // manchas al orinar: a los 10 segundos toman la forma de un hombre
   for (const m of manchas) {
@@ -689,7 +726,8 @@ function actualizarTodo(dt, t) {
   const cercaDe317 = Math.max(0, 1 - Math.abs(juego.dial - 31.7) / 6);
   const emisora = emisoras.actualizar(dt, tieneRadio ? (juego.radioApagada ? null : juego.dial) : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
     capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje,
-    pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO });
+    pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO, permiteSombra: historia.permite('sombra') });
+  historia.actualizar(dt, emisora, pj);   // tacha lo cumplido en el cuaderno y anota lo que se oye limpio
   registro.tick(dt, { capitulo: conciencia.capitulo(), objetivo: document.getElementById('obj-texto')?.textContent, emisora: emisora?.f,
     zona: juego.zona, evidencias: [...director.estado().pruebas, ...alguien.depurar.halladas.keys()] });
   let senal = null;
@@ -786,10 +824,13 @@ function actualizarTodo(dt, t) {
   if (juego.halladas >= 3 && !juego.porton && juego.estado === 'jugando' && juego.zona === 'ciudad') {
     const dP13 = pj.distanceTo(ciudad.sitios.porton.position);
     const radio13 = emisora?.f === 13.9 && emisora.claridad > 0.6 && dP13 < 24;
-    if (radio13) {
+    const listo = historia.permite('porton');   // con la lista del cuaderno completa
+    if (radio13 && !listo) {
+      if (juego.avisoLista !== historia.actual()) { juego.avisoLista = historia.actual(); hud.limpiar(); hud.decir('En 13.9, una voz amable: «Sujeto cero tres uno siete. Su lista no está completa.\nLo esperamos cuando termine».', 5); }
+    } else if (radio13) {
       juego.porton = true; juego.portonAutorizado = true; audio.sirena(); hud.limpiar();
       hud.decir('En 13.9, una voz amable: «Sujeto cero tres uno siete. Acceso autorizado. Bienvenido otra vez».\nEl portón se levanta.', 5);
-    } else if (dP13 < 30) {
+    } else if (dP13 < 30 && listo) {
       juego.portonEspera = (juego.portonEspera || 0) + dt;
       const n = juego.pistaPorton || 0, t = juego.portonEspera;
       if (juego.radioApagada && t > 8 && !juego.avisoApagada) { juego.avisoApagada = true; conciencia.pensar('La radio está apagada. Así no me van a oír.\n(C, o LB + RB: encenderla)', { id: 'porton:apagada', ya: true }); }
@@ -862,16 +903,21 @@ var conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, v
 telefonos.conectar({ conciencia });
 // «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
 const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces });
+// la historia principal, contada por el cuaderno del protagonista: qué se tacha, adónde ir, qué deja pasar (historia.js)
+const papeles = crearPapeles({ juego, audio });   // la nota, la ficha y la última hoja, con el juego detenido
+var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles });
+telefonos.conectar({ alTerminar: (k, como) => historia.evento('telefono', { k, como }) });
+mision.conectar({ permite: (q) => historia.permite(q) });
 // R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
 const r9 = crearR9({ escena, ciudad, sangre, escenas });
-r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien });
+r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien, ultimaHoja: () => historia.pedirUltimaHoja() });
 
 // ajustes de la pausa (volúmenes, sacudidas, distorsión, sustos, sangre, cuerpo) y registro de partida para las pruebas
 const registro = crearRegistro(juego);
 var comienzo = crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, alguien, velo: document.getElementById('velo') });
 comienzo.registrar(interaccion);
 var ecos = crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo: r9.grupo, alguien, registro });
-var guia = crearGuia({ juego, mision, hud, conciencia, jugador, cine });
+var guia = crearGuia({ juego, mision, hud, conciencia, jugador, cine, historia });
 hud.mantenerMientras(() => voces.hablando() && !voces.hablando('pensamiento'));   // el subtítulo dura lo que la voz (radio, finales, teléfono)
 var cine = crearCine({ camara, jugador, registro, ajustes, audio });   // var: el bucle puede consultarla antes de esta línea
 montarPanel(document.getElementById('ajustes-pausa'));
@@ -893,7 +939,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { historia, papeles, abrirCuaderno, estadoJuego, emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

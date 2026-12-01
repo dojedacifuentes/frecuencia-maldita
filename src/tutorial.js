@@ -1,6 +1,6 @@
 // Enseñar jugando (fase 6): ya no hay una caja con siete pasos. Una indicación mínima aparece abajo sólo cuando hace
 // falta y se va en cuanto el jugador lo hace: caminar (si no se mueve), mirar, la linterna (cuando está oscuro afuera),
-// la radio (cuando la tiene y no la ha tocado), el plano y el diario (al salir del baño). Los botones que se dibujan
+// la radio (cuando la tiene y no la ha tocado), el plano y el cuaderno (al salir del baño). Los botones que se dibujan
 // son los del último dispositivo usado (teclado o mando). Enter / Menú lo apaga todo.
 import { glifo, alCambiarDispositivo } from './mando.js';
 
@@ -9,7 +9,7 @@ const PISTAS = [
   { id: 'mirar', cuando: (s) => s.camino > 1.5 && s.t > 6, listo: (s) => s.giro > 0.8 || s.t > 16, txt: () => `<kbd>${glifo('mirar')}</kbd> mirar` },
   { id: 'radio', cuando: (s) => s.camino > 1.5 && s.tieneRadio && s.t > 9, listo: (s) => s.dial > 4, txt: () => `<kbd>${glifo('radio')}</kbd> radio` },
   { id: 'linterna', cuando: (s) => s.afuera && s.tAfuera > 4, listo: (s) => s.linterna, txt: () => `<kbd>${glifo('linterna')}</kbd> linterna` },
-  { id: 'plano', cuando: (s) => s.afuera && s.tAfuera > 14, listo: (s) => s.plano || s.tAfuera > 34, txt: () => `<kbd>${glifo('plano')}</kbd> plano · <kbd>${glifo('diario')}</kbd> diario` },
+  { id: 'plano', cuando: (s) => s.afuera && s.tAfuera > 14, listo: (s) => s.plano || s.tAfuera > 34, txt: () => `<kbd>${glifo('plano')}</kbd> plano · <kbd>${glifo('diario')}</kbd> cuaderno` },
   { id: 'correr', cuando: (s) => s.afuera && s.tAfuera > 40, listo: (s) => s.corrio || s.tAfuera > 52, txt: () => `<kbd>${glifo('correr')}</kbd> correr` },
 ];
 

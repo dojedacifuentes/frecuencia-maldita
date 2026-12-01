@@ -23,6 +23,9 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   const ry0 = m0.fija.rotation.y, n0 = new THREE.Vector3(Math.sin(ry0), 0, Math.cos(ry0)), t0 = new THREE.Vector3(Math.cos(ry0), 0, -Math.sin(ry0));
   const bano = ciudad.sitios.bano;
   const m = { paso: 1, fase: 'ir', t: 0, vomitarEn: 0, lamina: null, avisoDial: false, pulso: 0, anticipo: new Set() };
+  // lo que la historia del cuaderno deja pasar (historia.js): la sombra no habla, la columna no apunta y la mancha del
+  // baño no despierta mientras falte lo anterior en la lista
+  let permite = () => true;
   // un pulso de anomalía (violeta) de unos segundos
   const pulsar = (seg) => { m.pulso = Math.max(m.pulso, seg); };
   // la radio anticipa lo que va a pasar, con tu voz, unos segundos antes (una vez por vuelta)
@@ -112,7 +115,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
     return null;
   }
   // las frecuencias que también «enganchan» el dial
-  const extras = () => (m.paso === 1 ? [DIAL_SOMBRA] : []);
+  const extras = () => (m.paso === 1 && permite('sombra') ? [DIAL_SOMBRA] : []);
 
   // ---------- eventos que llegan del sanatorio y del baño
   function evento(nombre) {
@@ -130,7 +133,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   }
   // orinar: si es en el baño y toca el último recuerdo, esa mancha es la que despierta
   function orino(lamina) {
-    if (m.paso !== 3 || m.fase !== 'volver') return false;
+    if (m.paso !== 3 || m.fase !== 'volver' || !permite('bano')) return false;
     const p = jugador.estado.pos;
     if (Math.abs(p.x - bano.centro.x) > bano.W / 2 || Math.abs(p.z - bano.centro.z) > bano.D / 2) return false;
     m.fase = 'revela'; m.t = 0; m.lamina = lamina;
@@ -142,8 +145,9 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   function actualizar(dt, t, camara, tieneRadio) {
     prepararSombra();
     const pj = jugador.estado.pos;
+    cartel.visible = m.paso > 1 || permite('sombra');   // el 71.3 con sangre aparece cuando la lista llega a la sombra
     // la columna de luz
-    const destino = juego.zona === 'ciudad' && !juego.porton ? (m.paso === 2 ? ciudad.sitios.bocaCerro : m.paso === 3 && m.fase === 'volver' ? bano.centro : null) : null;
+    const destino = juego.zona === 'ciudad' && !juego.porton && permite('columna') ? (m.paso === 2 ? ciudad.sitios.bocaCerro : m.paso === 3 && m.fase === 'volver' ? bano.centro : null) : null;
     columna.visible = !!destino;
     if (destino) { columna.position.set(destino.x, 23, destino.z); columna.material.opacity = 0.22 + Math.pow(Math.max(0, Math.sin(t * 2.4)), 4) * 0.25; }
 
@@ -151,7 +155,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
     // la radio que anticipa: frente a la puerta de la pieza 12, y al volver al baño
     if (juego.zona === 'sanatorio' && m.paso === 2 && !m.pieza12 && pj.y > 7.5 && Math.hypot(pj.x - SO.x, pj.z - (SO.z - 2)) < 6.5)
       anticipar('pieza12', '«Vas a abrir la puerta del 12.\nAdentro vas a abrir los ojos».');
-    if (juego.zona === 'ciudad' && m.paso === 3 && m.fase === 'volver' && Math.hypot(pj.x - bano.puerta.x, pj.z - bano.puerta.z) < 15)
+    if (juego.zona === 'ciudad' && m.paso === 3 && m.fase === 'volver' && permite('bano') && Math.hypot(pj.x - bano.puerta.x, pj.z - bano.puerta.z) < 15)
       anticipar('bano', '«Vas a volver al mismo muro.\nSiempre vuelves al mismo muro».');
     if (m.hallazgoEn > 0) { m.hallazgoEn -= dt; if (m.hallazgoEn <= 0) estadoJuego.hallazgo('Eres tú, en la pieza 12: abres los ojos al mismo tiempo.\nLas paredes empiezan a sangrar. Afuera, en el pasillo, algo se levanta.'); }
     // vomitar al salir del sanatorio (un segundo después de llegar al patio)
@@ -168,7 +172,10 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
       if (!sombra) m0.fija.visible = true;   // sin el modelo 3D queda la mancha de siempre
       matSombra.opacity += ((cerca || m.fase === 'revela' ? 0.86 : 0) - matSombra.opacity) * Math.min(1, dt * 2);
       marco.visible = matSombra.opacity > 0.02;
-      if (m.fase === 'ir' && d < 11) { m.fase = 'sombra'; hud.limpiar(); hud.decir(`Arriba, escrito con algo oscuro: ${DIAL_SOMBRA}.\nNo es pintura. Huele a fierro.`, 4); audio.susurro(1.2); }
+      if (m.fase === 'ir' && d < 11) {
+        if (permite('sombra')) { m.fase = 'sombra'; hud.limpiar(); hud.decir(`Arriba, escrito con algo oscuro: ${DIAL_SOMBRA}.\nNo es pintura. Huele a fierro.`, 4); audio.susurro(1.2); }
+        else if (!m.vioSombra) { m.vioSombra = true; hud.limpiar(); hud.decir('Mi sombra está pegada al muro. Me copia.\nComo si estuviera aprendiendo.', 4); }
+      }
       if (m.fase !== 'revela') {
         // te copia: misma pose, tu posición proyectada en el muro (con un poco de retraso)
         const H = jugador.figura?.huesos, S = sombra?.huesos;
@@ -221,5 +228,5 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   }
 
   ocultarOtras();
-  return { get anomalia() { return (m.pulso > 0 ? 0.3 : 0) + (m.fase === 'revela' ? 0.33 : 0); }, reiniciar, objetivo, evento, orino, actualizar, extras, get paso() { return m.paso; }, get fase() { return m.fase; }, depurar: m, cartel };
+  return { conectar: (o) => { permite = o.permite || permite; }, get anomalia() { return (m.pulso > 0 ? 0.3 : 0) + (m.fase === 'revela' ? 0.33 : 0); }, reiniciar, objetivo, evento, orino, actualizar, extras, get paso() { return m.paso; }, get fase() { return m.fase; }, depurar: m, cartel };
 }

@@ -189,3 +189,11 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
 #llamada button { text-align: left; background: none; border: 1px solid rgba(236, 226, 204, .25); color: inherit; font: inherit;
   font-size: clamp(12px, 1.1vw, 16px); padding: 6px 10px; cursor: pointer; }
 #llamada button:hover, #llamada button:focus-visible { border-color: #c8483c; outline: none; background: rgba(200, 72, 60, .12); }
+
+#aviso-cuaderno { position: absolute; left: 2.4%; bottom: 20%; max-width: 40%; z-index: 6; padding: 4px 10px; color: #efe5cc;
+  font-family: Georgia, serif; font-style: italic; font-size: clamp(12px, 1.1vw, 16px); text-shadow: 0 0 4px #000, 1px 1px 0 #000;
+  transition: opacity .5s; }
+#aviso-cuaderno.fuera { opacity: 0; }
+#aviso-cuaderno .cu-lapiz { font-style: normal; color: #d8b26a; }
+#aviso-cuaderno .cu-tachado { text-decoration: line-through; text-decoration-color: rgba(239, 229, 204, .8); }
+#aviso-cuaderno kbd { font-style: normal; }

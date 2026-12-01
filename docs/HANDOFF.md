@@ -623,3 +623,33 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
   14.35 se asienta en 13.9 y abre; soltar en 77.6 se asienta en 77.3); captura del letrero; misión, captura, radio y
   mando simulado; `npm test` pasa 4 de 4.
 - **Voces:** el propietario decidió seguir sólo con subtítulos por ahora. No se graba nada en HeyGen.
+
+## El cuaderno del protagonista y la historia completa (Claude Code, PC 1, 01-12-2026) · docs/PLAN_CUADERNO.md
+**Qué se hizo**
+- **La historia principal es la lista del cuaderno.** Pasa por todos los lugares optativos y de relato (ver el plan
+  y la biblia, sección 3b).
+- **El cuaderno se abre con J**, aparte del plano (Tab). Se lee de a una página, que se pasa hacia el lado.
+- **Los finales los decide la última hoja.**
+
+**Archivos**
+- `src/cuaderno.js`: la lista (LINEAS), las hojas sueltas, `resolverFinal` y el HTML de las páginas, la nota, la ficha y
+  la última hoja. No toca el DOM; lo prueba `tests/cuaderno.test.js`.
+- `src/historia.js`:
+  - qué se cumple, adónde lleva cada línea y qué piensa si se pierde;
+  - qué deja pasar: la sombra, la columna, la mancha del baño y el portón;
+  - los enganches a los lugares, el metro (66.0), la nota, la ficha y la última hoja.
+- `src/papeles.js`: los papeles que se leen con el juego detenido (`juego.enPapel`).
+- `src/papel.css`: el diseño del papel. Letras Kalam (OFL) y Special Elite (Apache 2.0), de `@fontsource` con versión
+  fija; suman unos 97 KB.
+- `mision.js`, `sanatorio.js` y `r9.js` reciben lo que la historia deja pasar (`permite`, `sabeNumero`, `ultimaHoja`).
+- Los teléfonos avisan cuando una llamada termina.
+
+**Probado** en Chrome sin interfaz:
+- las tomas `r1`, `r2`, `r3`, `finales`, `papel`, `paginas`, `porton_pistas` y el mando simulado (`probar_f6.mjs`);
+- `npm test`: 9 de 9.
+
+La toma vieja `mision` ya no sirve: la sombra ahora espera a la casa. La reemplazan `r1`, `r2` y `r3`.
+
+**Pendiente**
+- Revisar en un juego real cuánto alarga la partida.
+- Las iniciales del reloj son «R. M.», borrosas.

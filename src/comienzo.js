@@ -108,7 +108,7 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
   }
   // mirarse al espejo: un pensamiento corto según cómo está
   function registrar(interaccion) {
-    interaccion.agregar({ zona: 'ciudad', pos: { x: cuaderno.position.x, z: cuaderno.position.z }, radio: 1.2, activo: () => cuaderno.visible, etiqueta: 'mirar el cuaderno', accion: () => { conciencia.pensar('El cuaderno de Kumon.\nLo dejé en Llolleo. Alguien lo trajo antes que yo.', { id: 'obj:cuaderno', ya: true }); return null; } });
+    interaccion.agregar({ zona: 'ciudad', pos: { x: cuaderno.position.x, z: cuaderno.position.z }, radio: 1.2, activo: () => cuaderno.visible, etiqueta: 'mirar el cuaderno', accion: () => { conciencia.pensar('El cuaderno del niño. Igual al del Kumon.\nAlguien lo trajo hasta aquí antes que yo.', { id: 'obj:cuaderno', ya: true }); return null; } });
     interaccion.agregar({ zona: 'ciudad', pos: { x: cartel.position.x - 0.5, z: cartel.position.z }, radio: 1.2, activo: () => cartel.visible, etiqueta: 'mirar el cartel', accion: () => { conciencia.pensar('El mismo cartel de Los Aromos.\nPegado del lado de adentro, para que lo vea al despertar.', { id: 'obj:cartel', ya: true }); return null; } });
     interaccion.agregar({ zona: 'ciudad', pos: { x: xE - 1.1, z: zM }, radio: 1.9, prioridad: 2, activo: () => vaho.visible || vacio.visible, etiqueta: 'mirarte', accion: () => {
       if (vacio.visible) conciencia.pensar('Ya no me refleja.\nAlguien escribió en el vidrio desde adentro.', { id: 'espejo:vacio', ya: true });

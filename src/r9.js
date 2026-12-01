@@ -194,15 +194,16 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   ];
 
   function abrir() { est.abierta = true; puertaFondo.visible = false; const i = col.indexOf(choquePuerta); if (i >= 0) col.splice(i, 1); }
-  function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien }) {
+  function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien, ultimaHoja }) {
     audioR9 = audio; const ctx_conciencia = conciencia;
+    est.listo = () => est.decision === 'si' || !ultimaHoja || !!juego.ultimaHoja;   // después de callar, primero la última hoja
     const en = (c) => interaccion.agregar({ zona: Z, radio: 2.4, ...c });
     en({ pos: A(0, -2), etiqueta: 'mirar la cinta', accion: () => 'Bajo las sábanas hay hombres sin terminar.\nUno tiene la boca. Otro, las manos. Ninguno los ojos.' });
     en({ pos: A(3.2, -2), etiqueta: 'mirar los abrigos', accion: () => `Abrigos verdes, cada uno con un número: 0301, 0302…\nEl último que cuelga dice 03${String(17 + (juego.vueltas || 0)).padStart(2, '0')}.` });
     en({ pos: A(2.6, -21), etiqueta: 'mirar la maqueta', accion: () => 'Es la ciudad. El casco, el canal, la plaza del ojo.\nEn el baño hay una figurita con abrigo verde. Parpadea.\nLa maqueta del sanatorio era una copia de esta. O al revés.' });
     en({ pos: A(0, -38), etiqueta: 'mirar los monitores', accion: () => {
       const h = alguien?.depurar.halladas || new Map();
-      const vistos = [['tel', 'contesta el teléfono de la plaza'], ['cartel', 'mira un cartel dos veces'], ['cuaderno', 'recoge un cuaderno de niño'], ['libro', 'lee un libro de pasajeros'], ['laguna', 'se agacha frente a una laguna']].filter(([k]) => h.has(k)).map(([, t]) => t);
+      const vistos = [['cuaderno', 'recoge un cuaderno de niño'], ['feria', 'pregunta por un reloj en la feria'], ['cine', 'firma su admisión en una película'], ['nichos', 'lee su propia lápida'], ['metro', 'mira un tren de carga'], ['radio', 'pone una cinta con su voz']].filter(([k]) => h.has(k)).map(([, t]) => t);
       return vistos.length ? `En los monitores, un hombre con tu abrigo ${vistos.slice(0, 3).join(', ')}.\nLo hiciste tú esta noche. La fecha de las grabaciones es de hace años.`
         : 'En los monitores, un hombre con tu abrigo sale de un baño.\nLuego otro. Luego otro. La fecha de cada grabación es distinta.';
     } });
@@ -220,11 +221,12 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     const callar = () => {
       est.decision = 'no'; juego.eleccion = 'callar'; abrir(); pintarNucleo(conciencia?.estadoCuerpo ?? 0, 'SIN RESPUESTA'); audio.silencioAnomalo?.(true); setTimeout(() => audio.silencioAnomalo?.(false), 2500);
       conciencia?.pensar('Es la primera vez en toda la noche que no hay nada sonando.\nSe oye mi corazón. Es mío. Creo.', { id: 'r9:callar', ya: true });
+      ultimaHoja?.();   // el cuaderno, en la última hoja (historia.js)
       return 'No contestas. La radio espera. Nadie había esperado tanto.\nSe abre la puerta del fondo, como si no supiera qué hacer.';
     };
     est.callar = () => { if (!est.decision) { const r = callar(); hud?.limpiar(); hud?.decir(r, 5); } };
     en({ pos: A(0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'apagar la radio y callar', accion: () => { juego.radioApagada = true; return callar(); } });
-    en({ pos: A(0, -77), radio: 2.2, prioridad: 2, activo: () => est.abierta, etiqueta: 'cruzar la puerta del fondo', accion: () => { irA('fiesta', 'pasillo'); return null; } });
+    en({ pos: A(0, -77), radio: 2.2, prioridad: 2, activo: () => est.abierta && est.listo(), etiqueta: 'cruzar la puerta del fondo', accion: () => { irA('fiesta', 'pasillo'); return null; } });
   }
 
   function reiniciar() {
@@ -233,6 +235,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   }
   function objetivo(pj) {
     const z = pj.z - RO.z;
+    if (est.abierta && est.listo && !est.listo()) return ['Abriste el cuaderno en la última hoja. Escribe (o arranca la lista).', null];
     if (est.abierta) return ['Cruza la puerta del fondo del núcleo (E). Después, corre.', A(0, -77)];
     if (z > -46) return ['Atraviesa la fábrica R9 hasta el núcleo, al fondo. Mira lo que quieras: aquí nada te persigue.', A(0, -44)];
     if (z > -61.4) return ['Los baños tapan el fondo. El 0317, el vacío, no tiene pared: entra en él y sigue.', A(7.2, -60.5)];
