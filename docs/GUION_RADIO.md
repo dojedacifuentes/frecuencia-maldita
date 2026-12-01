@@ -104,9 +104,14 @@ todos; el teléfono es **para él**.
 | **6 · El núcleo** | Dos botones: «sí» o callar. | **Contestar es transmitir:** con la radio en 13.9, mantener el botón para decir «sí». **Callar es apagar la radio.** Los dos botones actuales se quedan, por accesibilidad. |
 | **Final 03:18** | Panel final. | Si alguna vez transmitiste en el micrófono del estudio 31.7, en la próxima vuelta 94.3 eres tú. |
 
-**Cuidado con lo que pasó con el portón:** toda condición nueva debe tener una salida clara. El objetivo dice qué
-falta, la guía da una pista concreta a los 75 s y, si a los 150 s sigue trabado, la puerta se abre igual con un texto
-del tipo «La señal llegó sola».
+**El portón nunca se abre solo** (decisión del propietario, 30-11-2026). Si el jugador pasa un rato frente a él sin
+lograrlo, las pistas se van haciendo más claras:
+1. a los 20 s, el protagonista piensa que el número del letrero es un canal;
+2. a los 45 s, 94.3 dice «trece nueve» y la frecuencia queda anotada (aparece su marca en el dial);
+3. a los 75 s, piensa que tiene que dejar la aguja sobre la marca roja nueva;
+4. a los 110 s, una instrucción directa con los controles.
+
+Si la radio está apagada, lo dice antes. «MANTENCIÓN · CANAL 13.9» está pintado con spray rojo junto al portón.
 
 ### 1.8 · Qué se toca en el código
 

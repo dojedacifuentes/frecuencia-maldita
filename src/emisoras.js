@@ -123,12 +123,13 @@ export function crearEmisoras(audio, voces) {
   // dial: la frecuencia; -1 sin radio; null apagada
   function actualizar(dt, dial, c) {
     if (dial == null || dial < 0) { callar(); return null; }
-    const f = FRECUENCIAS.find((x) => Math.abs(x - dial) < 0.45) ?? null;
+    const f = FRECUENCIAS.find((x) => Math.abs(x - dial) < 0.55) ?? null;
     if (f !== actual) { actual = f; t = 99; k = 0; frase = ''; claridadAntes = 0; voces?.callarRadio(); caja.hidden = f == null; audio.voz(f == null ? 0 : 1); }
     if (f == null) return null;
     const s = senal(f, c);
-    const afinado = Math.max(0, 1 - Math.abs(dial - f) / 0.45);
-    const claridad = s * (afinado > 0.85 ? 1 : afinado);
+    // afinada de sobra a menos de 0,2; desde ahí se ensucia hasta perderse a 0,55
+    const afinado = Math.max(0, Math.min(1, 1 - (Math.abs(dial - f) - 0.2) / 0.35));
+    const claridad = s * afinado;
     audio.voz(0.25 + 0.75 * claridad);
     nombre.textContent = `FM ${f.toFixed(1)} · ${conocidas.has(f) ? NOMBRES[f] : '?'}`;
     // 31.7 en la calle te delata: la sombra te encuentra antes
