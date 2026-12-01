@@ -59,8 +59,8 @@ function lienzo() { const c = document.createElement('canvas'); c.width = S; c.h
 export function crearPlano({ ciudad, siniestro, fiesta }) {
   const sit = ciudad.sitios;
   // ---------------- la ciudad
-  const B = ciudad.llolleo ? 112 : LADO / 2 + 6;
-  const origen=ciudad.llolleo?{x:-46,z:22}:{x:0,z:0};
+  const B = LADO / 2 + 6;   // el casco entero, centrado
+  const origen = { x: 0, z: 0 };
   const vistaCiudad = { aPx: (x, z) => [(x-origen.x+B) / (2 * B) * S, (z-origen.z+B) / (2 * B) * S], k: S / (2 * B) };
   const baseCiudad = lienzo();
   {
@@ -134,9 +134,9 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
       texto(g, 'CANAL', aPx(-30, 0)[0], (ay + by) / 2, { tam: 12, negrita: true });
       texto(g, 'PUENTE', (px0 + px1) / 2 + 34, (ay + by) / 2, { tam: 11 });
     }
-    // el muro del borde: sólo al norte y al este (al oeste y al sur la ciudad sigue en Llolleo)
+    // el muro del borde, por los cuatro lados (la expansión de Llolleo se quitó el 30-11-2026)
     const [x0, y0] = aPx(-LADO / 2, -LADO / 2), [x1, y1] = aPx(LADO / 2, LADO / 2);
-    g.strokeStyle = TINTA; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = TINTA; g.lineWidth = 4; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
     // impreso
     const [ps, pys] = aPx(sit.plazaSur.x, sit.plazaSur.z), [pc, pyc] = aPx(sit.plazaCentro.x, sit.plazaCentro.z);
     texto(g, 'PLAZA DEL BAÑO', ps, pys - lado * 0.36, { tam: 10 });
@@ -147,19 +147,7 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
     const [rx, ry] = aPx(sit.porton.position.x, sit.porton.position.z);
     g.fillStyle = TINTA; g.fillRect(rx - 2.5 * k, ry - 4, 5 * k, 8);
     texto(g, 'FÁBRICA R9', rx, ry + 14, { tam: 12, negrita: true });
-    if(ciudad.llolleo){
-      for(const v of [...ciudad.llolleo.vias,{ancho:5,puntos:ciudad.llolleo.anillo}]){
-        g.strokeStyle='rgba(75,68,51,.65)';g.lineWidth=(v.ancho+1.5)*k;g.lineJoin='round';g.beginPath();
-        v.puntos.forEach(([x,z],i)=>{const [px,py]=aPx(x,z);i?g.lineTo(px,py):g.moveTo(px,py);});g.stroke();
-        g.strokeStyle='#dbd0b0';g.lineWidth=v.ancho*k;g.stroke();
-      }
-      for(const e of ciudad.llolleo.edificios){const [px,py]=aPx(e.x,e.z);g.fillStyle='rgba(65,63,48,.4)';g.fillRect(px-e.w*k/2,py-e.d*k/2,e.w*k,e.d*k);}
-      const [ex,ey]=aPx(-88,27);g.strokeStyle=TINTA;g.lineWidth=1.5;g.beginPath();g.arc(ex,ey,12.5*k,0,Math.PI*2);g.stroke();
-      g.beginPath();for(let i=0;i<=10;i++){const a=i*Math.PI/5,r=(i%2?3.4:8.6)*k,x=ex+Math.sin(a)*r,y=ey+Math.cos(a)*r;i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
-      for(const [x,z,rx,rz] of [[-126,78,6,5],[-113,85,5,3],[-135,70,4,3]]){const [px,py]=aPx(x,z);g.fillStyle='rgba(52,84,78,.5)';g.beginPath();g.ellipse(px,py,rx*k,rz*k,0,0,Math.PI*2);g.fill();}
-      for(const h of ciudad.llolleo.hitos){if(['plaza','providencia'].includes(h.id))continue;const [px,py]=aPx(h.x,h.z);texto(g,h.nombre,px,py+(h.id==='estrella'?0:13),{tam:h.id==='estrella'?10:9,negrita:h.id==='estrella'});}
-      const [cx,cy]=aPx(55,-11);texto(g,'CERRO LA VIUDA',cx-4,cy-20,{tam:10});
-    }
+    { const [cx, cy] = aPx(55, -11); texto(g, 'CERRO LA VIUDA', cx - 4, cy - 20, { tam: 10 }); }
     texto(g, 'LLOLLEO · PLANO DE UNA LOCALIDAD QUE RECUERDA', S / 2, S - 14, { tam: 12, negrita: true });
     texto(g, 'N', S - 30, 30, { tam: 18, negrita: true });
     g.strokeStyle = TINTA; g.lineWidth = 2;

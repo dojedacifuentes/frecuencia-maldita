@@ -42,7 +42,6 @@ L = [
  ("n02", "Fue visto por última vez entrando a los baños de la plaza sur, a las 03:17.", 0, "101.7", "rutina", None, 2),
  ("n03", "Corrección: los desaparecidos con abrigo verde son dos. O tres. La cifra cambia con cada llamado.", 2, "101.7, capítulo ≥2", "rutina ante lo imposible", None, 2),
  ("n04", "Último momento: el hombre del abrigo verde fue visto a la misma hora en el baño, en el cerro y en la estación.", 4, "101.7, capítulo ≥4", "rutina ante lo imposible", None, 2),
- ("t01", "telefono:estrella", 2, "pista del teléfono en Plaza La Estrella", "doméstica, cariñosa, ausente", None, 0),
  # lote 2
  ("q01", "Es mi sombra. Se mueve un poco tarde.", 1, "la sombra aparece en el muro", "extrañeza", 0, 1),
  ("q02", "Esa voz es la mía.\nYo no he dicho eso.", 1, "la radio 71.3 habla con su voz", "desconcierto", 1, 1),
@@ -53,7 +52,6 @@ L = [
  ("q07", "Están celebrando algo.\nCreo que celebran que estoy terminado.", 5, "llega a la fiesta", "lucidez amarga", 5, 1),
  ("q08", "Esa foto es de hace un minuto.\nYo estaba ahí y no vi a nadie sacarla.", 3, "ve su foto en el muro de los juegos", "inquietud", 2, 1),
  ("q09", "Después de vomitar el mundo queda más quieto. Un rato.", 3, "después del vómito con sangre", "silencio, alivio", 4, 1),
- ("q10", "Conozco esa voz. No sé de quién es.\nSé que la quise.", 2, "contesta el teléfono de La Estrella", "nostalgia", 1, 1),
  ("q11", "Cientos de abrigos verdes con número.\nEl mío también tiene uno.", 5, "R9, sala 1", "lucidez", 5, 1),
  ("q12", "Me late todo. Hasta los dientes.", 3, "después de una persecución", "agotamiento", 3, 2),
  ("s01", "radio:71.3:pieza12", 1, "la sombra deja de copiarlo: la radio, con su voz", "inquietante, cercana", None, 0),

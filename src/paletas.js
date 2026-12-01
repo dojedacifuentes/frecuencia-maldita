@@ -67,14 +67,9 @@ const R9_Z = -300;
 
 // en la ciudad: cerca de estos lugares manda otra paleta (radio en metros; la transición dura media radio; peso)
 const LUGARES = [
-  { zona: 'plaza', x: -88, z: 27, r: 34 },                 // Plaza La Estrella
   { zona: 'plaza', x: 0, z: 0, r: 16 },                    // plaza central del casco
   { zona: 'plaza', x: 0, z: 44, r: 12, peso: 0.6 },        // plaza del baño
   { zona: 'plaza', x: -22, z: 22, r: 14 },                 // sitio eriazo
-  { zona: 'r9', x: -110, z: -19, r: 30, peso: 0.45 },      // ex estación: óxido y fierro
-  { zona: 'humedal', x: -94, z: -33, r: 26 },              // estero El Sauce
-  { zona: 'humedal', x: -124, z: 78, r: 36 },              // Ojos de Mar
-  { zona: 'humedal', x: -66, z: 87, r: 26 },               // mirador del Maipo
   { zona: 'quimico', x: 11, z: 22, r: 11 },                // el pasaje
   { zona: 'r9', x: 0, z: -58, r: 22, peso: 0.5 },          // el portón R9
 ];

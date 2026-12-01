@@ -428,9 +428,9 @@ export function crearAudio() {
   //   mar: oleaje grave desde el poniente · agua: el estero y las lagunas, borboteo · cables: zumbido de 50 Hz de
   //   tendidos y transformadores (la ex estación, el portón R9) · fluorescente: el tubo que parpadea en los locales
   const LUGARES_SONIDO = {
-    agua: [[-94, -33, 26], [-124, 78, 34], [-66, 87, 18]],
-    cables: [[-108, -15, 22], [0, -58, 18], [-70, -15, 14]],
-    fluorescente: [[-22, 52, 9], [-79, 20, 10], [22, 30, 8]],
+    agua: [[-40, -33, 22], [0, -33, 22], [40, -33, 22]],   // el canal del casco (antes: el estero y las lagunas del oeste)
+    cables: [[0, -58, 18]],
+    fluorescente: [[-22, 52, 9], [22, 30, 8]],
   };
   let llo = null;
   function lechosLlolleo(pos, enCiudad) {
