@@ -157,7 +157,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
     // vomitar al salir del sanatorio (un segundo después de llegar al patio)
     if (m.vomitarEn > 0 && juego.zona === 'cerro' && juego.estado === 'jugando') {
       m.vomitarEn -= dt;
-      if (m.vomitarEn <= 0) { vomito.empezar(jugador); dano.subir(); hud.limpiar(); hud.decir('Afuera. El aire frío.\nEl cuerpo no aguanta.', 3.2); }
+      if (m.vomitarEn <= 0) { vomito.empezar(jugador); dano.subir(); hud.limpiar(); hud.decir('Afuera. El aire frío.\nSe te dobla el cuerpo antes de que lo decidas.', 3.2); }
     }
 
     if (juego.zona !== 'ciudad') return;
@@ -168,7 +168,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
       if (!sombra) m0.fija.visible = true;   // sin el modelo 3D queda la mancha de siempre
       matSombra.opacity += ((cerca || m.fase === 'revela' ? 0.86 : 0) - matSombra.opacity) * Math.min(1, dt * 2);
       marco.visible = matSombra.opacity > 0.02;
-      if (m.fase === 'ir' && d < 11) { m.fase = 'sombra'; hud.limpiar(); hud.decir(`Tu sombra está en el muro. Se mueve contigo.\nArriba, con sangre: ${DIAL_SOMBRA}.`, 4); audio.susurro(1.2); }
+      if (m.fase === 'ir' && d < 11) { m.fase = 'sombra'; hud.limpiar(); hud.decir(`Arriba, escrito con algo oscuro: ${DIAL_SOMBRA}.\nNo es pintura. Huele a fierro.`, 4); audio.susurro(1.2); }
       if (m.fase !== 'revela') {
         // te copia: misma pose, tu posición proyectada en el muro (con un poco de retraso)
         const H = jugador.figura?.huesos, S = sombra?.huesos;

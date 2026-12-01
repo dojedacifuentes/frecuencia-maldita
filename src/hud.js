@@ -45,7 +45,7 @@ export function crearHud(audio) {
     dial.hidden = barras.hidden = !tieneRadio;
     dial.classList.toggle('tenue', !radioViva); barras.classList.toggle('tenue', !radioViva);
     reloj.textContent = tiempo % 1 < 0.6 ? '03:17' : '03 17';
-    dialValor.textContent = muerta ? '317 Hz' : `FM ${frecuencia.toFixed(1).padStart(4, '0')}`;
+    dialValor.textContent = frecuencia < 0 ? 'APAGADA' : muerta ? '317 Hz' : `FM ${frecuencia.toFixed(1).padStart(4, '0')}`;
     dial.classList.toggle('muerta', muerta);
     dial.style.setProperty('--p', `${Math.max(0, Math.min(100, (frecuencia / 108) * 100))}%`);
     // los recuerdos: sólo se ven un momento cuando cambian

@@ -58,9 +58,10 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
       if (lleva.radio) return null;
       radio.visible = false;
       // la meta, dicha al tomar la radio (la primera vez de la partida)
-      const meta = juego.metaDicha ? '' : '\nLa radio se enciende sola, en 94.3: «Recuerda tres veces y se abre el portón.\nTu sombra, el sanatorio del cerro, este baño».';
+      const meta = juego.metaDicha ? '' : '\nEstá encendida en 101.7. Un locutor: «…tres veces, dicen. La sombra, el sanatorio del cerro, el baño. Y el portón se abre».';
       juego.metaDicha = true;
-      return inventario.dar('radio') + meta;
+      juego.dial = 101.7;
+      return inventario.dar('radio') + '\nEn la tapa, grabado con un clavo: 31.7. Está tibia, como si alguien la hubiera tenido en la mano hasta recién.' + meta;
     }});
 
   // las tres manchas: con la radio en 31.7 se escuchan (y cuentan); sin ella, no suenan
@@ -172,7 +173,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     activo: () => !juego.porton, etiqueta: 'empujar el portón',
     accion: () => {
       audio.golpe(0.4);
-      if (juego.halladas >= 3) { juego.porton = true; audio.rechinar?.(); return 'La cadena cede sola. El portón se levanta.\nDetrás, la música.'; }
+      if (juego.halladas >= 3) return 'Cerrado con cadena. Detrás, música.\nEn el letrero: FÁBRICA R9 · MANTENCIÓN · CANAL 13.9.';
       const faltan = 3 - juego.halladas;
       const cual = ['tu sombra en el muro frente a la plaza', 'la pieza 12 del sanatorio, en el cerro', 'volver al baño donde despertaste'][Math.min(2, juego.halladas)];
       return `Cerrado con cadena. Detrás suena música.\nSe abre con tres recuerdos. Te falta${faltan === 1 ? '' : 'n'} ${faltan}: ahora, ${cual}.`;

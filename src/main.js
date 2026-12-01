@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { equiparBano } from './ambiente.js';
 import { crearRender, textura } from './ps1.js';
-import { crearCiudad } from './ciudad.js';
+import { crearCiudad, CANAL } from './ciudad.js';
 import { crearJugador } from './jugador.js';
 import { cargarCuerpo } from './cuerpo.js';
 import { crearRatas } from './ratas.js';
@@ -41,7 +41,7 @@ import { crearInteriores, INTERIORES } from './interiores.js';
 import { crearDirector } from './director-terror.js';
 import { crearSuelo } from './alturas.js';
 import { crearCerro } from './cerro.js';
-import { crearSanatorio } from './sanatorio.js';
+import { crearSanatorio, SO } from './sanatorio.js';
 import { crearBarrio } from './barrio.js';
 import { crearSustos } from './sustos.js';
 import { crearManzanas } from './manzanas.js';
@@ -138,8 +138,10 @@ plano.agregarLugar({ zona: 'ciudad', pos: puerta.pos, nota: 'puerta con candado'
 plano.agregarLugar({ zona: 'ciudad', pos: ciudad.sitios.bocaCerro, nota: 'cerro y sanatorio' });
 plano.agregarLugar({ zona: 'ciudad', pos: ciudad.sitios.poblacion, nota: 'población' });
 const rarezas = crearRarezas({ escena, ciudad, camara, audio, hud, interaccion, plano, pistas, leerJuego: () => juego });
-const telefonos = crearTelefonos({ escena, ciudad, siniestro, audio, hud, interaccion, inventario, plano, pistas,
-  estadoJuego: { susto: (v) => estadoJuego.susto(v) }, leerJuego: () => juego });
+const telefonos = crearTelefonos({ escena, ciudad, siniestro, audio, hud, interaccion, plano, estadoJuego: { susto: (v) => estadoJuego.susto(v) }, leerJuego: () => juego, emisoras });
+// dónde se oye bien cada emisora (emisoras.js, senal)
+var LUGARES_RADIO = { bano: ciudad.sitios.bano.centro, porton: ciudad.sitios.porton.position, canalZ: (CANAL.z0 + CANAL.z1) / 2,
+  cabinas: telefonos.depurar.cabinas.map((c) => c.pos), pieza12: { x: SO.x + 1.8, z: SO.z - 7.6 }, sombra: siniestro.frecuencias[0].pos };
 const calles = crearCalles({ escena, ciudad, camara, audio, hud, interaccion, inventario, estadoJuego: { susto: (v) => estadoJuego.susto(v) } });
 const bichos = crearBichos({ escena, ciudad, camara, audio });
 // paredes que ya venían sangrando: algunas de la ciudad y del sanatorio
@@ -192,7 +194,9 @@ function ponerMarca(destino, pj, t) {
 }
 const faroPorton = columnaDeLuz(ciudad.sitios.porton.position.x, ciudad.sitios.porton.position.z + 2, 0xdfe8ff);
 siniestro.frecuencias.forEach((f, i) => plano.revelar(i));
-hud.marcasDial([...FRECUENCIAS, DIAL_SOMBRA]);
+hud.marcasDial([]);   // sólo las frecuencias anotadas aparecen en el dial (emisoras.alAnotar)
+emisoras.alAnotar((f) => { hud.marcasDial(emisoras.conocidas); audio.pulsos3?.(); });
+{ const decirOriginal = hud.decir; hud.decir = (t, s) => { emisoras.anotarDesdeTexto(t); return decirOriginal(t, s); }; }   // un número leído queda anotado
 let tutorialVisto = false;   // una vez por partida
 const primerasVisitas = new Set();   // cinemáticas de llegada ya vistas (cerro, fiesta)
 
@@ -220,7 +224,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape' && plano.abierto) { abrirPlano(false); return; }
   if (e.code === 'Enter' && cine?.activa) { cine.saltar(); audio.tecla(); return; }
   if (e.code === 'Enter' && tutorial.activo) { tutorial.terminar(); audio.tecla(); return; }
-  if (plano.abierto) return;
+  if (plano.abierto || juego.enLlamada) return;
   if (e.code === 'KeyF' && juego.estado === 'jugando') {
     // sin batería y sin pilas, no enciende
     if (!jugador.estado.linternaOn && inventario.bateria <= 0 && !inventario.cambiarPilas()) {
@@ -229,6 +233,10 @@ addEventListener('keydown', (e) => {
     audio.tecla();
   }
   if (e.code === 'KeyE' && juego.estado === 'jugando') accion();
+  if (e.code === 'KeyC' && !e.repeat && juego.estado === 'jugando' && inventario.lleva.radio) {
+    juego.radioApagada = !juego.radioApagada; audio.tecla();
+    hud.limpiar(); hud.decir(juego.radioApagada ? 'Apagas la radio. El silencio pesa.' : 'Enciendes la radio.', 1.8);
+  }
 });
 addEventListener('keyup', (e) => teclas.delete(e.code));
 // silencio: la tecla M apaga el sonido, y se calla solo si la pestaña no está a la vista
@@ -256,7 +264,8 @@ function abrirPlano(v, alDiario = false) {
   const lista = ['Tu sombra, en el muro frente a la plaza del baño (radio en 71.3)', 'La pieza 12 del Sanatorio de la Pendiente, en el cerro (sal por la boca del muro este)', 'El baño donde despertaste: el muro de los urinarios']
     .map((t, i) => `<div class="${i < juego.halladas ? 'viejo' : i === juego.halladas ? 'ahora' : ''}">${i < juego.halladas ? '✓' : i === juego.halladas ? '▸' : '·'} ${t}</div>`).join('');
   const rec = `<div class="diario"><b class="aj-titulo">RECUERDOS ${juego.halladas}/3 · con los tres se abre el portón R9</b>${lista}${juego.porton ? '<div class="ahora">▸ El portón R9 está abierto: al norte, cruzando el canal por el puente.</div>' : ''}</div>`;
-  if (v) document.getElementById('inventario-pausa').innerHTML = rec + hud.diarioHtml() + inventario.listaPausa() + alguien.listaPausa();
+  const libreta = `<div class="diario"><b class="aj-titulo">FRECUENCIAS ANOTADAS</b><div class="ahora">${emisoras.conocidas.length ? emisoras.conocidas.map((f) => f.toFixed(1)).join(' · ') : 'Ninguna todavía. Los números están escritos en la ciudad.'}</div>${(juego.perdidas || []).length ? `<div class="viejo" style="text-decoration:none">Llamadas perdidas: ${juego.perdidas.join(', ')}</div>` : ''}<div class="viejo" style="text-decoration:none">C (o LB + RB): apagar o encender la radio</div></div>`;
+  if (v) document.getElementById('inventario-pausa').innerHTML = rec + libreta + hud.diarioHtml() + inventario.listaPausa() + alguien.listaPausa();
   if (v && alDiario) document.querySelector('#inventario-pausa .diario')?.scrollIntoView({ block: 'start' });
   if (!v) hud.recordarObjetivo(4);
   if (!v) document.activeElement?.blur?.();
@@ -276,11 +285,16 @@ function leerTeclas(dt) {
   entrada.correr = k('ShiftLeft') || k('ShiftRight');
   entrada.centrar = k('KeyR');
   if (!inventario.lleva.radio) return;
-  if (k('KeyZ')) juego.dial = Math.max(0, juego.dial - dt * 9);
-  if (k('KeyX')) juego.dial = Math.min(108, juego.dial + dt * 9);
+  if (juego.radioApagada) return;
+  // cerca de una emisora el dial se mueve despacio, para poder afinar; lejos, rápido
+  const cercaDeAlgo = FRECUENCIAS.some((x) => Math.abs(x - juego.dial) < 0.9);
+  const vel = cercaDeAlgo ? 1.6 : 9;
+  if (k('KeyZ')) juego.dial = Math.max(0, juego.dial - dt * vel);
+  if (k('KeyX')) juego.dial = Math.min(108, juego.dial + dt * vel);
   if (!k('KeyZ') && !k('KeyX')) {
-    const f = [...FRECUENCIAS, ...mision.extras()].find((x) => Math.abs(x - juego.dial) < 0.6);
-    if (f !== undefined) juego.dial += (f - juego.dial) * Math.min(1, dt * 5);
+    // la aguja se asienta sola sólo en las frecuencias que ya anotaste, y sólo si ya estás muy cerca
+    const f = emisoras.conocidas.find((x) => Math.abs(x - juego.dial) < 0.2);
+    if (f !== undefined) juego.dial += (f - juego.dial) * Math.min(1, dt * 4);
   }
 }
 
@@ -316,7 +330,7 @@ const estadoJuego = {
     audio.pulsos3();
     hud.limpiar();
     hud.decir(`${texto}\n(${juego.halladas}/3)`, 5);
-    if (juego.halladas >= 3) { juego.porton = true; audio.sirena(); hud.decir('Se oyó un portón al norte.\nLa música viene de ahí.', 5); }
+    if (juego.halladas >= 3) { audio.sirena(); hud.decir('Se oyó un portón al norte.\nEn su letrero hay un canal escrito.', 5); }
   },
   salida() {
     if (juego.estado !== 'jugando') return;
@@ -455,6 +469,7 @@ function objetivoActual(pj, enBano) {
     return [d === ciudad.sitios.porton.position ? 'El portón R9 se abrió: ve al norte (la marca roja del minimapa).'
       : 'El portón R9 se abrió. Está al otro lado del canal: cruza por el puente (la flecha te lleva).', d];
   }
+  if (juego.halladas >= 3) return ['Ve al portón R9, al norte (cruza el canal por el puente), y sintoniza el canal escrito en su letrero.', porElPuente(pj, ciudad.sitios.porton.position)];
   if (enBano && !juego.afuera && mision.paso !== 3) return ['Sal del baño: la puerta está a tu espalda.', ciudad.sitios.bano.puerta];
   const om = mision.objetivo(pj, enBano);
   if (om) return om;
@@ -518,13 +533,15 @@ function despertar() {
   calles.reiniciar();
   cerro.reiniciar(); sanatorio.reiniciar(); barrio.reiniciar(); sustos.limpiar();
   juego.r9Hecho = false; juego.eleccion = null; r9.reiniciar();
-  juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 87.9; juego.halladas = 0; juego.porton = false;
+  juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 101.7; juego.halladas = 0; juego.porton = false; juego.portonEspera = 0; juego.radioApagada = false;
+  if (juego.motivo === 'final') juego.portonAutorizado = false;
   ciudad.sitios.porton.position.y = 3;
   for (const f of siniestro.frecuencias) f.hallada = false;
   siniestro.reiniciar(juego.vueltas);
   mision.reiniciar(juego.motivo);
   // si te atraparon con los tres recuerdos, el portón sigue abierto (antes quedaba cerrado para siempre)
-  if (juego.halladas >= 3) juego.porton = true; manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
+  if (juego.halladas >= 3 && juego.portonAutorizado) juego.porton = true;   // si ya te dejaron pasar, sigue abierto
+  manzanas.reiniciar(); vomito.limpiar(); escenas.reiniciar(); casasPareadas.barajar(juego.vueltas);
   if (juego.motivo !== 'captura') alguien.reiniciar();
   if (juego.motivo === 'captura') registro.muerte();
   const motivoDesp = juego.motivo;
@@ -562,7 +579,7 @@ function cuadro() {
   const dt = Math.min(0.05, reloj.getDelta());
   mando.actualizar(dt);
   tiempoJuego += dt;
-  if (!plano.abierto) actualizarTodo(dt, tiempoJuego);   // con el plano abierto, todo se detiene
+  if (!plano.abierto && !juego.enLlamada) actualizarTodo(dt, tiempoJuego);   // con el plano abierto o en una llamada, todo se detiene
   dibujar(escena, camara, tiempoJuego);
 }
 
@@ -640,7 +657,7 @@ function actualizarTodo(dt, t) {
     peligro = c.peligro; nieblaExtra = c.niebla || 0;
     audio.setFiesta(0, 200);
   } else if (juego.zona === 'r9') {
-    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces, foto: inventario.lleva.foto }).peligro;
+    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces, foto: inventario.lleva.foto, radioApagada: !!juego.radioApagada }).peligro;
     audio.setFiesta(0.12, 260);   // la música de la fiesta, apagada, a través de los muros
   } else if (juego.zona === 'sanatorio') {
     peligro = sanatorio.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas).peligro;
@@ -670,8 +687,9 @@ function actualizarTodo(dt, t) {
   }
 
   const cercaDe317 = Math.max(0, 1 - Math.abs(juego.dial - 31.7) / 6);
-  const emisora = emisoras.actualizar(dt, tieneRadio ? juego.dial : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
-    capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje });
+  const emisora = emisoras.actualizar(dt, tieneRadio ? (juego.radioApagada ? null : juego.dial) : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
+    capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje,
+    pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO });
   registro.tick(dt, { capitulo: conciencia.capitulo(), objetivo: document.getElementById('obj-texto')?.textContent, emisora: emisora?.f,
     zona: juego.zona, evidencias: [...director.estado().pruebas, ...alguien.depurar.halladas.keys()] });
   let senal = null;
@@ -765,7 +783,16 @@ function actualizarTodo(dt, t) {
 
   // el portón: con los tres recuerdos se abre y lleva a la fiesta. Se revisa siempre: si hay tres, está abierto
   // (antes, si te atrapaban con los tres, quedaba cerrado y decía «faltan 0»)
-  if (juego.halladas >= 3 && !juego.porton && juego.estado === 'jugando') juego.porton = true;
+  // se abre al sintonizar 13.9 frente a él (o, si pasan 150 s con los tres recuerdos, la señal llega sola)
+  if (juego.halladas >= 3 && !juego.porton && juego.estado === 'jugando' && juego.zona === 'ciudad') {
+    juego.portonEspera = (juego.portonEspera || 0) + dt;
+    const dP13 = pj.distanceTo(ciudad.sitios.porton.position);
+    const radio13 = emisora?.f === 13.9 && emisora.claridad > 0.6 && dP13 < 24;
+    if (radio13 || juego.portonEspera > 150) {
+      juego.porton = true; juego.portonAutorizado = true; audio.sirena(); hud.limpiar();
+      hud.decir(radio13 ? 'En 13.9, una voz amable: «Sujeto cero tres uno siete. Acceso autorizado. Bienvenido otra vez».\nEl portón se levanta.' : 'La señal llegó sola. El portón se levanta.\nNadie te autorizó. O todos.', 5);
+    }
+  }
   const velo = document.getElementById('velo');
   if (juego.porton && juego.estado === 'jugando' && juego.zona === 'ciudad') {
     const p = ciudad.sitios.porton;
@@ -791,7 +818,7 @@ function actualizarTodo(dt, t) {
     post.uDestello.value = Math.min(1, juego.final / 2);
     if (juego.final > 2 && juego.final - dt <= 2) {
       hud.limpiar();
-      const finales = {'RECONSTRUCCIÓN':'No era un baño. Era una sala de nacimiento.\nOtra copia despierta a las 03:17. Casi igual.', 'RECONOCIMIENTO':'La foto no es un recuerdo. Es un molde.\nLe dejo un mensaje al siguiente: «No les digas lo que recuerdas».', 'RECHAZO DEL PROTOCOLO':'No necesito recordar quién fui para decidir quién soy.\nNo contesto. Quiero que pase un minuto.'};
+      const finales = {'RECONSTRUCCIÓN':'No era un baño. Era una sala de nacimiento.\nMañana otro va a despertar con la ropa mojada. Va a pensar que los pelos del desagüe son suyos.', 'RECONOCIMIENTO':'La foto no es un recuerdo. Es un molde.\nLe dejo algo al que viene, en 94.3: «No les digas lo que recuerdas. Y no te comas el pan: está duro».', 'RECHAZO DEL PROTOCOLO':'«Recuerda que soy tu criatura», le dijo el monstruo a su creador. Yo no se lo voy a decir a nadie.\nNo contesto. No sé quién fui. Quiero que pase un minuto.'};
       hud.decir(finales[juego.desenlace], 4); voces.decir('final:' + juego.desenlace, { forzar: true });
     }
     if (juego.final > 9) {
@@ -802,7 +829,7 @@ function actualizarTodo(dt, t) {
         panel.style.cssText = 'position:absolute;inset:0;z-index:9;background:#090b0a;color:#c9c2ae;display:grid;place-content:center;text-align:center;font-family:monospace;padding:2em';
         const titulo = document.createElement('h1'); titulo.textContent = '03:18';
         const texto = document.createElement('p'); texto.textContent = 'R9 · TRANSMISIÓN INTERRUMPIDA / SUJETO NO LOCALIZADO';
-        const marcas = document.createElement('p'); marcas.style.cssText = 'font-family:Georgia,serif;font-style:italic;opacity:.8'; marcas.textContent = 'Las marcas siguen ahí. El reloj dice 03:18. Nadie sabe si eso es salir.';
+        const marcas = document.createElement('p'); marcas.style.cssText = 'font-family:Georgia,serif;font-style:italic;opacity:.8'; marcas.textContent = 'Suena un teléfono. Contestas antes que ella: «Sí». Las marcas siguen ahí. El reloj dice 03:18. Nadie sabe si eso es salir.';
         texto.after?.(marcas);
         const boton = document.createElement('button'); boton.textContent = 'Volver al inicio'; boton.onclick = () => location.reload();
         panel.append(titulo, texto, marcas, boton); document.getElementById('marco').append(panel); setTimeout(() => boton.focus(), 50);
@@ -813,7 +840,7 @@ function actualizarTodo(dt, t) {
   }
 
   audio.setOyente(camara);
-  hud.actualizar(dt, t, juego.dial, juego.modo317, juego.halladas, tieneRadio);
+  hud.actualizar(dt, t, juego.radioApagada ? -1 : juego.dial, juego.modo317, juego.halladas, tieneRadio);
   plano.actualizar(jugador.estado, juego.zona, juego.porton, destino, { objetivo: breve(objTexto || ''), halladas: juego.halladas });
   interaccion.actualizar(jugador.estado, juego.zona, juego.estado === 'jugando');
   tutorial.actualizar(dt, { pos: jugador.estado.pos, yaw: jugador.estado.yawCam, linterna: jugador.estado.linternaOn,
@@ -825,7 +852,8 @@ const casasPareadas = crearFachadas(escena, ciudad);   // las caras del casco pi
 // escenas de terror de la fase 4: la calle que regresa, la foto donde ya estás, huellas en el sanatorio, la ciudad al revés
 const escenas = crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, juego, mision, interaccion, estadoJuego, sustos });
 // la conciencia: capítulos, pensamientos y el cuerpo que se deteriora con la historia (conciencia.js)
-const conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director, voces });
+var conciencia = crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director, voces });
+telefonos.conectar({ conciencia });
 // «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
 const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces });
 // R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
@@ -859,7 +887,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

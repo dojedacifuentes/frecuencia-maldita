@@ -1,105 +1,160 @@
-// Las emisoras: además de la estática y de 31.7 (la frecuencia muerta), en el dial hay voces. Una guía, otra lee
-// noticias de ayer sobre el hombre del abrigo verde y otra dicta números: hacia dónde queda la mancha más cercana.
-// Las frases salen escritas bajo el dial; el sonido es un murmullo de voz entre la estática.
-export const FRECUENCIAS = [13.9, 31.7, 66.0, 77.3, 94.3, 101.7];
+// La radio en el centro (docs/GUION_RADIO.md, 30-11-2026). Tres preguntas: ¿qué frecuencia?, ¿desde dónde?, ¿qué significa?
+//   · Señal según el lugar: cada emisora tiene fuentes (un punto y un alcance). Lejos, sólo estática y palabras sueltas.
+//   · Afinar: la frase llega tapada («No l▒s d▒gas…») y se limpia al afinar fino y con buena señal. La voz grabada sólo
+//     suena cuando la frase está limpia.
+//   · Libreta: las frecuencias se descubren en el mundo (la tapa de la radio, un afiche, la ficha, una cabina, la sangre) o
+//     al oírlas limpias por primera vez. Sólo las conocidas se marcan en el dial y atraen la aguja.
+//   · Riesgo: 31.7 en la calle atrae a la sombra. La radio se puede apagar (C, o LB + RB en el mando).
+export const FRECUENCIAS = [13.9, 31.7, 66.0, 71.3, 77.3, 94.3, 101.7];
+export const NOMBRES = { 13.9: 'R9 · MANTENCIÓN', 31.7: 'LA FRECUENCIA MUERTA', 66.0: 'NÚMEROS', 71.3: 'TU SOMBRA', 77.3: 'ECO', 94.3: 'LA VOZ', 101.7: 'NOTICIAS' };
 
-const GUIA = [
-  'Si me oyes, despertaste otra vez en el baño.',
-  'Tu sombra te espera en el muro frente a la plaza. La frecuencia está escrita arriba: sintonízala.',
-  'Cuando la radio te diga dónde, ve. Aunque sea al cerro. Aunque sea al sanatorio.',
-  'Tres recuerdos abren el portón de la fábrica R9, al norte. El último está donde despertaste.',
-  'Las viejas que miran la pared saben qué recuerdo te falta. Tócales el hombro.',
-  'El charco de la plaza central también sabe. Mírate en él.',
-  'Si algo te sigue, alúmbralo con la linterna.',
-  'En 66.0 alguien cuenta las cuadras. En 101.7 hablan de ti.',
-];
-const NOTICIAS = [
-  'Noticias de ayer. Sigue desaparecido el hombre del abrigo verde.',
-  'Fue visto por última vez entrando a los baños de la plaza sur, a las 03:17.',
-  'La fábrica R9 cerró hace treinta años. Los vecinos dicen que la fiesta nunca terminó.',
-  'Se recomienda no tocar a las mujeres que miran la pared.',
-  'El servicio meteorológico anuncia niebla. Para siempre.',
-  'Si usted es el hombre del abrigo verde: su familia ya no lo espera.',
-];
-// las noticias cambian con la historia: un desaparecido → cifras que no cuadran → visto en dos lugares a la vez
-const NOTICIAS_LUEGO = {
-  2: ['Corrección: los desaparecidos con abrigo verde son dos. O tres. La cifra cambia con cada llamado.',
-    'Una vecina de Los Aromos dice que lo esperó a cenar. Puso dos platos. Nadie llegó. O llegó otro.'],
-  3: ['El Sanatorio de la Pendiente desmiente tener pacientes. Sin embargo, su lavandería sigue funcionando.',
-    'Se pide a quien despierte en un baño público que no suba al cerro sin compañía.'],
-  4: ['Último momento: el hombre del abrigo verde fue visto a la misma hora en el baño, en el cerro y en la estación.',
-    'Las autoridades recuerdan que la ciudad tiene una sola salida. No informan cuál.'],
-  5: ['Noticias de mañana. No hay noticias de mañana.', 'Se celebra en la fábrica R9 una nueva inauguración. Asisten todos. Nadie tiene cara.'],
+// ------------------------------------------------------------------ el guion (líneas por capítulo; ver GUION_RADIO.md)
+const NOTICIAS = {
+  0: ['…y en el sector de la plaza sur se mantiene la niebla. Seguimos sin noticias del hombre del abrigo verde, desaparecido anoche.',
+    'Se le vio por última vez entrando a los baños públicos. Si alguien lo ve, por favor, que no lo despierte.',
+    'Son las tres diecisiete. Repetimos: las tres diecisiete.'],
+  1: ['Vecinos reportan una sombra pegada al muro frente a la plaza del baño. La municipalidad informa que no es una sombra.',
+    'Se recuerda a la comunidad no sintonizar frecuencias escritas en los muros.'],
+  2: ['Vecinos de la feria reportan a un hombre con abrigo verde sentado frente a las radios, desde las tres diecisiete. No se ha movido. Sonríe.',
+    'El Sanatorio de la Pendiente desmiente tener pacientes. Sin embargo, su lavandería sigue funcionando.'],
+  3: ['Corrección: los desaparecidos con abrigo verde son dos. O tres. La cifra cambia cada vez que alguien llama.',
+    'Se pide a quien despierte en un baño público que no suba solo al cerro.'],
+  4: ['Último momento: el hombre del abrigo verde fue visto a la misma hora en el baño, en el cerro y en el canal.',
+    'La fábrica R9 anuncia una nueva inauguración. Están todos invitados. Nadie tiene que traer la cara.'],
+  5: ['No hay noticias de mañana.', 'Son las tres diecisiete.'],
 };
-// 13.9: la voz institucional (R9). Precisa, clínica. Lo trata como un sujeto.
 const R9 = {
-  0: ['Sujeto 0317 activo. Despertar dentro de lo previsto.', 'Diríjase al muro. La sombra contiene el primer dato.'],
-  1: ['Sujeto 0317. Continúe el procedimiento.', 'La reacción gástrica ante la propia imagen es esperable.'],
-  2: ['La aparición de recuerdos incompatibles constituye una incidencia prevista.', 'Sujeto: diríjase al sanatorio. La pieza 12 debe ser observada.'],
-  3: ['Complete la observación de la pieza 12. Lea su ficha. Anote lo que vea.', 'El deterioro corporal no invalida la reconstrucción.'],
-  4: ['Tercer recuerdo pendiente. Regrese al punto de origen.', 'El sujeto tiende a confundir el baño con un refugio. No lo es.'],
-  5: ['Bienvenido a la línea de producción. Su lugar ya está preparado.', 'Toda fotografía es un molde. Entréguela.'],
+  0: ['Sujeto cero tres uno siete activo. Despertar dentro de lo previsto.', 'Lo estamos escuchando con claridad. Gracias por sintonizarnos.'],
+  1: ['Sujeto cero tres uno siete. Continúe el procedimiento.', 'La reacción gástrica ante la propia imagen es esperable.'],
+  2: ['Su ritmo cardíaco es de ciento doce. Es esperable. Le sugerimos subir al segundo piso.',
+    'Considere la siguiente hipótesis, sujeto: un genio muy poderoso y astuto ha empleado toda su industria en engañarlo. Puede dejar de considerarla. Es correcta.'],
+  3: ['Su admisión está vigente. La pieza doce lo espera.', 'El deterioro corporal no invalida la reconstrucción.'],
+  4: ['Tercer registro completo. Gracias por su colaboración, sujeto. El portón norte lo espera. El canal está indicado en el letrero.'],
+  5: ['Bienvenido otra vez. Su lugar ya está preparado.', 'Toda fotografía es un molde. Entréguela.'],
 };
-// 94.3: la voz disidente (quizá una copia anterior). A veces guía; a veces contradice a 13.9. Nunca se sabe qué quiere.
-const DISIDENTE = {
+const ANTERIOR = {
   0: ['Si me oyes, despertaste otra vez en el baño.', 'No les digas lo que recuerdas. Ni siquiera a la radio.'],
-  1: ['Tu sombra te espera en el muro frente a la plaza. La frecuencia está escrita arriba.', 'Lo que la sombra diga, ya lo dijiste tú. Otra vez.'],
-  2: ['Antes del cerro, camina por Llolleo. Alguien te esperaba a cenar. Mira lo que dejaron.',
-    'Hay una puerta que no lleva a ninguna parte. Crúzala, aunque te dé miedo.'],
-  3: ['No entres otra vez en esa habitación. O entra, pero no le creas lo que veas.', 'Si lees la ficha, la ficha te lee a ti.'],
-  4: ['No necesitas encontrar al original. Nunca hubo uno.', 'Guarda la foto. Es lo único que no fabricaron ellos.'],
-  5: ['No es un molde. Es una prueba. No la entregues.', 'Cuando llegues al final, no contestes.'],
+  1: ['¿Me oyes? No te muevas tanto, se corta. … Bien. Tu sombra ya te dijo adónde ir: el cerro. Sales por la boca del muro este, al final de la calle grande.',
+    'No te detengas a mirar a las viejas de la pared. Sí, saben cosas. No, no te van a gustar. Yo me detuve.'],
+  2: ['En el sanatorio hay una ficha con tu nombre. Abajo dice un número. Ese número es de ellos.',
+    'Cuando estés en el segundo piso, pon treinta y uno siete. Sigue la respiración. Es la tuya.'],
+  3: ['Lo viste, ¿no? Tranquilo. Yo también vomité la primera vez. Y la segunda.',
+    'Si quieres oír lo que ya hiciste esta noche, pon siete siete tres. No te va a gustar.',
+    'Vuelve al baño. Allá empieza y allá se cierra. Siempre.'],
+  4: ['El portón tiene un número escrito. Sintonízalo y te abren. No te alegres.', 'Guarda la foto. Es lo único que no fabricaron ellos.'],
+  5: ['No es un molde. Es una prueba. No la entregues.', 'Cuando te pregunten, apaga la radio. Callar también es una respuesta. Es la única que no esperan.'],
 };
+const PASILLO = ['¡Izquierda! No, sigue derecho. ¡Sigue!', 'No mires atrás. Ya sabes lo que hay atrás.', 'Ahí, la luz. Llegué hasta ahí. Más allá no sé.'];
+const MUERTA = ['(estática; debajo, una respiración lenta, de alguien que duerme)', '(alguien se da vuelta en una cama)', '(una tos. Después, nada. Después, otra vez la respiración)'];
+
+// ------------------------------------------------------------------ utilidades
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// plena cerca de la fuente (hasta ~40 % del alcance) y cae después, hasta cero en el borde
+const cerca = (d, r) => Math.min(1, Math.max(0, 1 - d / r) * 1.7);
+function tapar(texto, claridad, semilla) {
+  if (claridad >= 0.85) return texto;
+  let s = semilla;
+  const azar = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const q = Math.min(0.9, (0.85 - claridad) * 1.25);
+  return [...texto].map((ch) => (/[a-záéíóúñü0-9]/i.test(ch) && azar() < q ? '▒' : ch)).join('');
+}
 
 export function crearEmisoras(audio, voces) {
   const caja = document.getElementById('emisora');
   const nombre = caja.querySelector('.em-nombre'), linea = caja.querySelector('.em-linea');
-  // numeros(): frases calculadas en el momento (hacia dónde queda la mancha más cercana)
-  const ESTACIONES = [
-    { f: 13.9, nombre: 'CANAL DE MANTENIMIENTO', lineas: (c) => [
-      'R9. Protocolo de nacimiento. Sujeto 0317.',
-      ...(R9[c.capitulo ?? 0] || R9[0]),
-      'Registro '+String((c.vueltas||0)+1).padStart(3,'0')+': memoria reconstruida.',
-      'Las manchas son recuerdos, no llaves.',
-      'Si encuentra una puerta sin edificio, crúcela. Anote la discontinuidad.',
-    ] },
-    { f: 77.3, nombre: 'ECO', lineas: (c) => [
-      ...(c.eco ? ['«' + c.eco.replace(/\n/g, ' ') + '»', 'Eso lo pensaste antes. La otra vez también.'] : ['Todavía no has pensado nada que valga la pena repetir.']),
-      'El último registro contiene '+(c.pasos||0)+' pasos.',
-      'Ha recuperado '+(c.halladas||0)+' de tres recuerdos.',
-      'Si la voz de 94.3 le promete una salida, pregunte quién está hablando.',
-      'La siguiente copia ya ha empezado a soñar.',
-    ] },
-    { f: 66.0, nombre: 'NÚMEROS', lineas: (c) => c.numeros() },
-    { f: 94.3, nombre: 'LA VOZ', lineas: (c) => [...(c.mensaje ? ['Soy yo. El de la vuelta anterior. Te dejé dicho que no les dijeras nada.'] : []), ...(DISIDENTE[c.capitulo ?? 0] || []), ...GUIA.slice(2),
-      ...(c.vueltas > 0 ? ['No confíes en la voz de 77.3. No recuerda tu primera muerte.'] : []), ...(c.muertes > 1 ? ['Ya moriste ' + c.muertes + ' veces. Yo también. Por eso sé el camino.'] : [])] },
-    { f: 101.7, nombre: 'NOTICIAS DE AYER', lineas: (c) => [...Object.entries(NOTICIAS_LUEGO).filter(([k]) => (c.capitulo ?? 0) >= +k).flatMap(([, l]) => l).reverse(), ...NOTICIAS] },
-  ];
-  let actual = null, k = 0, t = 0;
+  const conocidas = new Set();
+  const oyentes = new Set();
+  let actual = null, k = 0, t = 99, frase = '', claridadAntes = 0;
 
-  function actualizar(dt, dial, contexto) {
-    const est = ESTACIONES.find((e) => Math.abs(e.f - dial) < 0.45) || null;
-    if (est !== actual) {
-      actual = est; t = 99; k = 0; voces?.callarRadio();
-      caja.hidden = !est;
-      audio.voz(est ? 1 : 0);
-      if (est) nombre.textContent = `FM ${est.f.toFixed(1)} · ${est.nombre}`;
-    }
-    if (!est) return null;
-    t += dt;
-    if (t > 5.5 && !voces?.hablando()) {   // no cambia de frase mientras habla una voz grabada (la radio o él)
-      t = 0;
-      const ls = est.lineas(contexto);
-      linea.textContent = ls[k % ls.length];
-      voces?.decir(linea.textContent);
-      if(est.f===13.9 && k>=2) contexto.registrar?.('archivo');
-      if(est.f===77.3 && k>=2) contexto.registrar?.('eco');
-      k++;
-    }
-    return est;
+  function anotar(f, como) {
+    f = +(+f).toFixed(1);
+    if (!FRECUENCIAS.includes(f) || conocidas.has(f)) return false;
+    conocidas.add(f); oyentes.forEach((cb) => cb(f, como));
+    return true;
+  }
+  // cualquier texto del juego que diga una frecuencia conocida la anota (la tapa de la radio, un afiche, la ficha…)
+  function anotarDesdeTexto(texto) {
+    for (const m of String(texto).matchAll(/\b(\d{2,3}[.,]\d)\b/g)) anotar(m[1].replace(',', '.'), 'texto');
   }
 
-  function callar() { if (actual) { actual = null; caja.hidden = true; audio.voz(0); voces?.callarRadio(); } }
+  // fuerza de la señal (0..1) de cada emisora, según el lugar
+  function senal(f, c) {
+    const pj = c.pj, z = c.zona, L = c.lugares;
+    switch (f) {
+      case 101.7: return z === 'ciudad' ? 1 : 0.6;
+      case 31.7:
+        if (z === 'sanatorio') return Math.max(0.25, L.pieza12 && pj.y > 7 ? cerca(dist(pj, L.pieza12), 16) : 0);
+        if (z === 'ciudad') return Math.max(0.3, cerca(dist(pj, L.bano), 10));
+        return 0.3;
+      case 71.3: return z === 'ciudad' && c.paso === 1 ? cerca(dist(pj, L.sombra), 13) : 0;
+      case 94.3:
+        if (z === 'pasillos' || z === 'fiesta') return 1;
+        if (z !== 'ciudad') return 0.2;
+        return Math.max(0.25, cerca(Math.abs(pj.z - L.canalZ), 12), ...L.cabinas.map((p) => cerca(dist(pj, p), 8)));
+      case 13.9:
+        if (z === 'sanatorio' || z === 'r9') return 1;
+        if (z !== 'ciudad') return 0.15;
+        return Math.max(0.15, cerca(dist(pj, L.porton), 30));
+      case 77.3: return z === 'ciudad' ? Math.max(0.2, cerca(dist(pj, L.bano), 9)) : 0.2;
+      case 66.0: return z === 'ciudad' ? Math.max(0.2, ...L.cabinas.map((p) => cerca(dist(pj, p), 10))) : 0.2;
+    }
+    return 0;
+  }
+  function lineas(f, c) {
+    const cap = c.capitulo ?? 0, porCap = (o) => { for (let i = cap; i >= 0; i--) if (o[i]) return o[i]; return []; };
+    switch (f) {
+      case 101.7: return porCap(NOTICIAS);
+      case 13.9: return porCap(R9);
+      case 94.3:
+        if (c.zona === 'pasillos') return PASILLO;
+        return [...(c.mensaje ? ['Soy yo. El de la vuelta anterior. Te dejé dicho que no les dijeras nada.'] : []), ...porCap(ANTERIOR),
+          ...(c.muertes >= 3 ? ['Lo que fue, eso será. Lo que se hizo, eso se hará. No te lo digo para consolarte. Te lo digo para que dejes de sorprenderte.'] : [])];
+      case 31.7: return c.zona === 'ciudad' && c.enBano && c.paso >= 3 ? ['La ciudad era la mancha del baño.', ...MUERTA] : MUERTA;
+      case 71.3: return ['Pieza doce. Sanatorio de la Pendiente. Ahí te dejaste.'];
+      case 77.3: {
+        const h = (c.historial || []).slice(0, 3);
+        return h.length ? h.map((x) => '«' + x.replace(/\n/g, ' ') + '»') : ['(nada: todavía no has hecho nada que se pueda repetir)'];
+      }
+      case 66.0: return c.numeros();
+    }
+    return [];
+  }
 
-  return { actualizar, callar };
+  // dial: la frecuencia; -1 sin radio; null apagada
+  function actualizar(dt, dial, c) {
+    if (dial == null || dial < 0) { callar(); return null; }
+    const f = FRECUENCIAS.find((x) => Math.abs(x - dial) < 0.45) ?? null;
+    if (f !== actual) { actual = f; t = 99; k = 0; frase = ''; claridadAntes = 0; voces?.callarRadio(); caja.hidden = f == null; audio.voz(f == null ? 0 : 1); }
+    if (f == null) return null;
+    const s = senal(f, c);
+    const afinado = Math.max(0, 1 - Math.abs(dial - f) / 0.45);
+    const claridad = s * (afinado > 0.85 ? 1 : afinado);
+    audio.voz(0.25 + 0.75 * claridad);
+    nombre.textContent = `FM ${f.toFixed(1)} · ${conocidas.has(f) ? NOMBRES[f] : '?'}`;
+    // 31.7 en la calle te delata: la sombra te encuentra antes
+    if (f === 31.7 && c.zona === 'ciudad' && !c.enBano && c.sombra && !c.sombra.activa) c.sombra.espera = Math.max(0, (c.sombra.espera ?? 0) - dt * 2);
+    t += dt;
+    if (t > 5.5 && !voces?.hablando()) {
+      t = 0;
+      const ls = lineas(f, c);
+      frase = ls.length ? ls[k % ls.length] : '';
+      if (claridad >= 0.85) { voces?.decir(frase); if (f === 13.9 && k >= 1) c.registrar?.('archivo'); if (f === 77.3 && k >= 1) c.registrar?.('eco'); }
+      k++;
+    }
+    linea.textContent = tapar(frase, claridad, Math.floor(f * 10) + k * 7919);
+    // oírla limpia por primera vez la anota en la libreta
+    if (claridad >= 0.85 && claridadAntes < 0.85 && frase) anotar(f, 'oída');
+    claridadAntes = claridad;
+    return { f, claridad, senal: s };
+  }
+
+  function callar() { if (actual != null) { actual = null; caja.hidden = true; audio.voz(0); voces?.callarRadio(); } }
+
+  return {
+    actualizar, callar, anotar, anotarDesdeTexto,
+    conoce: (f) => conocidas.has(+(+f).toFixed(1)),
+    get conocidas() { return [...conocidas].sort((a, b) => a - b); },
+    alAnotar: (cb) => oyentes.add(cb),
+    senal,
+  };
 }
