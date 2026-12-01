@@ -99,6 +99,8 @@ export function crearTelevidente({ escena, tvs, matCCTV, colisiones, material })
   }
   // tapa la ranura del casete mientras siga pegado al vidrio
   const bloquea = () => s.estado === 'vidrio';
+  // frente a la vitrina, mientras él siga ahí, es una escena de mirar (la sombra espera: main.js)
+  const enEscena = (pj) => s.estado !== 'cajon' && Math.hypot(pj.x - centro.x, pj.z - centro.z) < 14;
   function reiniciar() { s.vio = false; s.grito = false; s.corte = 0; matCCTV.uniforms.corte.value = 0; ponerEnVidrio(); }
-  return { actualizar, bloquea, reiniciar, depurar: { s, VIDRIO, CAJON, centro, cajon } };
+  return { actualizar, bloquea, escena: enEscena, reiniciar, depurar: { s, VIDRIO, CAJON, centro, cajon } };
 }

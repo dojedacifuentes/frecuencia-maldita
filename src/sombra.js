@@ -147,6 +147,7 @@ export function crearSombra(escena,ciudad,audio) {
     if(!s.activa) {
       m.visible=false;
       if(estado.tiempoAfuera<=0 && !s.forzar) return 0;
+      if(s.tregua) return 0;   // mientras miras algo, no aparece
       s.espera-=dt;
       if(s.espera>0) return 0;
       calles ??= callejero(ciudad);
@@ -175,6 +176,16 @@ export function crearSombra(escena,ciudad,audio) {
     }
     if(distancia>40){s.activa=false;s.espera=6;m.visible=false;return 0;}
     const dx=j.pos.x-p.x, dz=j.pos.z-p.z;
+    if(s.tregua) {
+      // Tregua (main.js la pide: quieto junto a lo que hay que mirar, o en una cinemática). No ataca ni te alcanza:
+      // si está cerca retrocede hasta unos 6 m, y se queda ahí, mirándote. Al moverte, vuelve a cazar con 2 s de margen.
+      acecho=0; pausaAtaque=Math.max(pausaAtaque,2);
+      const atras=distancia<6;
+      if(atras){ const d=Math.max(.01,distancia), x=p.x-dx/d*1.1*dt, z=p.z-dz/d*1.1*dt; if(calles.libre(x,z)){p.x=x;p.z=z;} }
+      m.rotation.y=Math.atan2(dx,dz);
+      fase+=dt*(atras?3:.5); p.y=.15; posar(fase,false,atras,false,false);
+      return Math.max(0,1-distancia/22)*.5;
+    }
     const delante=(dx*Math.sin(j.rumbo)+dz*Math.cos(j.rumbo)) < -distancia*.8;
     const repelida=j.linternaOn && delante && distancia<14 && calles.recta(p.x,p.z,j.pos.x,j.pos.z);
     recarga-=dt;calcularEn-=dt;

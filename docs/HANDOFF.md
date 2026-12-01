@@ -780,6 +780,39 @@ No se agregó ningún archivo de imagen, sonido ni modelo.
 - **Voces.** Los gritos son subtítulos. Si se graban voces, «¡Vuelve!» y «¡Me estaba viendo!» son buenos candidatos.
 - **Huellas.** La sábana y el sin cara podrían dejar marcas en el piso que muestren por dónde pasaron.
 - **La noche siguiente.** En la vitrina, el hombre podría no estar: sólo la tele chica, encendida, sobre el cajón.
-- **La sombra sigue cazando frente a la vitrina.** En una prueba, quedarse quieto unos 20 s girando el dial de 31.7 a
-  94.3 y de vuelta dejó que la sombra alcanzara al jugador. Es la regla de siempre, pero si molesta, se puede pausar la
-  persecución mientras el hombre está en pánico.
+- ~~**La sombra sigue cazando frente a la vitrina.**~~ Resuelto en la sección siguiente (la tregua).
+
+## La sombra espera mientras miras · la cinemática del techo (Claude Code, PC 1, 01-12-2026)
+El propietario pidió:
+- que la sombra no alcance al jugador cuando está quieto en una escena donde hay que mirar;
+- una cinemática mejor para los pacientes del techo.
+
+**La tregua** (`main.js` la decide en cada cuadro, `sombra.js` la cumple con `s.tregua`):
+- **Cuándo hay tregua.** El jugador lleva 0,4 s quieto y está cerca de algo que hay que mirar:
+  - a menos de 12 m del destino del objetivo actual (`juego.destinoObj`);
+  - a menos de 10 m de una hoja de 0316;
+  - frente a la vitrina mientras el televidente siga ahí (`televidente.escena`).
+
+  También hay tregua durante cualquier cinemática. Si la escena termina y el jugador sigue quieto (por ejemplo, leyendo
+  lo que pasó en el muro de la sombra, cuando el objetivo ya apunta a otra parte), la tregua sigue
+  (`juego.treguaQuieto`). Termina en cuanto se mueve.
+- **Qué hace la sombra.**
+  - No aparece y no ataca.
+  - Si está a menos de 6 m, retrocede.
+  - Se queda mirándote. El latido baja a la mitad.
+- **Al moverte.** Vuelve a cazar, con 2 s de margen antes de poder embestir.
+- **El aviso.** La primera vez, un subtítulo: «La sombra se detiene a mirarte mientras miras. Cuando te muevas, vuelve.»
+- **Probado** (toma `tregua`):
+  - 25 s quieto frente a la vitrina: la sombra se queda a 6 m;
+  - 22 m más allá, quieto y lejos de toda escena, no hay tregua y la sombra vuelve a acercarse.
+
+**La cinemática del techo** (`sanatorio-terror.js`, `cineTecho`, 8 s, se salta con Enter). La primera vez que entras al
+dormitorio:
+1. la cámara sube por encima de tu hombro y mira las tres camas del techo;
+2. avanza bajo ellas hacia la cama del paciente; a los 3 s él se descuelga con un parpadeo de las luces;
+3. baja hasta quedar frente a su cara, que cuelga a la altura de la tuya, y se queda ahí un momento.
+
+Los subtítulos dicen que los del techo reaccionan a la linterna. Sólo se mueve la cámara: el paciente se descuelga
+igual aunque saltes la cinemática. Probado en la toma `cinetecho`, con capturas de cada momento.
+
+**Costo:** ninguno nuevo. No se agregan mallas ni luces; es lógica y cámara.
