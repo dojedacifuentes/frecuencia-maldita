@@ -363,15 +363,19 @@ export function crearSanatorio(escena, suelo) {
   }
 
   let sabeNumero = () => true;   // historia.js: el número de la ficha se oye en el metro (66.0)
+  let queSigue = () => 'lo que sigue en la lista';
   function objetivo(pj) {
     const p = rel(pj), k = pisoDe(p.y);
     if (s.caza === 'caza' || s.caza === 'apagon') {
       if (k > 0) return ['¡CORRE! Baja por la escalera del fondo (este) y sal por la puerta del oeste.', A(k === 2 ? 14 : 18, k === 2 ? 4 : 10)];
       return ['¡CORRE! Sal por la puerta del oeste del pasillo (E).', A(-19, 0)];
     }
+    if (!s.ficha && !sabeNumero()) {   // llegó antes de tiempo: sin el número no hay ficha; que baje
+      if (k > 0) return ['Baja a la planta baja y sal del sanatorio: sin tu número no vas a encontrar tu ficha.', A(k === 2 ? 14 : 18, 9)];
+      return [`Sin tu número no vas a encontrar tu ficha entre cientos. Sal por la puerta del oeste y baja a la ciudad: el cuaderno pide antes «${queSigue()}».`, A(-19, 0)];
+    }
     if (!s.ficha) {
       if (k > 0) return ['Baja a la planta baja: tu ficha está en el archivo.', A(k === 2 ? 14 : 18, 9)];
-      if (!sabeNumero()) return ['Hay cientos de fichas en el archivo. Sin tu número no vas a encontrar la tuya: lo leen en 66.0, bajo tierra (el metro).', A(-8, -4)];
       return ['Busca tu ficha en el ARCHIVO (planta baja, segunda puerta del norte) y pulsa E.', A(-8, -4)];
     }
     if (!s.pieza12) {
@@ -385,6 +389,7 @@ export function crearSanatorio(escena, suelo) {
   function registrar(interaccion, ctx) {
     const { irA, inventario, director, juego, sustos, audio, estadoJuego } = ctx;
     if (ctx.sabeNumero) sabeNumero = ctx.sabeNumero;
+    if (ctx.queSigue) queSigue = ctx.queSigue;
     const en = (k, c) => interaccion.agregar({ zona: Z, ...c, activo: () => pisoDe(ultimo.y) === k && (c.activo ? c.activo() : true) });
     const ultimo = { y: 0 };
     for (const [y,etiqueta,texto] of [

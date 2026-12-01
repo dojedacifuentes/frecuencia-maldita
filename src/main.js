@@ -471,7 +471,8 @@ function irA(zona, lado) {
 metro.registrar(interaccion, irA);
 interiores.registrar(interaccion, { audio, siniestro, plano, pistas, hud, estadoJuego, irA });
 cerro.registrar(interaccion, { irA, hud });
-sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true, verFicha: (v) => historia?.verFicha(v) });
+sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true, verFicha: (v) => historia?.verFicha(v),
+  queSigue: () => historia?.cuaderno.actual()?.texto || 'lo que sigue en la lista' });
 manzanas.registrar(interaccion);
 for (const [k, nota] of [['juegos', 'juegos'], ['obra', 'obra gruesa'], ['autos', 'autos quemados']]) if (ciudad.sitios.cercadas[k]) plano.agregarLugar({ zona: 'ciudad', pos: ciudad.sitios.cercadas[k], nota });
 barrio.registrar(interaccion, { irA, audio, jugador: () => jugador.estado.pos });
@@ -715,7 +716,7 @@ function actualizarTodo(dt, t) {
   vomito.actualizar(dt);
   mision.actualizar(dt, t, camara, tieneRadio);
   const latido = 0.22 + Math.pow(Math.max(0, Math.sin(t * 2.4)), 4) * 0.25;
-  faros.forEach((m, i) => { m.visible = juego.zona === 'ciudad' && !siniestro.frecuencias[i].hallada && (i !== 0 || historia.permite('sombra')); m.material.opacity = latido; });
+  faros.forEach((m) => { m.visible = false; m.material.opacity = latido; });   // la marca del objetivo (ponerMarca) ya lleva a la sombra
   faroPorton.visible = juego.zona === 'ciudad' && juego.porton; faroPorton.material.opacity = latido;   // arañas, cucarachas, polillas (sólo en la ciudad)
   // manchas al orinar: a los 10 segundos toman la forma de un hombre
   for (const m of manchas) {

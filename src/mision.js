@@ -36,10 +36,21 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   }
 
   // ---------- lo que se ve
-  // la frecuencia, escrita con sangre sobre el muro
-  const cartel = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.4),
-    new THREE.MeshBasicMaterial({ map: lienzoTexto(String(DIAL_SOMBRA), 256, 128, '#8e0c06', 84), transparent: true, depthWrite: false }));
-  cartel.position.copy(m0.pos).addScaledVector(n0, 0.06); cartel.position.y = 3.0; cartel.rotation.y = ry0; cartel.renderOrder = 3;
+  // la frecuencia, escrita con sangre sobre el muro (01-12-2026: más grande y más roja). Antes de pasar por la casa está
+  // corrida por la lluvia: sólo se lee el 7. Cuando la lista llega a la sombra, se lee entera.
+  const texLegible = lienzoTexto(String(DIAL_SOMBRA), 256, 128, '#b8160b', 92);
+  const texCorrida = (() => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = '#b8160b'; g.font = 'bold 92px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(DIAL_SOMBRA), 128, 64);
+    g.globalCompositeOperation = 'destination-out';   // la lluvia se llevó todo menos el siete
+    g.globalAlpha = 0.86; g.fillRect(76, 0, 180, 128);   // borrado casi entero a partir del primer dígito
+    for (let k = 0; k < 20; k++) { g.globalAlpha = 0.5 + Math.random() * 0.5; g.fillRect(70 + Math.random() * 180, Math.random() * 60, 5 + Math.random() * 14, 30 + Math.random() * 90); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.55; g.fillStyle = '#7a0c06';
+    for (let k = 0; k < 10; k++) g.fillRect(88 + Math.random() * 150, 58 + Math.random() * 24, 3, 26 + Math.random() * 40);   // chorreado
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const cartel = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: texCorrida, transparent: true, depthWrite: false }));
+  cartel.position.copy(m0.pos).addScaledVector(n0, 0.06); cartel.position.y = 2.85; cartel.rotation.y = ry0; cartel.renderOrder = 3;
   escena.add(cartel);
   // el muro sangra cuando la sombra habla; el del baño, al final
   const sangreMuro = sangre.agregar('sombra', m0.pos.x + n0.x * 0.09, 1.95, m0.pos.z + n0.z * 0.09, ry0, 5.2, 3.7);
@@ -104,7 +115,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
       if (m.fase === 'revela') return ['Escucha. No te muevas.', null];
       if (d > 11) return ['Ve a la columna de luz roja, frente a la plaza del baño: hay algo en el muro.', m0.pos];
       const dial = juego.dial.toFixed(1);
-      return [`Es tu sombra, pegada al muro: te copia. Arriba dice ${DIAL_SOMBRA}. Sintoniza la radio en ${DIAL_SOMBRA} con Z / X o la rueda del ratón (ahora: ${dial}).`, m0.pos];
+      return [`Es tu sombra, pegada al muro: te copia. Arriba dice ${DIAL_SOMBRA}. Sintoniza la radio en ${DIAL_SOMBRA} con Z / X o la rueda del ratón (ahora: ${dial}).`, null];   // de cerca, sin columna: que se vea el número
     }
     if (m.paso === 2) return ['Tu sombra señaló el cerro. Sube al Sanatorio de la Pendiente: sal por la boca del muro este, al final de la calle central (la luz roja).', ciudad.sitios.bocaCerro];
     if (m.paso === 3) {
@@ -145,7 +156,9 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
   function actualizar(dt, t, camara, tieneRadio) {
     prepararSombra();
     const pj = jugador.estado.pos;
-    cartel.visible = m.paso > 1 || permite('sombra');   // el 71.3 con sangre aparece cuando la lista llega a la sombra
+    // el 71.3 con sangre: corrido hasta que la lista llega a la sombra; después, legible
+    const legible = m.paso > 1 || permite('sombra'), tex = legible ? texLegible : texCorrida;
+    if (cartel.material.map !== tex) { cartel.material.map = tex; cartel.material.needsUpdate = true; }
     // la columna de luz
     const destino = juego.zona === 'ciudad' && !juego.porton && permite('columna') ? (m.paso === 2 ? ciudad.sitios.bocaCerro : m.paso === 3 && m.fase === 'volver' ? bano.centro : null) : null;
     columna.visible = !!destino;
@@ -173,16 +186,33 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
       matSombra.opacity += ((cerca || m.fase === 'revela' ? 0.86 : 0) - matSombra.opacity) * Math.min(1, dt * 2);
       marco.visible = matSombra.opacity > 0.02;
       if (m.fase === 'ir' && d < 11) {
-        if (permite('sombra')) { m.fase = 'sombra'; hud.limpiar(); hud.decir(`Arriba, escrito con algo oscuro: ${DIAL_SOMBRA}.\nNo es pintura. Huele a fierro.`, 4); audio.susurro(1.2); }
-        else if (!m.vioSombra) { m.vioSombra = true; hud.limpiar(); hud.decir('Mi sombra está pegada al muro. Me copia.\nComo si estuviera aprendiendo.', 4); }
+        if (permite('sombra')) {
+          m.fase = 'sombra'; hud.limpiar(); audio.susurro(1.2);
+          hud.decir(m.vioSombra ? `Ahora sí se lee, escrito con algo oscuro: ${DIAL_SOMBRA}.\nEs el número del dibujo del niño. Tu sombra te mira desde el muro: espera la radio.`
+            : `Arriba, escrito con algo oscuro: ${DIAL_SOMBRA}.\nNo es pintura. Huele a fierro. Tu sombra espera la radio.`, 5);
+        } else if (!m.vioSombra) {
+          // antes de la casa: la sombra te copia, el número está corrido y ella señala hacia donde dice la lista
+          m.vioSombra = true; m.senalaT = 0; hud.limpiar(); audio.susurro(0.8);
+          hud.decir('Mi sombra está pegada al muro. Me copia, un poco tarde.\nArriba hay un número escrito con algo oscuro, corrido por la lluvia. Sólo se lee el siete.', 5);
+          if (tieneRadio) hud.decir('La radio chisporrotea entre setenta y setenta y dos.\nNo alcanza a agarrar nada. Le falta algo.', 4.5);
+          hud.decir('Mi sombra levanta el brazo y señala hacia el oeste.\nHacia donde dice la lista.', 4.5);
+        }
       }
       if (m.fase !== 'revela') {
+        // antes de la casa, una vez: deja de copiarte y señala el oeste (la casa, el Kumon), unos segundos
+        if (m.senalaT != null && m.senalaT < 14 && m.fase === 'ir') m.senalaT += dt;
+        const senala = m.fase === 'ir' && m.senalaT != null && m.senalaT < 14
+          ? THREE.MathUtils.smoothstep(m.senalaT, 1.5, 2.6) * (1 - THREE.MathUtils.smoothstep(m.senalaT, 12.5, 14)) : 0;
         // te copia: misma pose, tu posición proyectada en el muro (con un poco de retraso)
         const H = jugador.figura?.huesos, S = sombra?.huesos;
         if (H && S) for (const k in S) { S[k].quaternion.copy(H[k].quaternion); S[k].position.copy(H[k].position); }
+        if (S && senala > 0) {
+          for (const k of ['musloI', 'musloD', 'rodillaI', 'rodillaD', 'hombroI', 'codoI']) S[k].rotation.set(0, 0, 0);
+          S.hombroD.rotation.set(-1.55 * senala, 0, 0); S.codoD.rotation.set(0, 0, 0); S.cabeza.rotation.set(0, 0.9 * senala, 0);
+        }
         const objetivoA = THREE.MathUtils.clamp((pj.x - m0.pos.x) * t0.x + (pj.z - m0.pos.z) * t0.z + 1.9, -4.4, 4.4);   // corrida: un farol de lado
         along += (objetivoA - along) * Math.min(1, dt * 3);
-        if (sombra) sombra.malla.rotation.y = angulo(jugador.estado.rumbo - ry0);
+        if (sombra) sombra.malla.rotation.y = senala > 0.3 ? angulo(-Math.PI / 2 - ry0) : angulo(jugador.estado.rumbo - ry0);
         marco.position.copy(m0.pos).addScaledVector(t0, along).addScaledVector(n0, 0.04); marco.position.y = 0.12;
         // ¿sintonizada?
         if (m.fase === 'sombra' && tieneRadio && Math.abs(juego.dial - DIAL_SOMBRA) < 0.25 && d < 12 && juego.estado === 'jugando') {
@@ -207,7 +237,7 @@ export function crearMision({ escena, ciudad, siniestro, sangre, vomito, dano, a
         if (m.t > 8.6) {
           m.paso = 2; m.fase = 'subir';
           m0.hallada = true; m0.fija.visible = true;
-          estadoJuego.hallazgo('Tu sombra se quedó en el muro, señalando el este: el cerro.\nSube al sanatorio. Pieza 12.');
+          estadoJuego.hallazgo('Tu sombra se quedó en el muro, señalando el este: el cerro. Pieza 12.\nPero el cuaderno pide otra cosa antes: un teléfono, junto al puente.');
         }
       }
     }

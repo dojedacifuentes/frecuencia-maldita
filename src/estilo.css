@@ -197,3 +197,4 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
 #aviso-cuaderno .cu-lapiz { font-style: normal; color: #d8b26a; }
 #aviso-cuaderno .cu-tachado { text-decoration: line-through; text-decoration-color: rgba(239, 229, 204, .8); }
 #aviso-cuaderno kbd { font-style: normal; }
+#llamada .ll-ayuda { margin: 2px 0 0; font: 11px "Courier New", monospace; opacity: .6; }

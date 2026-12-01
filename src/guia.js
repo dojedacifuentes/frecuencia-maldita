@@ -19,6 +19,7 @@ export function crearGuia({ juego, mision, hud, conciencia, jugador, cine, histo
 
   // dónde está el próximo recuerdo, dicho como lo pensaría él: [primera pista, pista detallada]
   function pistas() {
+    if (juego.zona === 'sanatorio' && mision.paso === 2 && historia && !historia.permite('ficha')) return ['Sin mi número no voy a encontrar la ficha. Tengo que bajar a la ciudad.', 'La puerta del oeste da al patio. Abajo, el cuaderno dice qué va primero.'];
     if (juego.zona === 'sanatorio' && mision.paso === 2) return ['Mi ficha. En el archivo de la planta baja: la segunda puerta del lado norte.', 'La ficha decía pieza 12, segundo piso. Las escaleras están al fondo.'];
     if (juego.zona === 'cerro' && mision.paso === 2) return ['El sanatorio está arriba. Hay que subir los peldaños, o el ascensor.', 'Ciento treinta y siete peldaños, al norte. O el ascensor de la izquierda.'];
     const h = historia?.pistas(); if (h) return h;   // lo que sigue en la lista del cuaderno (historia.js)
