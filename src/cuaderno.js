@@ -44,25 +44,30 @@ export const LINEAS = [
   { id: 'si', texto: 'Contestar que sí.', maquina: true, opcional: true },
 ];
 
-// las hojas arrancadas (en la basura, en este orden). Las escribió 0316 con la misma letra.
+// las hojas arrancadas del anterior, 0316 (01-12-2026): escondidas en los lugares que no tenían función. Cada una trae
+// una pieza de un número; juntas, la llave final: 31.8, «un minuto después» (31.7 son las 3:17). Se rastrean con 77.3.
 export const HOJAS = [
-  'Otra vez desperté en el baño de la plaza.\nMi reloj marcaba 03:17. El de la pared también.',
-  'La radio estaba en la repisa del baño.\nNo es mía. Alguien le grabó un 31.7 en la tapa.',
-  'Tres recuerdos: mi sombra, el sanatorio, este baño.\nCada uno se acuerda de algo que yo olvidé.',
-  'Las viejas no miran la pared.\nEscuchan algo que hay detrás.',
-  'La vi bajar del muro con un hombro torcido.\nSiguió caminando hasta que le apunté la linterna.',
-  'Hoy vi a un hombre igual a mí entrando a la fábrica.\nIba bailando. Llevaba esta misma lista en la mano.',
-  'La copié de la hoja de otro. Él la copió de otro.\nLa lista no la escribí yo. Nunca la escribí yo.',
+  'Colgué mi abrigo entre la ropa del pasaje, para ver si alguien lo reclamaba. Al rato había dos.\nAhí entendí que la radio da la hora: 31.7 son las 3:17.',
+  'Me escondí en un auto quemado hasta que pasó. Le di cuerda al reloj del tablero y no avanzó.\nNadie ha visto las tres y dieciocho. Ni una vez.',
+  'Golpeé todas las puertas de la población. Detrás de cada una, una radio en 31.7.\nNinguna un poquito más arriba. Como si más arriba estuviera prohibido.',
+  'Me senté en una banca de la plaza a anotar mi nombre. Cuando volví a mirar, alguien lo había borrado con goma.\nLa hora no la pudieron borrar: un minuto después de la mía.',
+  'Le pregunté la hora al del paraguas. «Tres diecisiete. Siempre». Le pregunté por el minuto siguiente y cerró el paraguas.\nEso es lo que cuidan: el minuto siguiente.',
+  'En la feria despegué la perilla de una radio. Un poco más arriba de 31.7 no hay estática: hay silencio.\nUn silencio limpio, como una pieza vacía.',
+  'El del tercer piso de la obra tiene esta misma lista en la mano. La copié de su hoja; él la copió de otro.\nLo único mío es el minuto que nunca llega. Junta las siete: es un número.',
 ];
+export const HOJA_LUGARES = ['entre la ropa colgada del pasaje', 'en un auto quemado, al noreste', 'en la población circular, al este',
+  'en una banca de la plaza central', 'bajo el paraguas que camina solo', 'en la feria, entre las cabezas de muñeca', 'al pie de la obra gruesa, al oeste'];
 const PAGINAS = [3, 8, 12, 19, 23, 31, 40];
 
 // el final, según lo que contestó en el núcleo de R9 y lo que hizo con la última hoja:
 //   «sí» por 13.9 → RECONSTRUCCIÓN · callar y dejarla en blanco → RECONSTRUCCIÓN (el que viene empieza de cero)
 //   callar y escribirle al que viene → RECONOCIMIENTO
-//   callar y arrancar la lista (sólo con las siete hojas sueltas) → RECHAZO DEL PROTOCOLO
+//   sintonizar 31.8 en el núcleo (las siete hojas) → RECHAZO DEL PROTOCOLO («Quiero que pase un minuto»)
+//   (arrancar la lista: la llave anterior; se conserva por si una partida vieja la trae)
 // Si no hubo pregunta ni hoja (una partida vieja), decide lo de antes (porDefecto).
 export function resolverFinal(eleccion, hoja, porDefecto) {
   if (eleccion === 'continuar') return 'RECONSTRUCCIÓN';
+  if (eleccion === 'minuto') return 'RECHAZO DEL PROTOCOLO';
   if (eleccion === 'callar' && hoja === 'arrancar') return 'RECHAZO DEL PROTOCOLO';
   if (eleccion === 'callar' && hoja === 'dejar') return 'RECONOCIMIENTO';
   if (eleccion === 'callar' && hoja === 'blanco') return 'RECONSTRUCCIÓN';
@@ -145,7 +150,8 @@ export function fichaHtml(vueltas = 0, { mini = false } = {}) {
 export function notaHtml(i) {
   return `<div class="nota-caja"><div class="papel cuadriculado nota" style="clip-path:${rasgado('nota' + i, { arriba: 3.2, izq: 0.8, otros: 0.8 })}">`
     + `<span class="nota-pag">pág. ${PAGINAS[i]}</span><span class="nota-palotes">${palotes(i + 2)}</span>`
-    + `<p class="nota-texto">${encerrar(esc(HOJAS[i])).replace(/\n/g, '<br>')}</p><span class="firma">— 0316</span>${cafe('n' + i)}</div></div>`;
+    + `<p class="nota-texto">${encerrar(esc(HOJAS[i])).replace(/\n/g, '<br>')}</p><span class="firma">— 0316</span>`
+    + `<p class="otra nota-sigue">${i < HOJAS.length - 1 ? `la siguiente la dejé ${HOJA_LUGARES[i + 1]}` : 'con las siete, el número'}</p>${cafe('n' + i)}</div></div>`;
 }
 // la última hoja, en el núcleo de R9 (las casillas para responder las pone papeles.js debajo)
 export function ultimaHojaHtml({ falta = '' } = {}) {
@@ -245,9 +251,13 @@ export function crearCuaderno() {
     const suelta = (i, k) => `<div class="suelta-caja" style="transform:rotate(${k % 2 ? -1.2 : 0.9}deg)"><i class="cinta"></i>`
       + `<div class="papel cuadriculado suelta" style="clip-path:${rasgado('s' + i, { arriba: 2.4, izq: 0.6, otros: 0.7 })}">`
       + `<span class="nota-pag">pág. ${PAGINAS[i]}</span>${encerrar(esc(HOJAS[i])).replace(/\n/g, '<br>')}<span class="firma">— 0316</span></div></div>`;
-    if (!lasHojas.length) pagina('sueltas0', 'hojas sueltas', `<h4>Hojas sueltas <small>0/${HOJAS.length}</small> ${SUBRAYA}</h4><p class="cu-vacio">Faltan hojas. Alguien las arrancó.</p>`);
-    for (let k = 0; k < lasHojas.length; k += 3)
-      pagina('sueltas' + k, 'hojas sueltas', `<h4>Hojas sueltas <small>${hojas.size}/${HOJAS.length}</small> ${SUBRAYA}</h4>${lasHojas.slice(k, k + 3).map(suelta).join('')}`);
+    // lo que dejó escrito 0316 en el cuaderno: dónde está la que sigue (y que en 77.3 se le oye)
+    const falta = HOJAS.findIndex((_, i) => !hojas.has(i));
+    const pista = `<p class="otra cu-pista-hoja">${!hojas.size ? `Las arranqué yo. Están donde nadie mira. Pon 77.3 y sigue mi voz: se oye más fuerte cerca de cada una. La primera, ${HOJA_LUGARES[0]}.`
+      : falta >= 0 ? `La siguiente, ${HOJA_LUGARES[falta]}. En 77.3 se me oye.` : 'Están todas. Juntas dicen un número.'} — 0316</p>`;
+    if (!lasHojas.length) pagina('sueltas0', 'hojas sueltas', `<h4>Hojas sueltas <small>0/${HOJAS.length}</small> ${SUBRAYA}</h4>${pista}`);
+    for (let k = 0; k < lasHojas.length; k += 2)
+      pagina('sueltas' + k, 'hojas sueltas', `<h4>Hojas sueltas <small>${hojas.size}/${HOJAS.length}</small> ${SUBRAYA}</h4>${k === 0 ? pista : ''}${lasHojas.slice(k, k + 2).map(suelta).join('')}`);
     if (e.ficha != null) pagina('ficha', 'mi ficha', `<h4>Mi ficha ${SUBRAYA}</h4><div class="ficha-pegada"><i class="cinta"></i>${fichaHtml(e.ficha, { mini: true })}</div>`);
     pagina('ultima', 'la última hoja', `<h4>La última hoja ${SUBRAYA}</h4>` + (ultima === 'dejar'
       ? '<div class="recuadro escrito">Contesta cuando llame. Pon la <span class="circulo">94.3</span>.</div>'

@@ -5,8 +5,8 @@
 //   · Libreta: las frecuencias se descubren en el mundo (la tapa de la radio, un afiche, la ficha, una cabina, la sangre) o
 //     al oírlas limpias por primera vez. Sólo las conocidas se marcan en el dial y atraen la aguja.
 //   · Riesgo: 31.7 en la calle atrae a la sombra. La radio se puede apagar (C, o LB + RB en el mando).
-export const FRECUENCIAS = [13.9, 31.7, 66.0, 71.3, 77.3, 94.3, 101.7];
-export const NOMBRES = { 13.9: 'R9 · MANTENCIÓN', 31.7: 'LA FRECUENCIA MUERTA', 66.0: 'NÚMEROS', 71.3: 'TU SOMBRA', 77.3: 'ECO', 94.3: 'LA VOZ', 101.7: 'NOTICIAS' };
+export const FRECUENCIAS = [13.9, 31.7, 31.8, 66.0, 71.3, 77.3, 94.3, 101.7];   // 31.8: sólo existe cuando se conoce (las siete hojas)
+export const NOMBRES = { 13.9: 'R9 · MANTENCIÓN', 31.7: 'LA FRECUENCIA MUERTA', 66.0: 'NÚMEROS', 71.3: 'TU SOMBRA', 77.3: 'ECO', 94.3: 'LA VOZ', 101.7: 'NOTICIAS', 31.8: 'UN MINUTO DESPUÉS' };
 
 // ------------------------------------------------------------------ el guion (líneas por capítulo; ver GUION_RADIO.md)
 const NOTICIAS = {
@@ -40,7 +40,7 @@ const R9 = {
 const ANTERIOR = {
   0: ['Si me oyes, despertaste otra vez en el baño.', 'No les digas lo que recuerdas. Ni siquiera a la radio.'],
   1: ['¿Me oyes? No te muevas tanto, se corta. … Bien. Haz la lista en orden. Si te saltas algo, la ciudad no te reconoce. Primero el niño. Siempre el niño.',
-    'En la casa hay un dibujo nuevo. Los niños dibujan lo que oyen.',
+    'En la casa, pon la radio en la misma que tiene la mesa. Hay dibujos que sólo se ven así.',
     'No te detengas a mirar a las viejas de la pared. Sí, saben cosas. No, no te van a gustar. Yo me detuve.'],
   2: ['En el sanatorio hay una ficha con tu nombre. Sin tu número no la vas a encontrar: lo leen bajo tierra, en el sesenta y seis.',
     'No vayas al cine. … Ya sé que vas a ir. Yo también fui.',
@@ -56,7 +56,7 @@ const ANTERIOR = {
     'El portón tiene un número escrito. Sintonízalo y te abren. No te alegres.'],
   6: ['No es un molde. Es una prueba. No la entregues.', 'Cuando llegues al final, no contestes.',
     'Cuando te pregunten, apaga la radio. Callar también es una respuesta. Es la única que no esperan.',
-    'Y la última hoja… Si juntaste mis hojas y guardaste la foto, ya sabes qué hacer con la lista.'],
+    'Si juntaste mis siete hojas, ya sabes qué número. Donde preguntan, ahí se contesta. Un minuto después.'],
 };
 const PASILLO = ['¡Izquierda! No, sigue derecho. ¡Sigue!', 'No mires atrás. Ya sabes lo que hay atrás.', 'Ahí, la luz. Llegué hasta ahí. Más allá no sé.'];
 const MUERTA = ['(estática; debajo, una respiración lenta, de alguien que duerme)', '(alguien se da vuelta en una cama)', '(una tos. Después, nada. Después, otra vez la respiración)'];
@@ -109,8 +109,10 @@ export function crearEmisoras(audio, voces) {
         if (z === 'sanatorio' || z === 'r9') return 1;
         if (z !== 'ciudad') return 0.15;
         return Math.max(0.15, cerca(dist(pj, L.porton), 30));
-      case 77.3: return z === 'ciudad' ? Math.max(0.2, cerca(dist(pj, L.bano), 9)) : 0.2;
-      case 66.0: return z === 'metro' ? 1 : z === 'ciudad' ? Math.max(0.2, ...L.cabinas.map((p) => cerca(dist(pj, p), 10))) : 0.2;
+      // 77.3: el eco; y la voz del anterior, más fuerte cerca de la hoja que sigue (el rastreo)
+      case 77.3: return z === 'ciudad' ? Math.max(0.2, cerca(dist(pj, L.bano), 9), c.hoja ? cerca(c.hoja.d, 18) : 0) : 0.2;
+      case 31.8: return z === 'r9' ? 1 : 0.6;
+      case 66.0: return z === 'metro' ? (c.trenPasa ? 0.3 : 1) : z === 'ciudad' ? Math.max(0.2, ...L.cabinas.map((p) => cerca(dist(pj, p), 10))) : 0.2;
     }
     return 0;
   }
@@ -125,7 +127,9 @@ export function crearEmisoras(audio, voces) {
           ...(c.muertes >= 3 ? ['Lo que fue, eso será. Lo que se hizo, eso se hará. No te lo digo para consolarte. Te lo digo para que dejes de sorprenderte.'] : [])];
       case 31.7: return c.zona === 'ciudad' && c.enBano && c.paso >= 3 ? ['La ciudad era la mancha del baño.', ...MUERTA] : MUERTA;
       case 71.3: return ['Pieza doce. Sanatorio de la Pendiente. Ahí te dejaste.'];
+      case 31.8: return c.zona === 'r9' ? ['(silencio. Por primera vez, nadie pregunta nada.)', 'Son las tres dieciocho.'] : ['(silencio limpio. Ni estática.)'];
       case 77.3: {
+        if (c.hoja && c.hoja.d < 18) return [`(una voz cansada, igual a la tuya) «…la dejé ${c.hoja.lugar}…»`, `«Página ${c.hoja.pag}. No la pierdas otra vez».`];
         const h = (c.historial || []).slice(0, 3);
         return h.length ? h.map((x) => '«' + x.replace(/\n/g, ' ') + '»') : ['(nada: todavía no has hecho nada que se pueda repetir)'];
       }
@@ -137,7 +141,9 @@ export function crearEmisoras(audio, voces) {
   // dial: la frecuencia; -1 sin radio; null apagada
   function actualizar(dt, dial, c) {
     if (dial == null || dial < 0) { callar(); return null; }
-    const f = FRECUENCIAS.find((x) => Math.abs(x - dial) < 0.55) ?? null;
+    // la emisora más cercana al dial (31.8 sólo si ya se conoce)
+    let f = null;
+    for (const x of FRECUENCIAS) { if (x === 31.8 && !conocidas.has(31.8)) continue; const d = Math.abs(x - dial); if (d < 0.55 && (f == null || d < Math.abs(f - dial))) f = x; }
     if (f !== actual) { actual = f; t = 99; k = 0; frase = ''; claridadAntes = 0; voces?.callarRadio(); caja.hidden = f == null; audio.voz(f == null ? 0 : 1); }
     if (f == null) return null;
     const s = senal(f, c);

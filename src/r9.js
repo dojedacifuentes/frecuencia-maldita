@@ -189,6 +189,9 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     const sala = SALAS.findIndex(([z0, z1]) => z <= z0 && z > z1);
     // en el núcleo, apagar la radio (C / LB+RB) es la respuesta: callar
     if (est.salas.has(4) && !est.decision && ctx.radioApagada) { est.silencioT = (est.silencioT || 0) + dt; if (est.silencioT > 1.5) est.callar?.(); } else est.silencioT = 0;
+    // la tercera respuesta: 31.8, un minuto después (con las siete hojas del anterior)
+    est.conoce318 = !!ctx.conoce318;
+    if (est.salas.has(4) && !est.decision && ctx.conoce318 && !ctx.radioApagada && Math.abs((ctx.dial ?? 0) - 31.8) < 0.15) est.minuto?.();
     if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); if (sala === 3) nacimiento();
       if (sala === 0 && ctx.foto) { est.cintaQuieta = true; audioR9?.golpe?.(0.5); ctx.conciencia?.pensar('La cinta se detuvo cuando entré.\nLlevo la foto. Hay una bandeja que dice MOLDES. La estaban esperando.', { id: 'r9:foto', ya: true }); }
       if (sala === 4) pintarNucleo(Math.min(5, ctx.conciencia?.estadoCuerpo ?? 0)); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.hud?.decir('«Le recordamos: su identidad llega hasta donde llega su memoria. Hemos extendido la suya hasta esta noche.\nPuede responder transmitiendo en este canal. O puede no responder. Ambas respuestas quedan registradas».', 8); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
@@ -206,7 +209,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien, ultimaHoja, tieneFoto, entregarFoto, fotoEntregada }) {
     if (fotoEntregada) leerMolde = fotoEntregada;
     audioR9 = audio; const ctx_conciencia = conciencia;
-    est.listo = () => est.decision === 'si' || !ultimaHoja || !!juego.ultimaHoja;   // después de callar, primero la última hoja
+    est.listo = () => est.decision === 'si' || est.decision === 'minuto' || !ultimaHoja || !!juego.ultimaHoja;   // después de callar, primero la última hoja
     const en = (c) => interaccion.agregar({ zona: Z, radio: 2.4, ...c });
     en({ pos: A(0, -2), etiqueta: 'mirar la cinta', accion: () => 'Bajo las sábanas hay hombres sin terminar.\nUno tiene la boca. Otro, las manos. Ninguno los ojos.' });
     en({ pos: A(3.2, -2), etiqueta: 'mirar los abrigos', accion: () => `Abrigos verdes, cada uno con un número: 0301, 0302…\nEl último que cuelga dice 03${String(17 + (juego.vueltas || 0)).padStart(2, '0')}.` });
@@ -244,6 +247,12 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
       return 'No contestas. La radio espera. Nadie había esperado tanto.\nSe abre la puerta del fondo, como si no supiera qué hacer.';
     };
     est.callar = () => { if (!est.decision) { const r = callar(); hud?.limpiar(); hud?.decir(r, 5); } };
+    est.minuto = () => {
+      if (est.decision) return;
+      est.decision = 'minuto'; juego.eleccion = 'minuto'; abrir(); pintarNucleo(conciencia?.estadoCuerpo ?? 0, '03:18'); audio.silencioAnomalo?.(true); setTimeout(() => audio.silencioAnomalo?.(false), 3500);
+      conciencia?.pensar('Quiero que pase un minuto.\nEstá pasando.', { id: 'r9:minuto', ya: true });
+      hud?.limpiar(); hud?.decir('En 31.8 no transmite nadie. Por primera vez, la radio no espera nada de ti.\nEl reloj de la consola cambia: 03:18. La puerta del fondo se abre sola.', 6);
+    };
     en({ pos: A(0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'apagar la radio y callar', accion: () => { juego.radioApagada = true; return callar(); } });
     en({ pos: A(0, -77), radio: 2.2, prioridad: 2, activo: () => est.abierta && est.listo(), etiqueta: 'cruzar la puerta del fondo', accion: () => { irA('fiesta', 'pasillo'); return null; } });
   }
@@ -254,12 +263,12 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   }
   function objetivo(pj) {
     const z = pj.z - RO.z;
-    if (est.abierta && est.listo && !est.listo()) return ['Abriste el cuaderno en la última hoja. Escribe (o arranca la lista).', null];
+    if (est.abierta && est.listo && !est.listo()) return ['Abriste el cuaderno en la última hoja. Escríbele al que viene, o déjala en blanco.', null];
     if (est.abierta) return ['Cruza la puerta del fondo del núcleo (E). Después, corre.', A(0, -77)];
     if (z > -46) return ['Atraviesa la fábrica R9 hasta el núcleo, al fondo. Mira lo que quieras: aquí nada te persigue.', A(0, -44)];
     if (z > -61.4) return ['Los baños tapan el fondo. El 0317, el vacío, no tiene pared: entra en él y sigue.', A(7.2, -60.5)];
     if (z > -66) return ['Detrás de los baños, la puerta del núcleo, al centro.', A(0, -67)];
-    return ['La radio pregunta. Contesta «sí» (izquierda) o quédate callado (derecha) frente a la consola.', A(0, -72.6)];
+    return [est.conoce318 ? 'La radio pregunta. «Sí» (izquierda), callar (derecha)… o el número de las siete hojas en el dial.' : 'La radio pregunta. Contesta «sí» (izquierda) o quédate callado (derecha) frente a la consola.', A(0, -72.6)];
   }
   const llegadas = { r9: { entrada: { x: RO.x, z: RO.z + 4.2, rumbo: Math.PI } } };
   return { col, actualizar, registrar, reiniciar, objetivo, llegadas, grupo, depurar: est };

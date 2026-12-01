@@ -1,6 +1,5 @@
 import { siguienteRecuerdo } from './guia.js';
 import { voz } from './voces.js';
-import { HOJAS } from './cuaderno.js';
 // Todo lo que se puede examinar con E, con sus textos. Las viejas y el charco revelan dónde está una mancha (queda
 // anotada en el plano); los televisores, el teléfono y los afiches mandan a las emisoras; la basura guarda hojas de un
 // cuaderno, arrancadas (las escribió el anterior: cuaderno.js, HOJAS). Además: pilas (basura y autos), el casete (auto de la radio),
@@ -181,8 +180,8 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     accion: () => (orinar() ? (juego.vueltas === 0 ? 'Llevo años meando en este muro.\nEl muro se acuerda de mí.' : 'El muro ya sabe mi nombre.') : null),
   });
 
-  // la basura: ratas y hojas arrancadas del cuaderno (se pegan de vuelta: historia.js)
-  let hoja = 0, buscadas = 0;
+  // la basura: ratas y pilas (las hojas arrancadas del cuaderno están en los lugares: historia.js)
+  let buscadas = 0;
   ciudad.basuras.forEach((b) => {
     let usada = false;
     agregar({
@@ -191,7 +190,6 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
         usada = true;
         audio.chillidos(b, 4);
         const pilas = buscadas++ % 2 === 0 ? `\n${inventario.dar('pilas')}` : '';
-        if (hoja < HOJAS.length) { const n = hoja++; avisar?.('hoja', n); return `Salen ratas. Abajo hay una hoja arrancada de un cuaderno. Es tu letra.${pilas}`; }
         return `Salen ratas.${pilas || ' No queda nada más.'}`;
       },
     });

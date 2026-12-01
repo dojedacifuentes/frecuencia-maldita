@@ -5,7 +5,8 @@
 //   · qué piensa el protagonista si pasa rato perdido (guia.js);
 //   · qué deja pasar: la sombra no habla, la mancha del baño no despierta y el portón no abre mientras falte lo anterior.
 // Lo que se cumple antes de tiempo (la foto, el reloj) queda guardado y se tacha apenas su línea se pueda leer.
-import { crearCuaderno, HOJAS, notaHtml, fichaHtml, ultimaHojaHtml } from './cuaderno.js';
+import * as THREE from 'three';
+import { crearCuaderno, HOJAS, HOJA_LUGARES, notaHtml, fichaHtml, ultimaHojaHtml } from './cuaderno.js';
 
 // de dónde salió una frecuencia, si nadie dice nada más preciso (emisoras.alAnotar: cómo se anotó)
 const DE = { texto: 'escrita en alguna parte', 'oída': 'moviendo el dial', 'teléfono': 'me la dijeron por teléfono', pista: 'me la dijo la radio' };
@@ -21,7 +22,7 @@ const PRUEBAS = {
 const LUGAR_ZONA = { metro: 'bajo tierra, en el metro', sanatorio: 'en el sanatorio', cerro: 'en el cerro', r9: 'dentro de la fábrica',
   fiesta: 'en la fiesta', pasillos: 'en los pasillos', depto: 'en la casa', radio: 'en la radio 31.7', cine: 'en el cine' };
 
-export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles }) {
+export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles, lugares }) {
   const cuaderno = crearCuaderno();
   const f = {};   // lo que ya pasó en los lugares (se tacha cuando su línea se puede leer)
   const lleva = inventario.lleva;
@@ -40,6 +41,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     radio: posDe(cosas('ciudad', 'entrar a la radio')[0]), micro: posDe(cosas('radio', 'hablar por el micrófono')[0]),
     lapida: posDe(cosas('ciudad', 'leer la lápida')[0]), autoCasete: detalles?.autos[3], tvs: siniestro.depurar.tvs?.[0]?.position,
     boca: siniestro.depurar.boca?.position, puerta: puerta?.pos, capilla: posDe(cosas('ciudad', 'confesarte')[0]),
+    dibujos: posDe(cosas('depto', 'mirar los dibujos')[0]),
   };
   // la vieja más cercana que se ve (se mueven: una se da vuelta)
   function viejaCercana(pj) {
@@ -73,7 +75,10 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       donde: 'El Depto 317 está al oeste del baño, en la misma cuadra.',
       lugar: 'el Depto 317, al oeste del baño', frase: 'Deja el cuaderno del niño en la casa. Depto 317, al oeste del baño.',
       pistas: ['El 317 es la puerta con el letrero DEPTO 317, al oeste del baño.', 'La puerta del Depto 317 está en la misma cuadra que el baño, mirando al este. Adentro, la mesa.'],
-      interior: { depto: () => (lleva.cuadernoNino ? ['Cuaderno: «Dejar su cuaderno en la casa (317)». En la mesa del comedor (E).', P.mesa] : null) },
+      interior: { depto: () => (lleva.cuadernoNino ? ['Cuaderno: «Dejar su cuaderno en la casa (317)». En la mesa del comedor (E).', P.mesa]
+        : !f.cuadernoDejado ? null
+        : juego.modo317 ? ['En la pared del niño hay un dibujo que antes no estaba (E).', P.dibujoNuevo]
+        : ['La radio de la mesa dijo «pon la misma»: sintoniza 31.7 y mira la pared del niño.', P.dibujoNuevo]) },
     },
     reloj: {
       cumple: () => f.reloj, destino: () => P.feria,
@@ -83,9 +88,9 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     },
     columpios: {
       cumple: () => f.columpios, destino: () => P.columpio,
-      donde: 'Los columpios del sitio eriazo, junto a la feria. Llueve, pero igual.',
+      donde: 'Los columpios del sitio eriazo, junto a la feria. Empuja (E) con la radio en 71.3, el número del dibujo.',
       lugar: 'los columpios del sitio eriazo', frase: 'Los columpios, junto a la feria. Alguien cuenta hasta tres y nunca llega.',
-      pistas: ['Los columpios. Hay unos en el sitio eriazo, al lado de la feria.', 'El sitio eriazo está junto a la feria. Hay que tocar el columpio.'],
+      pistas: ['El niño cuenta en la radio, en el número del dibujo. Hay que empujar el columpio.', 'Radio en 71.3, frente al columpio del sitio eriazo, y empujar (E) tres veces.'],
     },
     sombra: {
       cumple: () => mision.paso >= 2,
@@ -101,7 +106,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     // ---- recuerdo 2 · ¿qué me hicieron?
     telefono: {
       cumple: () => f.tel2, destino: () => P.cabina,
-      donde: 'La cabina roja junto al puente, al norte. Va a sonar.',
+      donde: () => (telefonos?.depurar.cabinas[1]?.estado === 'pide' ? 'Pide oír tu sombra: pon la radio en 71.3 y vuelve a levantar el auricular.' : 'La cabina roja junto al puente, al norte. Va a sonar.'),
       lugar: 'la cabina junto al puente', frase: 'Hay una cabina junto al puente. Va a sonar para ti.',
       pistas: ['Una cabina de teléfono junto al puente del canal.\nSi me acerco, va a sonar.', 'La cabina está al norte, a este lado del canal, junto al puente. Hay que contestar.'],
       nota: 'era yo, más cansado',
@@ -109,9 +114,9 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     },
     metro: {
       cumple: () => f.metro, destino: () => P.metro,
-      donde: 'La boca del metro está junto a la plaza central. Abajo, la radio en 66.0.',
+      donde: 'La boca del metro está junto a la plaza central. Abajo, sintoniza 66.0: bajo tierra se oye limpia.',
       lugar: 'el metro, junto a la plaza central', frase: 'Baja al metro. Bajo tierra, el sesenta y seis lee tu número.',
-      pistas: ['El metro. Hay una boca junto a la plaza central.', 'Hay que bajar al metro. Bajo tierra, 66.0 se oye limpia.'],
+      pistas: ['El vidrio de la cabina decía sesenta y seis. Bajo tierra debería oírse.', 'Sintoniza 66.0 en el andén del metro. Cuando pasa el tren, se pierde.'],
       nota: '0317. Carga',
     },
     cine: {
@@ -140,9 +145,9 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     },
     papa: {
       cumple: () => f.papa, destino: () => P.lapida,
-      donde: 'Los nichos del muro oeste. Uno tiene flores frescas.',
+      donde: 'Los nichos del muro oeste. El tuyo tiene flores frescas; lo que dice debajo sólo se ve con la radio en 31.7.',
       lugar: 'los nichos del muro oeste', frase: 'Tu papá está en los nichos del muro oeste. El de las flores frescas.',
-      pistas: ['Los nichos. Todo el muro del oeste está lleno de tumbas.', 'En el muro oeste, un nicho con flores rojas, frescas. Hay que leer la lápida.'],
+      pistas: ['Los nichos. Todo el muro del oeste está lleno de tumbas.', 'En el muro oeste, el nicho con flores rojas. Con la radio en 31.7, leer la lápida.'],
       reescribe: 'Ir a verme',
     },
     casete: {
@@ -233,7 +238,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   function actualizar(dt, emisora, pj) {
     if (!cuaderno.tiene && inventario.lleva.radio) dar();
     if (f.hojaT > 0 && (f.hojaT -= dt) <= 0) abrirUltimaHoja();
-    enElMetro(dt);
+    enElMetro(dt, emisora); actualizarTintas(pj);
     revisar();
     if (emisora && emisora.claridad >= 0.85 && emisora.frase && !emisora.frase.startsWith('(')) {
       cuaderno.frecuencia(emisora.f, 'dice', corto(emisora.frase), false);
@@ -252,7 +257,6 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   }
   function evento(nombre, datos) {
     if (nombre === 'radio') dar();
-    if (nombre === 'hoja') verNota(datos);
     if (nombre === 'telefono' && datos?.k === 1 && cuaderno.visible('telefono')) f.tel2 = true;   // el anterior, en la cabina del puente
     if (nombre === 'telefono' && datos?.k === 0 && datos.como === 'contestada') {   // la mujer: el pan, el niño, 94.3
       cuaderno.anotar('pan', 'me lo guardó ella');
@@ -305,11 +309,42 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   });
   if (P.mesa) interaccion.agregar({ zona: 'depto', pos: P.mesa, radio: 2.2, prioridad: 1, activo: () => toca('casa') && lleva.cuadernoNino,
     etiqueta: 'dejar el cuaderno del niño en la mesa', accion: () => {
-      f.casa = true; lleva.cuadernoNino = false; audio.tecla?.();
-      cuaderno.frecuencia(71.3, 'de', 'un dibujo del niño: la radio del auto de papá');
-      conciencia.pensar('En el dibujo, papá tiene mi abrigo.', { id: 'h:casa' });
-      return 'Lo dejas junto al plato limpio.\nDebajo había un dibujo que antes no estaba: papá manejando de noche. La radio del auto dice 71.3.\nCon letra de niño: «papá pone su canal cuando vuelve».';
+      f.cuadernoDejado = true; lleva.cuadernoNino = false; audio.tecla?.();
+      return 'Lo dejas junto al plato limpio.\nLa radio de la mesa está en 31.7. Una voz de mujer, cansada: «Pon la misma, mi amor. Mira la pared del niño».';
     } });
+  // ---- la tinta de 31.7: escritos que sólo se ven con la radio en esa frecuencia (en la casa, el dibujo; en los nichos, la lápida)
+  function lienzoTinta(w, h, pintar) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const tintas = [];
+  function tinta(textura, w, h, x, y, z, ry, visible, suma = true) {   // suma: brillo sobre fondo oscuro; si no, trazo opaco (sobre algo claro)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textura, transparent: true, depthWrite: false, fog: false, blending: suma ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    m.position.set(x, y, z); m.rotation.y = ry; m.visible = false; m.renderOrder = 4; ciudad.grupo.parent?.add(m);
+    tintas.push({ m, visible }); return m;
+  }
+  if (P.dibujos) {
+    P.dibujoNuevo = { x: P.dibujos.x, z: P.dibujos.z + 1.0 };
+    tinta(lienzoTinta(128, 96, (g) => {   // papá manejando de noche, la radio del auto en 71.3 (crayón que brilla)
+      g.strokeStyle = '#e8d070'; g.lineWidth = 3; g.strokeRect(18, 44, 80, 28); g.beginPath(); g.arc(36, 76, 8, 0, 7); g.arc(84, 76, 8, 0, 7); g.stroke();
+      g.beginPath(); g.arc(46, 34, 8, 0, 7); g.stroke(); g.fillStyle = '#6ae070'; g.fillRect(40, 44, 14, 22);
+      g.fillStyle = '#ff6a50'; g.font = 'bold 18px sans-serif'; g.fillText('71.3', 60, 62); g.font = '11px sans-serif'; g.fillStyle = '#e8d070'; g.fillText('PAPA', 8, 16);
+    }), 1.4, 1.05, P.dibujos.x + 1.06, 1.5, P.dibujos.z + 1.0, -Math.PI / 2, () => juego.zona === 'depto' && juego.modo317 && f.cuadernoDejado);
+    interaccion.agregar({ zona: 'depto', pos: P.dibujoNuevo, radio: 2.0, prioridad: 1, activo: () => juego.modo317 && f.cuadernoDejado && !f.casa,
+      etiqueta: 'mirar el dibujo que apareció', accion: () => {
+        f.casa = true;
+        cuaderno.frecuencia(71.3, 'de', 'un dibujo del niño (sólo se ve en 31.7): la radio del auto de papá');
+        conciencia.pensar('En el dibujo, papá tiene mi abrigo.', { id: 'h:casa' });
+        return 'Con la radio en 31.7, en la pared del niño brilla un dibujo que antes no estaba: papá manejando de noche. La radio del auto dice 71.3.\nCon letra de niño: «papá pone su canal cuando vuelve».';
+      } });
+  }
+  if (P.lapida) {
+    const NX = P.lapida.x - 1.9;
+    tinta(lienzoTinta(160, 48, (g) => { g.fillStyle = '#9a0d06'; g.font = 'italic bold 17px sans-serif'; g.textAlign = 'center'; g.fillText('Baño Plaza Sur · 03:17', 80, 30);
+      g.strokeStyle = 'rgba(154,13,6,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 38); g.lineTo(146, 36); g.stroke(); }),
+      0.9, 0.27, NX + 0.665, 1.24, P.lapida.z, Math.PI / 2, () => juego.zona === 'ciudad' && juego.modo317 && Math.hypot(P.lapida.x - (juego.pj?.x ?? 999), P.lapida.z - (juego.pj?.z ?? 999)) < 14, false);
+  }
+  function actualizarTintas(pj) { juego.pj = pj; for (const t of tintas) t.m.visible = t.visible(); }
   const reloj = (vieja) => {
     const r = vieja();
     if (f.reloj) return r;
@@ -322,11 +357,22 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     f.reloj = true; cuaderno.iniciales = true;
     return '«¿Viene por el reloj? Ya está pagado. Usted ya pagó. Hace años».\nTe lo pasa sin mirarte. Atrás tiene dos iniciales: las tuyas.\n«Su señora vino a preguntar por usted. Dijo que la llamara».';
   });
+  // el columpio: hay que empujarlo tres veces con la radio en 71.3; el niño cuenta y, por primera vez, llega al tres
   enganchar(cosas('ciudad', 'tocar el columpio'), (vieja) => {
     if (!toca('columpios')) return vieja();
-    f.columpios = true; juego.dial = 71.3; juego.radioApagada = false; audio.susurro?.(1);
+    const col = lugares?.depurar.columpios;
+    if (col) col.empuje = Math.min(0.95, (col.empuje || 0) + 0.4);
+    audio.chirrido?.();
+    if (juego.radioApagada || Math.abs(juego.dial - 71.3) > 0.4) {
+      f.empujes = 0;
+      return 'Empujas el columpio. Va y viene, cruje. Llueve.\nLa radio chisporrotea: setenta y algo. Algo cuenta, muy bajo. Pon el número del dibujo y vuelve a empujar.';
+    }
+    f.empujes = (f.empujes || 0) + 1; audio.susurro?.(0.8);
+    if (f.empujes === 1) return 'Empujas. En 71.3, una voz de niño, contenta: «uno…».';
+    if (f.empujes === 2) return 'Empujas más fuerte. «…dos…». Siempre se cortaba aquí.';
+    f.columpios = true;
     cuaderno.frecuencia(71.3, 'se', 'frente a la plaza del baño');
-    return 'Llueve. El columpio está tibio.\nLa radio baja sola a 71.3: una voz de niño cuenta «uno… dos…» y nunca llega al tres.\nEntre la estática: «…frente al baño, donde se ve la plaza…».';
+    return 'Empujas una tercera vez. «…¡tres!». Por primera vez llega al tres.\nDespués, en voz baja: «papá, te espero frente al baño, donde se ve la plaza».';
   });
 
   // la boca del cerro espera a la lista (si no, se llega al sanatorio sin el número y no se entiende qué hacer)
@@ -343,15 +389,24 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     conciencia.pensar('¿Estoy recordando, o me están enseñando qué recordar?', { id: 'alg:cine', ya: true });
     return 'Hoy la película es otra: la admisión del sanatorio.\nUn hombre con tu abrigo firma un papel. Sonríe. Nadie lo obliga.\nEn el formulario: «Admisión voluntaria · Sujeto 0317». Y tus dos iniciales.';
   });
-  // bajo tierra, la radio baja sola a 66.0 y lee la carga del tren
-  function enElMetro(dt) {
+  // bajo tierra hay que sintonizar 66.0 (nadie la pone por ti); el tren que pasa tapa la señal. Pistas, de menos a más.
+  function enElMetro(dt, emisora) {
     if (!toca('metro') || f.metro || juego.zona !== 'metro' || juego.estado !== 'jugando') { f.metroT = 0; return; }
     f.metroT = (f.metroT || 0) + dt;
-    if (f.metroT < 1.6) return;
-    f.metro = true; juego.dial = 66.0; juego.radioApagada = false;
-    cuaderno.frecuencia(66.0, 'se', 'bajo tierra, en el metro'); cuaderno.frecuencia(66.0, 'dice', '0317. Destino: sanatorio');
-    hud.limpiar(); hud.decir('La radio baja sola a 66.0. Bajo tierra se oye limpia: una voz lee números de carga.\n«…cero tres cero uno… cero tres uno seis… cero tres uno siete. Destino: sanatorio».', 7);
-    conciencia.pensar('Cero tres uno siete. Lo dijo como se dice el número de un bulto.', { id: 'h:metro' });
+    if (emisora?.f === 66.0 && emisora.claridad >= 0.85) {
+      f.metro = true;
+      cuaderno.frecuencia(66.0, 'se', 'bajo tierra, en el metro'); cuaderno.frecuencia(66.0, 'dice', '0317. Destino: sanatorio');
+      hud.limpiar(); hud.decir('Bajo tierra, 66.0 se oye limpia: una voz lee números de carga.\n«…cero tres cero uno… cero tres uno seis… cero tres uno siete. Destino: sanatorio».', 7);
+      conciencia.pensar('Cero tres uno siete. Lo dijo como se dice el número de un bulto.', { id: 'h:metro' });
+      return;
+    }
+    if (f.metroT > 8 && !f.metroP1) { f.metroP1 = true; conciencia.pensar('El vidrio de la cabina decía sesenta y seis.\nBajo tierra debería oírse.', { id: 'h:metro1', ya: true }); }
+    if (f.metroT > 22 && !f.metroP2) { f.metroP2 = true; hud.limpiar(); hud.decir('La radio chisporrotea en los sesenta. Algo lee números, muy cerca.', 4); }
+    if (f.metroT > 40 && !f.metroP3) { f.metroP3 = true; hud.limpiar(); hud.decir('Sintoniza 66.0 aquí abajo: Z / X (o LB / RB en el mando). Cuando pasa el tren, se pierde.', 6); }
+  }
+  function objetivoMetro() {
+    if (!toca('metro') || f.metro) return null;
+    return ['Cuaderno: «Bajar al metro. NO subir al tren». Sintoniza 66.0 en el andén: bajo tierra se oye limpia.', null];
   }
 
   // ------------------------------------------------------------------ los lugares del recuerdo 3
@@ -364,14 +419,17 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     conciencia.pensar('La frecuencia muerta soy yo, hablando solo.\nY alguien lo graba.', { id: 'h:mensaje' });
     return 'Dices tu nombre. La radio lo repite un segundo tarde, con tu voz.\nEn la consola hay una cinta puesta: «0316 → 0317». La pones.\nEs tu voz, más cansada, leyendo esta misma lista: «…buscar al niño… el reloj… los columpios… ir a ver a papá…».';
   });
-  const papa = (vieja) => {
+  // los nichos: el tuyo se reconoce por las flores; lo escrito debajo, sólo con la tinta de 31.7
+  const papa = (vieja, c) => {
     const r = vieja();
     if (!toca('papa')) return r;
+    if (etiq(c) !== 'leer la lápida') return `${r}\nUno tiene flores frescas, más al sur. Ese es el que buscas.`;
+    if (!juego.modo317) return `${r}\nDebajo del nombre raspado hay algo escrito y borrado. Con la radio en 31.7, quizás se lea.`;
     f.papa = true;
     cuaderno.frecuencia(31.7, 'se', 'en el baño de la plaza sur');
     alguien?.anotar('nichos', 'Los nichos: «ir a ver a papá» lleva a un nicho con su nombre raspado y flores frescas. Abajo, a lápiz: «Baño Plaza Sur · 03:17».');
     conciencia.pensar('Vine a ver a mi papá. Traje las flores que ya estaban.', { id: 'h:papa' });
-    return `${r}\nNo hay ningún papá. El nombre está raspado. Abajo, a lápiz: «Baño Plaza Sur · 03:17».`;
+    return `${r}\nNo hay ningún papá. El nombre está raspado. Con la radio en 31.7, debajo aparece una letra a lápiz: «Baño Plaza Sur · 03:17».`;
   };
   enganchar(cosas('ciudad', 'leer la lápida'), papa);
   enganchar(cosas('ciudad', 'mirar los nichos'), papa);
@@ -414,13 +472,10 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   let fotoAlQueViene = false;   // «Escribirle al que viene, y dejarle la foto»: la próxima noche empieza con ella
   function abrirUltimaHoja() {
     if (juego.ultimaHoja || !papeles) return;
-    // arrancar la lista pide las dos cosas que no fabricaron: las hojas del anterior y la foto
-    const todas = cuaderno.hojas >= HOJAS.length, conFoto = !!lleva.foto;
-    const falta = !todas ? 'Faltan hojas. Alguien arrancó el final de este cuaderno.' : !conFoto ? 'Sin la foto no tengo cómo probar que esta lista no es mía.' : '';
-    const opciones = [{ texto: conFoto ? 'Escribirle al que viene, y dejarle la foto' : 'Escribirle al que viene', accion: () => elegirHoja('dejar') }];
-    if (todas && conFoto) opciones.push({ texto: 'Arrancar la lista', accion: () => elegirHoja('arrancar') });
-    opciones.push({ texto: 'Dejarla en blanco', accion: () => elegirHoja('blanco') });
-    papeles.mostrar({ frase: 'Abriste el cuaderno en la última hoja.', clase: 'final papel rayado agujeros', html: ultimaHojaHtml({ falta }), opciones, casillas: true });
+    const conFoto = !!lleva.foto;
+    const opciones = [{ texto: conFoto ? 'Escribirle al que viene, y dejarle la foto' : 'Escribirle al que viene', accion: () => elegirHoja('dejar') },
+      { texto: 'Dejarla en blanco', accion: () => elegirHoja('blanco') }];
+    papeles.mostrar({ frase: 'Abriste el cuaderno en la última hoja.', clase: 'final papel rayado agujeros', html: ultimaHojaHtml({}), opciones, casillas: true });
   }
   function elegirHoja(cual) {
     if (juego.ultimaHoja) return;
@@ -436,7 +491,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   function verNota(i) {
     if (!papeles) { if (cuaderno.hoja(i)) avisar(`Pegas la hoja suelta en el cuaderno (${cuaderno.hojas}/7)`); return; }
     papeles.mostrar({ frase: 'Una hoja arrancada de un cuaderno. Es tu letra.', html: notaHtml(i), escape: 0,
-      opciones: [{ texto: 'Guardarla en el cuaderno', accion: () => { if (cuaderno.hoja(i)) avisar(`Pegas la hoja suelta en el cuaderno (${cuaderno.hojas}/7)`); } }] });
+      opciones: [{ texto: 'Guardarla en el cuaderno', accion: () => { if (cuaderno.hoja(i)) { avisar(`Pegas la hoja suelta en el cuaderno (${cuaderno.hojas}/7)`); if (cuaderno.hojas >= HOJAS.length) desbloquear318(); } } }] });
   }
   // la ficha del sanatorio: a máquina; se guarda en el cuaderno (y anota el canal 13.9)
   function verFicha(v) {
@@ -447,6 +502,45 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     };
     if (!papeles) { guardar(); return; }
     papeles.mostrar({ frase: 'Estás leyendo tu ficha del sanatorio.', html: fichaHtml(v), escape: 0, opciones: [{ texto: 'Guardarla en el cuaderno', accion: guardar }] });
+  }
+
+  // ------------------------------------------------------------------ las siete hojas del anterior, en los lugares sin función
+  const autosQuemados = interaccion.depurar.find((c) => c.zona === 'ciudad' && etiq(c) === 'mirar dentro del auto'
+    && Math.hypot(posDe(c).x - (sitios.cercadas?.autos?.x ?? 44), posDe(c).z - (sitios.cercadas?.autos?.z ?? -44)) < 4);
+  interaccion.agregar({ zona: 'ciudad', pos: { x: 7.6, z: 4.4 }, radio: 2.4, etiqueta: 'sentarte en la banca',
+    accion: () => 'Te sientas. La plaza está vacía. El reloj de la esquina sigue en 03:17.' });
+  const HOJA_EN = [
+    [cosas('ciudad', 'mirar la ropa colgada'), 'En el bolsillo de un abrigo verde colgado, igual al tuyo, hay una hoja doblada.'],
+    [autosQuemados ? [autosQuemados] : [], 'En la guantera del auto quemado hay una hoja doblada, seca. Lo único seco en la ciudad.'],
+    [cosas('ciudad', 'golpear una puerta'), 'Por debajo de una de las puertas sale una hoja doblada, como si alguien la empujara desde adentro.'],
+    [cosas('ciudad', 'sentarte en la banca'), 'Entre las tablas de la banca hay una hoja doblada, mojada por un lado.'],
+    [cosas('ciudad', 'mirar bajo el paraguas'), 'Amarrada al mango del paraguas, con un elástico, hay una hoja doblada.'],
+    [cosas('ciudad', 'mirar las cabezas'), 'Dentro de una de las cabezas de muñeca hay una hoja enrollada.'],
+    [cosas('ciudad', 'mirar hacia arriba'), 'Al pie de la obra, entre los ladrillos, hay una hoja doblada. Arriba, el del tercer piso no se mueve.'],
+  ];
+  HOJA_EN.forEach(([lista, texto], i) => enganchar(lista, (vieja) => {
+    const r = vieja();
+    if (cuaderno.depurar.hojas.has(i) || f.hojaAbierta === i) return r;
+    f.hojaAbierta = i; setTimeout(() => { if (f.hojaAbierta === i) f.hojaAbierta = null; }, 4000);
+    verNota(i);
+    return r ? `${r}\n${texto}` : texto;
+  }));
+  const posHoja = (i) => posDe(HOJA_EN[i][0][0]);
+  // la que sigue (la primera que falta): adónde apunta 77.3
+  function hojaCercana(pj) {
+    if (juego.zona !== 'ciudad' || !pj) return null;
+    const i = HOJAS.findIndex((_, k) => !cuaderno.depurar.hojas.has(k));
+    const p = i >= 0 && posHoja(i);
+    if (!p) return null;
+    return { i, d: Math.hypot(p.x - pj.x, p.z - pj.z), lugar: HOJA_LUGARES[i], pag: [3, 8, 12, 19, 23, 31, 40][i] };
+  }
+  // las siete juntas: 31.8, un minuto después. Queda en la libreta y marcada en el dial.
+  function desbloquear318() {
+    emisoras.anotar(31.8, 'hojas');
+    cuaderno.frecuencia(31.8, 'de', 'las siete hojas de 0316'); cuaderno.frecuencia(31.8, 'se', 'donde preguntan: el núcleo de R9');
+    cuaderno.frecuencia(31.8, 'dice', 'nada. Un minuto después');
+    avisar('Juntas, las siete hojas dicen un número: 31.8. Un minuto después de 31.7');
+    conciencia.pensar('Treinta y uno ocho. Un minuto después de mí.\nDonde me pregunten, ahí lo voy a contestar.', { id: 'h:318', ya: true });
   }
 
   function pistasDeAhora() { const a = cuaderno.actual(); return (a && L[a.id]?.pistas) || null; }
@@ -506,6 +600,6 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const i = hojas.findIndex((h) => h.hasAttribute('data-ahora'));
     pagina(0, i >= 0 ? i : 1);
   }
-  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, entregarFoto, elegirHoja, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, entregarFoto, elegirHoja, hojaCercana, objetivoMetro, desbloquear318, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
     actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }

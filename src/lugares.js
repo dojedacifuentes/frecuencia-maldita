@@ -422,13 +422,15 @@ export function crearLugares(escena, ciudad) {
     cara.rotation.y = Math.atan2(camara.position.x - cara.position.x, camara.position.z - cara.position.z);
     // columpios: se mecen solos; si te acercas (o los miras de cerca), se detienen de golpe
     const dC = Math.hypot(pj.x - columpio.position.x, pj.z - columpio.position.z);
-    const quietos = dC < 6.5;
-    if (quietos && !columpios.quietos && audio) audio.golpe(0.25);
+    const quietos = dC < 6.5, empuje = columpios.empuje || 0;   // empuje: lo empujaste tú (historia.js)
+    if (quietos && !columpios.quietos && audio && empuje < 0.03) audio.golpe(0.25);
     columpios.quietos = quietos;
     for (const a of asientos) {
-      a.angulo = quietos ? a.angulo * Math.max(0, 1 - dt * 25) : Math.sin(t * 1.9 + a.fase) * a.amp;
+      a.angulo = empuje > 0.03 ? Math.sin(t * 2.4 + a.fase) * empuje * (a === asientos[0] ? 1 : 0.35)
+        : quietos ? a.angulo * Math.max(0, 1 - dt * 25) : Math.sin(t * 1.9 + a.fase) * a.amp;
       a.pivote.rotation.x = a.angulo;
     }
+    columpios.empuje = Math.max(0, empuje - dt * 0.08);
     columpios.chirrido -= dt;
     if (!quietos && dC < 18 && columpios.chirrido <= 0 && audio) { audio.chirrido(); columpios.chirrido = 1.65; }
     // feria: la carne se mece, las moscas zumban sobre el pescado, las radios chisporrotean
@@ -458,5 +460,5 @@ export function crearLugares(escena, ciudad) {
   // lo que no se mueve, junto (una malla por material); lo que se mueve o parpadea queda aparte
   juntarQuietas(grupo, [cara, columpio, vendedora, santo, ampolleta, ...ropa.map((r) => r.m), ...puestos.map((p) => p.colgante).filter(Boolean), ...velasN]);
 
-  return { actualizar, registrar, depurar: { pasaje, cara, columpio, asientos, vendedora, puestos, capilla: { x: cp.x, z: cp.z, zS, zN, xW, xE } } };
+  return { actualizar, registrar, depurar: { columpios, pasaje, cara, columpio, asientos, vendedora, puestos, capilla: { x: cp.x, z: cp.z, zS, zN, xW, xE } } };
 }

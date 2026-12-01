@@ -321,7 +321,8 @@ function leerTeclas(dt) {
   if (k('KeyX')) juego.dial = Math.min(108, juego.dial + dt * vel);
   if (!k('KeyZ') && !k('KeyX')) {
     // al soltar, la aguja se asienta sola: en las anotadas desde más lejos (0,6), en las demás si ya estás cerca (0,35)
-    const f = FRECUENCIAS.find((x) => Math.abs(x - juego.dial) < (emisoras.conoce(x) ? 0.6 : 0.35));
+    let f;   // la más cercana (31.8, sólo si ya se conoce)
+    for (const x of FRECUENCIAS) { if (x === 31.8 && !emisoras.conoce(31.8)) continue; const dd = Math.abs(x - juego.dial); if (dd < (emisoras.conoce(x) ? 0.6 : 0.35) && (f === undefined || dd < Math.abs(f - juego.dial))) f = x; }
     if (f !== undefined) juego.dial += (f - juego.dial) * Math.min(1, dt * 4);
   }
 }
@@ -487,7 +488,7 @@ function objetivoActual(pj, enBano) {
   if (!inventario.lleva.radio) return ['Recoge la radio en la repisa del baño (E).', ciudad.sitios.bano.radio.position];
   const fono = juego.zona === 'ciudad' && telefonos.sonando();
   if (fono) return [`¡CONTESTA EL TELÉFONO! (E) Está sonando cerca: quedan ${fono.quedan} segundos.`, fono.pos];
-  if (juego.zona === 'metro') return metro.objetivo(pj);
+  if (juego.zona === 'metro') { const om = metro.objetivo(pj); return /^(¡|Quédate)/.test(om[0]) ? om : historia.objetivoMetro() || om; }
   if (juego.zona === 'cerro') return cerro.objetivo(pj, mision.paso >= 3);
   if (juego.zona === 'sanatorio') return sanatorio.objetivo(pj);
   if (juego.zona === 'r9') return r9.objetivo(pj);
@@ -695,7 +696,7 @@ function actualizarTodo(dt, t) {
     peligro = c.peligro; nieblaExtra = c.niebla || 0;
     audio.setFiesta(0, 200);
   } else if (juego.zona === 'r9') {
-    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces, foto: inventario.lleva.foto, radioApagada: !!juego.radioApagada }).peligro;
+    peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces, foto: inventario.lleva.foto, radioApagada: !!juego.radioApagada, dial: juego.dial, conoce318: emisoras.conoce(31.8) }).peligro;
     audio.setFiesta(0.12, 260);   // la música de la fiesta, apagada, a través de los muros
   } else if (juego.zona === 'sanatorio') {
     peligro = sanatorio.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas).peligro;
@@ -727,7 +728,7 @@ function actualizarTodo(dt, t) {
   const cercaDe317 = Math.max(0, 1 - Math.abs(juego.dial - 31.7) / 6);
   const emisora = emisoras.actualizar(dt, tieneRadio ? (juego.radioApagada ? null : juego.dial) : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
     capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje,
-    pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO, permiteSombra: historia.permite('sombra') });
+    pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO, permiteSombra: historia.permite('sombra'), hoja: historia.hojaCercana(pj), trenPasa: !!metro.depurar.tren.corre });
   historia.actualizar(dt, emisora, pj);   // tacha lo cumplido en el cuaderno y anota lo que se oye limpio
   registro.tick(dt, { capitulo: conciencia.capitulo(), objetivo: document.getElementById('obj-texto')?.textContent, emisora: emisora?.f,
     zona: juego.zona, evidencias: [...director.estado().pruebas, ...alguien.depurar.halladas.keys()] });
@@ -739,6 +740,11 @@ function actualizarTodo(dt, t) {
       juego.bipT -= dt;
       if (juego.bipT <= 0) { audio.bip(senal); juego.bipT = 1.3 - senal * 1.12; }
     }
+  }
+  // 77.3: el rastreo de las hojas del anterior (barras y pitidos, más fuertes cerca)
+  if (senal == null && emisora?.f === 77.3 && juego.zona === 'ciudad') {
+    const h = historia.hojaCercana(pj);
+    if (h && h.d < 45) { senal = Math.max(0.05, 1 - h.d / 45); juego.bipT -= dt; if (juego.bipT <= 0) { audio.bip(senal); juego.bipT = 1.3 - senal * 1.12; } }
   }
   hud.senalNivel(senal);
   // la linterna se gasta (y parpadea cuando le queda poco)
@@ -906,7 +912,7 @@ telefonos.conectar({ conciencia });
 const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces });
 // la historia principal, contada por el cuaderno del protagonista: qué se tacha, adónde ir, qué deja pasar (historia.js)
 const papeles = crearPapeles({ juego, audio });   // la nota, la ficha y la última hoja, con el juego detenido
-var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles });
+var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles, lugares });
 telefonos.conectar({ alTerminar: (k, como) => historia.evento('telefono', { k, como }) });
 mision.conectar({ permite: (q) => historia.permite(q) });
 conciencia.conectar({ historia });   // los capítulos siguen la lista
