@@ -3,6 +3,9 @@
 // nichos de luz roja. Cuando vas por el túnel, el tren arranca detrás de ti: hay que meterse en un nicho (o llegar a la
 // escalera del fondo) antes de que pase. Si te alcanza, despiertas en el baño.
 // Es una zona aparte (como la fiesta): se entra y se sale con un fundido.
+// Subir al tren (02-12-2026): la lista dice «NO subir al tren». Se puede igual: el tren arranca contigo adentro (una
+// cinemática lo muestra pasar desde un nicho: van sentados con tu abrigo) y te bajas al final del túnel. Queda a lápiz
+// en «Lo que hice yo» (historia.js).
 import * as THREE from 'three';
 import { material, textura, ps1Material } from './ps1.js';
 
@@ -69,11 +72,12 @@ export function crearMetro(escena, ciudad) {
   carro.position.y = 1.6; tren.add(carro);
   const ventanaMat = new THREE.MeshBasicMaterial({ color: 0x4a4636 });
   const texPasajero = textura('s_vieja_frente');
+  const pasajeros = [];   // al subir, se tiñen con el verde de tu abrigo
   for (let k = 0; k < 6; k++) {
     const x = -LARGO_T / 2 + 1.6 + k * 2.75;
     const v = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), ventanaMat); v.position.set(x, 2.0, 1.51); tren.add(v);
     const p = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.9), new THREE.MeshBasicMaterial({ map: texPasajero, transparent: true, alphaTest: 0.5, color: 0x8a8670 }));
-    p.position.set(x + (k % 2 ? 0.3 : -0.3), 1.85, 1.53); tren.add(p);
+    p.position.set(x + (k % 2 ? 0.3 : -0.3), 1.85, 1.53); tren.add(p); pasajeros.push(p.material);
   }
   const faro = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 2.0), new THREE.MeshBasicMaterial({ color: 0xfff4c0, fog: false }));
   faro.position.set(LARGO_T / 2 + 0.06, 1.4, 0); tren.add(faro);
@@ -81,7 +85,8 @@ export function crearMetro(escena, ciudad) {
   const blancoTren = new THREE.Object3D(); blancoTren.position.set(LARGO_T / 2 + 10, 1, 0); tren.add(luzTren, blancoTren); luzTren.target = blancoTren;
   grupo.add(tren);
   const TREN_X0 = MO.x - 2;
-  const trenEstado = { x: TREN_X0, corre: false, paso: false };
+  const trenEstado = { x: TREN_X0, corre: false, paso: false, aBordo: false };
+  const ctx = {};   // conectar(): cine, jugador, hud, alSubir
   const choqueTren = { x0: 0, x1: 0, z0: Z_VIA0, z1: Z_VIA1 - 0.1 };
   const camaraTren = { x0: -9999, x1: -9999, z0: Z_VIA0, z1: Z_VIA1 - 0.1, soloCamara: true };
   col.push(choqueTren, camaraTren);
@@ -141,7 +146,9 @@ export function crearMetro(escena, ciudad) {
   // ---------- estado y animación
   let horn = 0;
   function reiniciar() {
-    trenEstado.x = TREN_X0; trenEstado.corre = false; trenEstado.paso = false; luzTren.intensity = 0;
+    if (trenEstado.aBordo && ctx.jugador) ctx.jugador.estado.raiz.visible = true;
+    pasajeros.forEach((m) => m.color.setHex(0x8a8670));
+    trenEstado.x = TREN_X0; trenEstado.corre = false; trenEstado.paso = false; trenEstado.aBordo = false; luzTren.intensity = 0;
     tren.position.set(trenEstado.x, 0, (Z_VIA0 + Z_VIA1) / 2);
     choqueTren.x0 = TREN_X0 - LARGO_T / 2; choqueTren.x1 = TREN_X0 + LARGO_T / 2; camaraTren.x0 = camaraTren.x1 = -9999;
   }
@@ -168,14 +175,39 @@ export function crearMetro(escena, ciudad) {
       horn -= dt; if (horn <= 0 && audio) { audio.bocina(); horn = 2.2; }
       const frente = trenEstado.x + LARGO_T / 2, cola = trenEstado.x - LARGO_T / 2;
       // te alcanza si estás en la vía (no en un nicho) cuando pasa
-      if (pj.x < frente + 0.4 && pj.x > cola && pj.z < Z_VIA1 + 0.15 && pj.x > X_ANDEN1 - 1) { trenEstado.corre = false; trenEstado.paso = true; estadoJuego.capturado(); }
+      if (!trenEstado.aBordo && pj.x < frente + 0.4 && pj.x > cola && pj.z < Z_VIA1 + 0.15 && pj.x > X_ANDEN1 - 1) { trenEstado.corre = false; trenEstado.paso = true; estadoJuego.capturado(); }
       peligro = Math.max(0, 1 - (pj.x - frente) / 25);
-      if (cola > X_FIN + 2) { trenEstado.corre = false; trenEstado.paso = true; luzTren.intensity = 0; camaraTren.x0 = camaraTren.x1 = -9999; }
+      if (cola > X_FIN + 2) { trenEstado.corre = false; trenEstado.paso = true; luzTren.intensity = 0; camaraTren.x0 = camaraTren.x1 = -9999; if (trenEstado.aBordo) bajar(); }
       tren.position.x = trenEstado.x;
       choqueTren.x0 = choqueTren.x1 = -9999;   // en marcha, el choque es el atropello
       camaraTren.x0 = trenEstado.x - LARGO_T / 2; camaraTren.x1 = trenEstado.x + LARGO_T / 2;
     }
-    return { peligro: enNicho(pj) ? peligro * 0.4 : peligro };
+    return { peligro: trenEstado.aBordo ? 0 : enNicho(pj) ? peligro * 0.4 : peligro };
+  }
+
+  // ---------- subir al tren: arranca contigo adentro; desde un nicho se lo ve pasar; te bajas al final del túnel
+  function subir() {
+    if (trenEstado.corre || trenEstado.paso || !ctx.jugador) return 'El tren ya se fue.';
+    const e = ctx.jugador.estado;
+    trenEstado.aBordo = true; trenEstado.corre = true; luzTren.intensity = 60; horn = 0;
+    pasajeros.forEach((m) => m.color.setHex(0x5e7048));   // todos con tu abrigo
+    e.raiz.visible = false; e.linternaOn = false;
+    ctx.alSubir?.();
+    ctx.hud?.limpiar();
+    ctx.hud?.decir('Subes. Van sentados con tu abrigo, cada uno con una radio en 31.7 sobre las piernas.\nEn los respaldos hay números: 0301, 0302… El 0317 está vacío y tibio. Te sientas. Nadie te mira.', 8);
+    const nicho = NICHOS[2], mira = new THREE.Vector3();
+    ctx.cine?.libre('tren', 7.6, (u, cam) => {
+      if (u < 0.32) { cam.position.set(MO.x + 7, 1.6, Z_VIA1 + 2.6); mira.set(tren.position.x, 1.9, Z_VIA1 - 0.4); }   // desde el andén, cómo parte
+      else { cam.position.set(nicho + 0.6, 1.55, Z_VIA1 + 0.3); mira.set(Math.min(tren.position.x + LARGO_T / 2, nicho - 6), 1.6, Z_VIA1 - 1.6); }   // desde la boca de un nicho: el faro que viene y el tren que pasa delante
+      cam.lookAt(mira);
+    });
+    return null;
+  }
+  function bajar() {
+    const e = ctx.jugador.estado, ll = llegadas.metro.norte;
+    trenEstado.aBordo = false; e.raiz.visible = true;
+    e.pos.set(ll.x, 0.15, ll.z); e.rumbo = ll.rumbo; e.yawCam = ll.rumbo; ctx.jugador.reiniciarSeguimiento?.();
+    ctx.hud?.limpiar(); ctx.hud?.decir('Te bajas al final del túnel. El tren sigue sin ti, con el 0317 vacío.', 4);
   }
 
   // qué hacer abajo, para el objetivo de arriba
@@ -197,6 +229,8 @@ export function crearMetro(escena, ciudad) {
     interaccion.agregar({ zona: 'metro', pos: { x: MO.x - 4, z: Z_VIA1 + 0.6 }, radio: 2.4, activo: () => !trenEstado.corre && !trenEstado.paso, etiqueta: 'mirar el tren',
       accion: () => 'Los pasajeros no tienen cara.\nTodos llevan una radio en 31.7 sobre las piernas.\nEl tren tiene el motor encendido.' });
     interaccion.agregar({ zona: 'metro', pos: { x: MO.x + 5, z: Z_ANDEN1 - 1.2 }, radio: 2.2, etiqueta: 'mirar el reloj', accion: () => '03:17. Próximo tren: 03:17.' });
+    interaccion.agregar({ zona: 'metro', pos: { x: MO.x + 2, z: Z_VIA1 + 0.5 }, radio: 1.5, prioridad: 1, activo: () => !trenEstado.corre && !trenEstado.paso,
+      etiqueta: 'subir al tren (la lista dice que no)', accion: subir });
   }
 
   // dónde aparecer al bajar o al subir
@@ -205,5 +239,5 @@ export function crearMetro(escena, ciudad) {
     ciudad: { sur: { x: bocaSur.pos.x, z: bocaSur.pos.z + 0.6, rumbo: 0 }, norte: { x: bocaNorte.pos.x, z: bocaNorte.pos.z - 0.6, rumbo: Math.PI } },
   };
 
-  return { col, actualizar, objetivo, registrar, reiniciar, llegadas, depurar: { tren: trenEstado, nichos: NICHOS, salida } };
+  return { col, actualizar, objetivo, registrar, reiniciar, llegadas, conectar: (o) => Object.assign(ctx, o), depurar: { tren: trenEstado, nichos: NICHOS, salida, subir } };
 }

@@ -456,3 +456,21 @@ Las líneas por capítulo de `emisoras.js` siguen ahora los capítulos de la bib
   - después del baño, pide la foto;
   - en R9, pide dejarla en la bandeja.
 - **101.7:** suma noticias de la puerta del candado y de la capilla.
+
+## Obedecer o torcer (02-12-2026) · líneas nuevas, sólo como subtítulo
+- **94.3, capítulo 1:** «Lo único tuyo va a ser lo que hagas distinto de la lista. Anótalo con lápiz, que la lista
+  está en tinta».
+- **66.0 frente al Kumon** (las tareas del niño):
+  - «Tres más uno, cuatro. Tres más uno… cuatro»;
+  - «Tres diecisiete más uno… profe, ese no está en el libro»;
+  - «Cero tres uno seis, cero tres uno siete… ¿Viene mi papá?».
+- **101.7 frente al Kumon, si llegaste tarde** (la profesora):
+  - «Ya se fue. Lo vino a buscar un señor con abrigo verde a las tres y cuarto»;
+  - «Dijo que era el papá. Tenía tu voz. Llegó a la hora, por una vez».
+- **El cine Rex, el sonido de la película:**
+  - en 13.9, «El sujeto cero tres uno siete se presenta por su propia voluntad. Firma. Sonríe. Nadie lo obliga» y
+    «Admisión voluntaria. El sanatorio agradece su colaboración»;
+  - en 94.3, «Mira la mano que firma. No es la tuya: otro te la sostiene» y «Te trajeron dormido. La sonrisa se la
+    pusieron después. Yo también la vi».
+- **La cinta de los nichos, la primera noche** (el anterior): «Al que venga: la lista no es tuya. Hazla igual, en
+  orden. Lo único tuyo va a ser lo que hagas distinto».

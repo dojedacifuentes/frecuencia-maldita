@@ -926,3 +926,59 @@ Luces de otras zonas escondidas por distancia, copias del protagonista tapadas p
 espejo del baño sólo si se ve y la que gatea se carga al subir al cerro. Integrado con una corrección (la niebla usa
 la profundidad, no la distancia); las comparaciones de píxeles y las mediciones con tarjeta gráfica están en ese
 documento.
+
+## Obedecer o torcer (Claude Code, PC 1, 02-12-2026) · rama `feat/torcer-la-lista` · `docs/IDEAS_ESCENAS.md`, sección F
+El propietario pidió más jugabilidad en las escenas que ya existen, con más coherencia narrativa. Se eligió una
+columna para todo el juego y cinco escenas para empezar.
+
+**La columna.** Cada parada se cumple como dice la lista (lo que espera R9) o a su manera.
+- Lo torcido queda a lápiz en una página nueva del cuaderno, «Lo que hice yo» (`cuaderno.torcer`).
+- La capilla pide confesarlo; lo confesado se tacha (`cuaderno.confesar`): «ya no es suyo».
+- Lo que guarda aparece en la última hoja (`ultimaHojaHtml({ propio })`).
+- 94.3 lo anuncia en el capítulo 1: «Lo único tuyo va a ser lo que hagas distinto de la lista».
+
+**Las cinco:**
+1. **El Kumon** (`historia.js`):
+   - Con menos de 90 s de calle desde que tienes el cuaderno (`A_TIEMPO`), llegas a la hora: eso es lo torcido, porque
+     la lista dice «NO LLEGAR TARDE OTRA VEZ».
+   - Si llegas tarde, la línea queda con «otro llegó a la hora». Frente a la puerta, 101.7 es la profesora: se lo llevó
+     un señor con abrigo verde.
+   - Frente al Kumon, 66.0 son las sumas del niño. Lo arma `historia.radioLugar` → `emisoras` (`c.especial`).
+2. **El cine:**
+   - La película no tiene sonido. La primera vez no cuenta y el objetivo lo explica: «sintoniza 13.9 o 94.3».
+   - En 13.9 se oye la versión de la institución («firma por su voluntad»); en 94.3, la del anterior («te trajeron
+     dormido»).
+   - Se elige cuál anotar: la de 94.3 es lo torcido, y la línea queda «No firmé: me trajeron».
+   - Si no oye ninguna, la segunda vez cuenta igual: no bloquea.
+3. **El metro** (`metro.js`, `subir()`): «subir al tren (la lista dice que no)».
+   - Una cinemática de 7,6 s: desde el andén, cómo parte; desde la boca de un nicho, el faro que viene y el tren que
+     pasa con los pasajeros teñidos de verde.
+   - Te bajas al final del túnel.
+   - No atropella mientras vas a bordo.
+4. **El estudio de la radio:** se elige qué grabar.
+   - «Ya voy para la casa. Guárdenme pan»: lo de la lista.
+   - «Al que venga: llega a tiempo. Una vez»: lo torcido.
+   - Callar: también lo torcido.
+5. **Los nichos:** con la lápida leída, la radio toca una cinta.
+   - La primera noche, la del anterior: «la lista no es tuya… lo único tuyo va a ser lo que hagas distinto».
+   - Desde la segunda noche, la que grabaste tú (`juego.cintaGrabada` → `juego.cintaAnterior` en
+     `historia.reiniciar('final')`).
+
+**La capilla:**
+- Muestra lo que tienes a lápiz y ofrece confesar una cosa, confesarlo todo, o callar.
+- Callar queda como lo torcido: «En la capilla no confesé nada».
+- Sin nada a lápiz, se comporta como antes.
+
+**Probado:**
+- la toma `torcer`, con capturas `tc01`…`tc08`: el Kumon tarde (101.7 y 66.0), el cine sin sonido y con 94.3, subir
+  al tren y bajar al final, el micrófono, la lápida en la noche 1 y en la noche 2, la capilla, la página «Lo que hice
+  yo» y la última hoja;
+- el recorrido `cuaderno`, `r1`, `r2`, `r3` y `finales`, con los papeles nuevos elegidos;
+- `npm test`: 17 de 17.
+
+**Para después:** las otras escenas de la sección B de `docs/IDEAS_ESCENAS.md`:
+- la feria;
+- el columpio y la sombra quietos;
+- el archivo con 66.0;
+- el cuarto del candado;
+- la vieja con 94.3.

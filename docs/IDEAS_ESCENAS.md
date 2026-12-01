@@ -111,3 +111,22 @@ genéricos; todo se lee aunque esté oscuro.
 | Planta baja, sala de espera | Uno de rodillas pegado a la tele | En los cortes se desespera y golpea la pantalla |
 | Ciudad, vitrina | Uno pegado al vidrio, tapando la ranura del casete | Sintoniza 94.3 (la radio vieja de la vitrina): las pantallas se apagan y él se va a otra tele |
 | Toda la ciudad | La sombra espera mientras miras: quieto cerca del objetivo, de una hoja o de la vitrina, no te alcanza | Mirar con calma; al moverse, la sombra vuelve |
+
+## F. Obedecer o torcer (hecho el 02-12-2026)
+**La columna.** Cada parada se cumple como dice la lista o a su manera. Lo torcido queda a lápiz en «Lo que hice yo»;
+la capilla pide confesarlo y la última hoja muestra lo que guardaste.
+
+| Hecho | Qué se juega |
+|---|---|
+| ✓ Kumon | Llegar a la hora es torcer la rutina. Tarde: la profesora en 101.7. En 66.0, las sumas del niño |
+| ✓ Cine | El sonido está en la radio: 13.9 («firmó») o 94.3 («lo trajeron dormido»). Se elige cuál anotar |
+| ✓ Metro | Subir al tren, aunque la lista diga que no |
+| ✓ Estudio y nichos | Se graba un mensaje; la noche siguiente suena en los nichos |
+| ✓ Capilla | Confesar lo torcido (una cosa, todo) o callar |
+
+**Para seguir:**
+- la feria (la radio que suena distinto);
+- el columpio y la sombra quietos;
+- el archivo con 66.0;
+- el cuarto del candado;
+- la vieja con 94.3.

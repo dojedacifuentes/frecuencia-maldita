@@ -5,6 +5,8 @@
 //   · FRECUENCIAS: cada número con sus tres preguntas: de dónde salió, dónde se oye y qué dice.
 //   · LO QUE NO CUADRA: las inconsistencias (alguien.js).
 //   · HOJAS SUELTAS: siete hojas arrancadas que aparecen en la basura. Las escribió el anterior, 0316.
+//   · LO QUE HICE YO (desde el 02-12-2026): lo que hizo fuera de la lista, a lápiz. Es lo único suyo: la capilla le pide
+//     confesarlo (lo confesado se tacha: ya no es suyo) y lo que guarda aparece en la última hoja.
 //   · MI FICHA (cuando la guarda) y LA ÚLTIMA HOJA, que decide el final (resolverFinal).
 // Se lee de a una página, que se pasa hacia el lado. El diseño del papel (papel.css) sigue las referencias del
 // propietario (01-12-2026): papel viejo y rasgado, letra a mano, tinta roja de otra mano, casillas, círculos rojos,
@@ -153,14 +155,21 @@ export function notaHtml(i) {
     + `<p class="nota-texto">${encerrar(esc(HOJAS[i])).replace(/\n/g, '<br>')}</p><span class="firma">— 0316</span>`
     + `<p class="otra nota-sigue">${i < HOJAS.length - 1 ? `la siguiente la dejé ${HOJA_LUGARES[i + 1]}` : 'con las siete, el número'}</p>${cafe('n' + i)}</div></div>`;
 }
+// un papel cualquiera con la misma hoja cuadriculada (el micrófono, el cine, la cinta, el confesionario)
+export function papelHtml(texto, semilla = 'papel', firma = '') {
+  return `<div class="nota-caja"><div class="papel cuadriculado nota" style="clip-path:${rasgado(semilla, { arriba: 2.6, izq: 0.8, otros: 0.8 })}">`
+    + `<p class="nota-texto">${encerrar(esc(texto)).replace(/\n/g, '<br>')}</p>${firma ? `<span class="firma">${esc(firma)}</span>` : ''}${cafe(semilla)}</div></div>`;
+}
 // la última hoja, en el núcleo de R9 (las casillas para responder las pone papeles.js debajo)
-export function ultimaHojaHtml({ falta = '' } = {}) {
+export function ultimaHojaHtml({ falta = '', propio = [] } = {}) {
+  const yo = propio.length ? '<div class="hoja-yo"><p class="lapiz">Lo que hice yo:</p><ul>'
+    + propio.map((d) => `<li class="lapiz${d.confesado ? ' tachada' : ''}">${esc(d.texto)}${d.confesado ? ' <span class="otra">— confesado</span>' : ''}</li>`).join('') + '</ul></div>' : '';
   return `<div class="hoja-final">${ESTRELLA}<span class="margen-arriba">94.3<br>94.3<br>94.3</span>`
     + `<h3>LA ÚLTIMA HOJA ${SUBRAYA}</h3>`
     + '<p>Abrí el cuaderno al final otra vez.<br>Está en blanco. El lápiz casi no tiene punta. <span class="borrado corto"></span></p>'
     + '<span class="margen-nota otra">¿es otro<br>yo?<br>↘</span><span class="exclama otra">!!!</span>'
     + '<div class="recuadro">Contesta cuando llame. Pon la <span class="circulo">94.3</span>.<br>No le digas lo que recuerdas.</div>'
-    + (falta ? `<p class="otra falta">${esc(falta)}</p>` : '')
+    + (falta ? `<p class="otra falta">${esc(falta)}</p>` : '') + yo
     + `<span class="borrado largo"></span>${SIGILO}${cafe('ultima')}<i class="huella"></i></div>`;
 }
 
@@ -169,6 +178,7 @@ export function crearCuaderno() {
   const inicial = () => LINEAS.filter((l) => l.hecha).map((l) => l.id);
   const tachadas = new Set(inicial());
   const notas = new Map(), reescritas = new Map(), propias = new Map(), frec = new Map(), hojas = new Set();
+  const desvios = new Map();   // id → { texto, confesado }: lo que hizo fuera de la lista (en el orden en que pasó)
   const e = { tiene: false, iniciales: false, ficha: null };
   const linea = (id) => LINEAS.find((l) => l.id === id);
 
@@ -199,7 +209,7 @@ export function crearCuaderno() {
   function reiniciar(motivo) {
     if (motivo !== 'final') return;
     tachadas.clear(); inicial().forEach((id) => tachadas.add(id));
-    notas.clear(); reescritas.clear(); propias.clear(); frec.clear(); e.iniciales = false; e.ficha = null;
+    notas.clear(); reescritas.clear(); propias.clear(); frec.clear(); desvios.clear(); e.iniciales = false; e.ficha = null;
   }
 
   // las páginas, de a una: se pasan hacia el lado (historia.js, pagina). Cada una cabe sin desplazarse.
@@ -235,6 +245,12 @@ export function crearCuaderno() {
         + `<ul class="cu-lista">${filas}</ul>${k === 0 ? ESTRELLA : ''}`,
         { ahora: !!foco && tramo.includes(foco), oreja: k === 2 ? 6 : 0 });
     });
+    const yo = [...desvios.values()];
+    pagina('yo', 'lo que hice yo', `<h4>Lo que hice yo ${SUBRAYA}</h4>`
+      + (yo.length ? `<ul class="cu-lista cu-yo">${yo.map((d) => `<li class="${d.confesado ? 'tachada' : ''}"><span class="cu-propia">${esc(d.texto)}</span>`
+        + `${d.confesado ? ' <span class="otra cu-nota">— confesado</span>' : ''}</li>`).join('')}</ul>`
+        : '<p class="cu-vacio">Nada todavía. Todo lo que hice estaba en la lista.</p>')
+      + '<p class="otra cu-al-pie">lo único mío: lo que hice distinto</p>');
     const fs = [...new Set([...conocidas.map((f) => +(+f).toFixed(1)), ...frec.keys()])].sort((a, b) => a - b);
     const frecs = fs.length ? fs.map((f) => {
       const r = frec.get(f) || {}, completa = r.de && r.se && r.dice;
@@ -280,8 +296,12 @@ export function crearCuaderno() {
     guardarFicha(vueltas) { e.ficha = vueltas; }, get ficha() { return e.ficha; },
     // una nota suya (lápiz) junto a una línea, sin tacharla: lo que hizo en vez de obedecer
     anotar(id, texto) { if (linea(id)) propias.set(id, texto); },
+    // lo que hizo fuera de la lista (una vez por id) · confesarlo en la capilla (se tacha: ya no es suyo)
+    torcer(id, texto) { if (desvios.has(id)) return false; desvios.set(id, { id, texto, confesado: false }); return true; },
+    confesar(id) { const d = desvios.get(id); if (!d || d.confesado) return false; d.confesado = true; return true; },
+    get desvios() { return [...desvios.values()]; },
     visibles, visible: (id) => visibles().has(id), hecho: (id) => tachadas.has(id), actual, tachar, frecuencia, hoja,
     get hojas() { return hojas.size; }, reiniciar, html, paginas, linea,
-    depurar: { tachadas, notas, reescritas, propias, frec, hojas },
+    depurar: { tachadas, notas, reescritas, propias, frec, hojas, desvios },
   };
 }

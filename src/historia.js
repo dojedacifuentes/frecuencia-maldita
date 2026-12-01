@@ -6,7 +6,24 @@
 //   · qué deja pasar: la sombra no habla, la mancha del baño no despierta y el portón no abre mientras falte lo anterior.
 // Lo que se cumple antes de tiempo (la foto, el reloj) queda guardado y se tacha apenas su línea se pueda leer.
 import * as THREE from 'three';
-import { crearCuaderno, HOJAS, HOJA_LUGARES, notaHtml, fichaHtml, ultimaHojaHtml } from './cuaderno.js';
+import { crearCuaderno, HOJAS, HOJA_LUGARES, notaHtml, fichaHtml, ultimaHojaHtml, papelHtml } from './cuaderno.js';
+
+// Obedecer o torcer (02-12-2026): cada parada se cumple como dice la lista o a su manera. Lo torcido es lo único suyo:
+// queda a lápiz en «Lo que hice yo», la capilla le pide confesarlo y lo que guarda aparece en la última hoja.
+const A_TIEMPO = 90;   // segundos de calle con el cuaderno hasta el Kumon: llegar a la hora es torcer la rutina
+// lo que dicen las cintas de los nichos: la primera noche, la del anterior; después, la que grabaste tú la noche antes
+const CINTA_0316 = 'Al que venga: la lista no es tuya. Hazla igual, en orden. Lo único tuyo va a ser lo que hagas distinto.';
+const MENSAJES = ['Ya voy para la casa. Guárdenme pan.', 'Al que venga: llega a tiempo. Una vez.', '(silencio)'];
+// el sonido de la película del cine Rex, en dos frecuencias
+const CINE_139 = ['(la banda sonora, con voz de noticiero) «El sujeto cero tres uno siete se presenta por su propia voluntad. Firma. Sonríe. Nadie lo obliga».',
+  '«Admisión voluntaria. El sanatorio agradece su colaboración».'];
+const CINE_943 = ['(la misma película, la voz del anterior) «Mira la mano que firma. No es la tuya: otro te la sostiene».',
+  '«Te trajeron dormido. La sonrisa se la pusieron después. Yo también la vi».'];
+// lo que dice 66.0 frente al Kumon: las tareas del niño
+const SUMAS = ['(una voz de niño, despacio) «Tres más uno, cuatro. Tres más uno… cuatro».', '«Tres diecisiete más uno… profe, ese no está en el libro».',
+  '«Cero tres uno seis, cero tres uno siete… ¿Viene mi papá?»'];
+const PROFESORA = ['(una mujer, cansada, de delantal) «Ya se fue. Lo vino a buscar un señor con abrigo verde a las tres y cuarto».',
+  '«Dijo que era el papá. Tenía tu voz. Llegó a la hora, por una vez».'];
 
 // de dónde salió una frecuencia, si nadie dice nada más preciso (emisoras.alAnotar: cómo se anotó)
 const DE = { texto: 'escrita en alguna parte', 'oída': 'moviendo el dial', 'teléfono': 'me la dijeron por teléfono', pista: 'me la dijo la radio' };
@@ -64,7 +81,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     pilas: { cumple: () => inventario.lleva.pilas > 0 },
     // ---- recuerdo 1 · ¿quién era yo?
     kumon: {
-      cumple: () => f.kumon, destino: () => P.kumon,
+      cumple: () => f.kumon, destino: () => P.kumon, nota: () => (f.kumonTarde ? 'otro llegó a la hora' : null),
       donde: 'El Kumon está a una cuadra al suroeste del baño. En el escalón de la esquina.',
       lugar: 'el escalón del Kumon, al suroeste del baño', frase: 'El niño salía del Kumon a las tres y cuarto. Al suroeste del baño. Ya es tarde.',
       pistas: ['El Kumon. Tiene que estar cerca del baño, hacia el oeste.\nHay un letrero que dice KUMON.', 'El letrero de KUMON está al suroeste del baño. En el escalón hay algo.'],
@@ -124,8 +141,9 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       donde: 'El cine Rex, al sureste de la plaza del baño. La lista dice que no.',
       lugar: 'el cine Rex, al sureste', frase: 'En el cine Rex pasan tu película. Ya empezó. Siempre ya empezó.',
       pistas: ['La lista dice que no vaya al cine. Por eso tengo que ir.', 'El cine Rex está al sureste, cerca de la plaza del baño. La película, frente a la pantalla.'],
-      reescribe: 'fui igual. Firmé.',
-      interior: { cine: () => ['Cuaderno: «NO ir al cine». Mira la película, frente a la pantalla (E).', P.pantalla] },
+      reescribe: () => (f.cineVersion === 94.3 ? 'fui igual. No firmé: me trajeron' : 'fui igual. Firmé.'),
+      interior: { cine: () => [f.cineMudo && !f.cine139 && !f.cine943 ? 'Cuaderno: «NO ir al cine». La película no tiene sonido: frente a la pantalla, sintoniza 13.9 o 94.3. Después, mírala (E).'
+        : 'Cuaderno: «NO ir al cine». Mira la película, frente a la pantalla (E).', P.pantalla] },
     },
     cerro: {
       cumple: () => mision.paso >= 3,
@@ -196,6 +214,8 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     si: { cumple: () => juego.eleccion === 'continuar' },
   };
 
+  // lo que hizo fuera de la lista: a lápiz, en «Lo que hice yo»
+  function torcer(id, texto) { if (cuaderno.torcer(id, texto)) avisar(`A lápiz, en «Lo que hice yo»: ${texto}`); }
   // ------------------------------------------------------------------ avisos chicos, abajo a la izquierda (✎)
   let caja = null; const cola = []; let mostrando = 0;
   function avisar(texto, tachado = false) { cola.push({ texto, tachado }); }
@@ -219,7 +239,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       const l = [...cuaderno.visibles()].map(cuaderno.linea).find((x) => !cuaderno.hecho(x.id) && L[x.id]?.cumple?.());
       if (!l) break;
       const d = L[l.id];
-      cuaderno.tachar(l.id, { nota: d.nota, reescribe: d.reescribe });
+      cuaderno.tachar(l.id, { nota: typeof d.nota === 'function' ? d.nota() : d.nota, reescribe: typeof d.reescribe === 'function' ? d.reescribe() : d.reescribe });
       d.alTachar?.();
       avisar(`«${l.texto}»`, true);
     }
@@ -237,6 +257,8 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
 
   function actualizar(dt, emisora, pj) {
     if (!cuaderno.tiene && inventario.lleva.radio) dar();
+    if (cuaderno.tiene && toca('kumon') && juego.zona === 'ciudad' && juego.estado === 'jugando') f.kumonT = (f.kumonT || 0) + dt;
+    if (juego.zona === 'cine' && emisora && emisora.claridad >= 0.85) { if (emisora.f === 13.9) f.cine139 = true; if (emisora.f === 94.3) f.cine943 = true; }
     if (f.hojaT > 0 && (f.hojaT -= dt) <= 0) abrirUltimaHoja();
     enElMetro(dt, emisora); actualizarTintas(pj);
     revisar();
@@ -263,6 +285,10 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       cuaderno.frecuencia(94.3, 'de', 'la mujer, por teléfono: «la que oías de noche»');
       if (!cuaderno.hecho('kumon')) conciencia.pensar('Dijo «el niño». No dijo cómo se llama.\nYo tampoco me lo sé.', { id: 'h:nino' });
     }
+    if (nombre === 'tren') {   // metro.js: se subió al tren aunque la lista decía que no
+      torcer('metro', 'Me subí al tren. Mi asiento estaba tibio.');
+      setTimeout(() => conciencia.pensar('Nadie me miró. Fue lo más parecido a llegar a casa.', { id: 'h:tren', ya: true }), 7500);
+    }
     if (nombre === 'prueba' && PRUEBAS[datos]) { alguien?.anotar('prueba:' + datos, PRUEBAS[datos]); avisar('Lo anotas en «lo que no cuadra»'); }
   }
 
@@ -287,6 +313,20 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const d = pistas.desde(pj, p), R = d.rumbo[0].toUpperCase() + d.rumbo.slice(1);
     return [`${R}. ${R}. ${d.cuadras[0].toUpperCase() + d.cuadras.slice(1)}.`, `Lo que sigue en tu lista: ${d.rumbo}, ${d.cuadras}.`];
   }
+  // lo que suena en la radio por el lugar (emisoras.js: c.especial): las sumas del niño frente al Kumon, la profesora en
+  // 101.7 si llegaste tarde, y el sonido de la película del cine en 13.9 y 94.3
+  function radioLugar(pj) {
+    const e = {};
+    if (juego.zona === 'ciudad' && P.kumon && pj) {
+      const d = Math.hypot(P.kumon.x - pj.x, P.kumon.z - pj.z);
+      if (d < 14) {
+        e[66.0] = { senal: Math.min(1, (1 - d / 14) * 1.8), lineas: SUMAS };
+        if (f.kumonTarde && !cuaderno.hecho('casa')) e[101.7] = { senal: 1, lineas: PROFESORA };
+      }
+    }
+    if (juego.zona === 'cine' && toca('cine')) { e[13.9] = { senal: 1, lineas: CINE_139 }; e[94.3] = { senal: 1, lineas: CINE_943 }; }
+    return e;
+  }
   // lo que la historia deja pasar
   function permite(que) {
     const a = cuaderno.actual()?.id;
@@ -304,8 +344,14 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const r = vieja();
     if (!cuaderno.visible('kumon') || f.kumon) return r;
     f.kumon = true; lleva.cuadernoNino = true; if (alguien?.depurar.cuadernoMalla) alguien.depurar.cuadernoMalla.visible = false;
+    if ((f.kumonT || 0) <= A_TIEMPO) {   // la lista dice «NO LLEGAR TARDE OTRA VEZ»: llegar a la hora es lo distinto
+      torcer('kumon', 'Llegué a la hora al Kumon. Por primera vez. No había nadie igual.');
+      conciencia.pensar('Llegué a la hora. No había nadie esperándome.\nA él tampoco lo esperaba nadie.', { id: 'h:kumon' });
+      return `${r}\nSon las tres y cuarto en punto. El escalón está tibio, como si recién se hubieran parado. Te llevas el cuaderno: «Depto 317».`;
+    }
+    f.kumonTarde = true;
     conciencia.pensar('Llegué dos minutos tarde.\nPor dos minutos.', { id: 'h:kumon' });
-    return `${r}\nNo hay ningún niño. Te lo llevas. En la etiqueta dice: «Depto 317».`;
+    return `${r}\nNo hay ningún niño. Te lo llevas. En la etiqueta dice: «Depto 317».\nAdentro, una radio prendida en 101.7. Alguien habla del niño.`;
   });
   if (P.mesa) interaccion.agregar({ zona: 'depto', pos: P.mesa, radio: 2.2, prioridad: 1, activo: () => toca('casa') && lleva.cuadernoNino,
     etiqueta: 'dejar el cuaderno del niño en la mesa', accion: () => {
@@ -384,6 +430,27 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   // ------------------------------------------------------------------ los lugares del recuerdo 2
   enganchar(cosas('cine', 'mirar la película'), (vieja) => {
     if (!toca('cine')) return vieja();
+    // la película no tiene sonido: se oye en la radio, en dos versiones. Sin oír ninguna, la primera vez no cuenta.
+    if (!f.cine139 && !f.cine943 && !f.cineMudo) {
+      f.cineMudo = true;
+      return 'La película no tiene sonido. Abajo, en la pantalla, una línea blanca: «SONIDO EN FM · 13.9 · 94.3».\nUn hombre con tu abrigo firma un papel.';
+    }
+    if ((f.cine139 || f.cine943) && papeles && !f.cineVersion) {
+      const anotar = (v) => {
+        f.cineVersion = v; f.cine = true;
+        alguien?.anotar('cine', v === 94.3 ? 'En el Cine Rex, dos versiones: en 13.9 firmo por mi voluntad; en 94.3 me trajeron dormido. Anoté la segunda.'
+          : 'En el Cine Rex: un hombre con su abrigo firma la admisión del sanatorio. Admisión voluntaria. Nadie lo obliga.');
+        if (v === 94.3) torcer('cine', 'En el cine anoté la otra versión: no firmé, me trajeron dormido.');
+        conciencia.pensar('¿Estoy recordando, o me están enseñando qué recordar?', { id: 'alg:cine', ya: true });
+      };
+      const opciones = [];
+      if (f.cine139) opciones.push({ texto: 'Anotar lo que dice 13.9: «firmé yo»', accion: () => anotar(13.9) });
+      if (f.cine943) opciones.push({ texto: 'Anotar lo que dice 94.3: «me trajeron dormido»', accion: () => anotar(94.3) });
+      papeles.mostrar({ frase: 'La admisión del sanatorio, en la pantalla del Rex. ¿Qué anotas en el cuaderno?', escape: 0, opciones,
+        html: papelHtml('Un hombre con tu abrigo firma un papel y sonríe.\nEn el formulario: «Admisión voluntaria · Sujeto 0317».'
+          + (f.cine139 && f.cine943 ? '\nEn 13.9 dicen que nadie lo obligó. En 94.3, que lo trajeron dormido.' : ''), 'cine') });
+      return null;
+    }
     f.cine = true;
     alguien?.anotar('cine', 'En el Cine Rex: un hombre con su abrigo firma la admisión del sanatorio. Admisión voluntaria. Nadie lo obliga.');
     conciencia.pensar('¿Estoy recordando, o me están enseñando qué recordar?', { id: 'alg:cine', ya: true });
@@ -410,14 +477,26 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   }
 
   // ------------------------------------------------------------------ los lugares del recuerdo 3
+  // el micrófono: lo que grabas queda en una cinta que la noche siguiente suena en los nichos
   enganchar(cosas('radio', 'hablar por el micrófono'), (vieja) => {
     const r = vieja();
     if (!toca('mensaje')) return r;
-    f.mensaje = true;
-    cuaderno.frecuencia(31.7, 'dice', 'la transmito yo');
-    alguien?.anotar('radio', 'En la radio 31.7, una cinta «0316 → 0317»: el anterior lee la misma lista, con su voz cansada.');
-    conciencia.pensar('La frecuencia muerta soy yo, hablando solo.\nY alguien lo graba.', { id: 'h:mensaje' });
-    return 'Dices tu nombre. La radio lo repite un segundo tarde, con tu voz.\nEn la consola hay una cinta puesta: «0316 → 0317». La pones.\nEs tu voz, más cansada, leyendo esta misma lista: «…buscar al niño… el reloj… los columpios… ir a ver a papá…».';
+    const grabar = (k) => {
+      f.mensaje = true; juego.cintaGrabada = k;
+      cuaderno.frecuencia(31.7, 'dice', 'la transmito yo');
+      alguien?.anotar('radio', 'En la radio 31.7, una cinta «0316 → 0317»: el anterior lee la misma lista, con su voz cansada.');
+      conciencia.pensar('La frecuencia muerta soy yo, hablando solo.\nY alguien lo graba.', { id: 'h:mensaje' });
+      if (k === 1) torcer('mensaje', 'Le grabé al que viene: «Llega a tiempo. Una vez».');
+      if (k === 2) torcer('mensaje', 'Frente al micrófono me quedé callado. Grabé el silencio.');
+      hud.limpiar();
+      hud.decir(`${k === 2 ? 'No dices nada. La cinta graba igual: tu respiración.' : `Dices: «${MENSAJES[k]}». La radio lo repite un segundo tarde, con tu voz.`}\nEn la consola hay otra cinta: «0316 → 0317». Es tu voz, más cansada, leyendo esta misma lista.`, 8);
+    };
+    if (!papeles) { grabar(0); return null; }
+    papeles.mostrar({ frase: 'El micrófono de la consola. La luz de AL AIRE está prendida. La cinta corre.', escape: 0,
+      html: papelHtml('Grabar el mensaje para la casa.\n(lo que grabes se queda en una cinta: alguien la va a oír)', 'micro'),
+      opciones: [{ texto: `«${MENSAJES[0]}»`, accion: () => grabar(0) }, { texto: `«${MENSAJES[1]}»`, accion: () => grabar(1) },
+        { texto: '(quedarte callado)', accion: () => grabar(2) }] });
+    return null;
   });
   // los nichos: el tuyo se reconoce por las flores; lo escrito debajo, sólo con la tinta de 31.7
   const papa = (vieja, c) => {
@@ -429,6 +508,11 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     cuaderno.frecuencia(31.7, 'se', 'en el baño de la plaza sur');
     alguien?.anotar('nichos', 'Los nichos: «ir a ver a papá» lleva a un nicho con su nombre raspado y flores frescas. Abajo, a lápiz: «Baño Plaza Sur · 03:17».');
     conciencia.pensar('Vine a ver a mi papá. Traje las flores que ya estaban.', { id: 'h:papa' });
+    // entre las flores, una cinta: la primera noche, la del anterior; después, la que tú grabaste la noche antes
+    const cinta = juego.cintaAnterior == null ? `con la voz cansada del anterior: «${CINTA_0316}»`
+      : juego.cintaAnterior === 2 ? 'con tu voz de anoche. No dice nada: se te oye respirar, y la cinta se acaba.'
+        : `con tu voz de anoche: «${MENSAJES[juego.cintaAnterior]}»`;
+    setTimeout(() => { hud.limpiar(); hud.decir(`Entre las flores hay una cinta. Tu radio la toca sola, ${cinta}`, 8); }, 5200);
     return `${r}\nNo hay ningún papá. El nombre está raspado. Con la radio en 31.7, debajo aparece una letra a lápiz: «Baño Plaza Sur · 03:17».`;
   };
   enganchar(cosas('ciudad', 'leer la lápida'), papa);
@@ -447,11 +531,26 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     conciencia.pensar('Me reconoció. No sé si eso es bueno.', { id: 'h:mostrar' });
     return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica. Tenías otra cara: la tuya».\n«Ya no te va a servir. Llévatela igual».';
   });
+  // la capilla: el cura escucha en 13.9 y pide lo que hiciste fuera de la lista. Confesarlo es entregarlo.
   enganchar(cosas('ciudad', 'confesarte'), (vieja) => {
-    const r = vieja();
-    f.confeso = true;
-    if (!toca('confesarme')) return r;
-    return `${r}\nAntes de que te pares, detrás de la rejilla: «Ellos escuchan en el trece nueve. Como yo».`;
+    const propios = cuaderno.desvios.filter((d) => !d.confesado);
+    if (!toca('confesarme') || !propios.length || !papeles || f.confeso) { const r = vieja(); f.confeso = true; return toca('confesarme') ? `${r}\nAntes de que te pares, detrás de la rejilla: «Ellos escuchan en el trece nueve. Como yo».` : r; }
+    const listo = (texto) => { f.confeso = true; vieja(); hud.limpiar(); hud.decir(texto, 7); };
+    const opciones = propios.slice(0, 3).map((d) => ({ texto: `Confesar: «${d.texto}»`, accion: () => {
+      cuaderno.confesar(d.id); avisar('Lo confesado se tacha en «Lo que hice yo»', true);
+      listo('Detrás de la rejilla, la radio en 13.9: «Gracias. Queda registrado. Ya no es suyo».\nSales con el cuaderno más liviano.');
+    } }));
+    if (propios.length > 1) opciones.push({ texto: 'Confesarlo todo', accion: () => {
+      propios.forEach((d) => cuaderno.confesar(d.id)); avisar('Lo confesado se tacha en «Lo que hice yo»', true);
+      listo('Detrás de la rejilla, la radio en 13.9: «Gracias. Todo queda registrado. Puede ir en paz al portón».\nEn el cuaderno, tus líneas a lápiz quedan tachadas.');
+    } });
+    opciones.push({ texto: '(callar)', accion: () => {
+      torcer('confesarme', 'En la capilla no confesé nada.');
+      listo('No dices nada. Detrás de la rejilla, muy bajo, otra voz: «Bien. Ellos escuchan en el trece nueve. Como yo».');
+    } });
+    papeles.mostrar({ frase: 'El confesionario. Detrás de la rejilla, una radio en 13.9.', escape: opciones.length - 1, opciones,
+      html: papelHtml('«Cuénteme lo que hizo hoy y no estaba en su lista».\nEn tu cuaderno, a lápiz:\n' + propios.map((d) => '— ' + d.texto).join('\n'), 'capilla') });
+    return null;
   });
 
   // ------------------------------------------------------------------ la última hoja (el núcleo de R9, después de callar)
@@ -475,7 +574,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const conFoto = !!lleva.foto;
     const opciones = [{ texto: conFoto ? 'Escribirle al que viene, y dejarle la foto' : 'Escribirle al que viene', accion: () => elegirHoja('dejar') },
       { texto: 'Dejarla en blanco', accion: () => elegirHoja('blanco') }];
-    papeles.mostrar({ frase: 'Abriste el cuaderno en la última hoja.', clase: 'final papel rayado agujeros', html: ultimaHojaHtml({}), opciones, casillas: true });
+    papeles.mostrar({ frase: 'Abriste el cuaderno en la última hoja.', clase: 'final papel rayado agujeros', html: ultimaHojaHtml({ propio: cuaderno.desvios }), opciones, casillas: true });
   }
   function elegirHoja(cual) {
     if (juego.ultimaHoja) return;
@@ -563,6 +662,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     if (motivo !== 'final') return;
     // otra vuelta, otro sujeto: lo de los lugares vuelve a estar donde estaba
     for (const k of Object.keys(f)) delete f[k];
+    if (juego.cintaGrabada != null) { juego.cintaAnterior = juego.cintaGrabada; juego.cintaGrabada = null; }
     lleva.cuadernoNino = false; if (alguien?.depurar.cuadernoMalla) alguien.depurar.cuadernoMalla.visible = true;
     // la foto: si se la dejaste al que viene, está entre las hojas; si no, vuelve detrás del candado
     lleva.foto = fotoAlQueViene; lleva.llave = false;
@@ -600,6 +700,6 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const i = hojas.findIndex((h) => h.hasAttribute('data-ahora'));
     pagina(0, i >= 0 ? i : 1);
   }
-  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, entregarFoto, elegirHoja, hojaCercana, objetivoMetro, desbloquear318, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, entregarFoto, elegirHoja, hojaCercana, objetivoMetro, desbloquear318, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar, radioLugar,
     actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }
