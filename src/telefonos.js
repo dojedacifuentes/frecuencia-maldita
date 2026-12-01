@@ -1,6 +1,7 @@
 // Los teléfonos (docs/GUION_RADIO.md, 30-11-2026): la radio es para todos; el teléfono es para él. Tres cabinas, tres
 // llamadas de dos personas que intentan hablarle directamente:
-//   · la salida del pasaje: la mujer (al salir del baño). Le dice que ponga 94.3.
+//   · la plaza del baño: la mujer, apenas sales con la radio. El niño del Kumon, 94.3 y el pan. Si no contestas, no
+//     despierta nada: vuelve a llamar una vez (01-12-2026; antes estaba en el pasaje, lejos del camino).
 //   · junto al puente: el anterior (con un recuerdo). Le habla de la ficha y su número. En el vidrio está rayado 66.0.
 //   · frente al portón: la mujer otra vez (con los tres recuerdos). No quiere que vaya.
 // Al contestar, el juego se detiene: la voz habla y él elige entre dos frases o el silencio (1, 2, 3; o la cruceta y A).
@@ -10,18 +11,18 @@ import * as THREE from 'three';
 import { ps1Material } from './ps1.js';
 
 const PLAZO = 14;
-const LUGARES = [[9.0, 11.0], [9.0, -25.5], [-3.5, -53.2]];   // el pasaje, el puente, el portón
+const LUGARES = [[4.6, 39.6], [9.0, -25.5], [-3.5, -53.2]];   // la plaza del baño, el puente, el portón
 
 const LLAMADAS = [
-  { quien: 'la mujer', suena: (j) => j.afuera, rayado: null,
+  { quien: 'la mujer', suena: (j) => j.afuera && j.metaDicha, rayado: null, plazo: 25, sinCastigo: true, reintenta: true,
     abre: '«¿Aló? … ¿Eres tú? No digas nada. Respira, para saber que eres tú».',
     opciones: [
       ['«¿Quién habla?»', '«Ay, no me hagas esto. Otra vez no. Soy yo. … Bueno. No importa. Estás afuera, eso importa».'],
       ['«Sí, soy yo».', '«Ya. Ya está. Pensé que esta vez no ibas a contestar».'],
       ['(quedarte callado)', '«…Ahí estás. Te escucho respirar. Siempre respiras por la boca cuando tienes miedo».'],
     ],
-    cierra: '«Escúchame: pon la noventa y cuatro tres, la que oías de noche. Ahí hay alguien que sabe cómo volver. No le creas todo. Pero escúchalo.\nTe guardé pan. Está duro ya, pero te lo guardé igual».\nCuelga.',
-    anota: 94.3, piensa: 'Sabe cosas mías que yo no sé.\nQue respiro por la boca, por ejemplo.' },
+    cierra: '«Escúchame: el niño sale del Kumon a las tres y cuarto. Anda tú, que a mí ya no me lo entregan.\nY pon la noventa y cuatro tres, la que oías de noche. Ahí hay alguien que sabe cómo volver. No le creas todo.\nTe guardé pan. Está duro ya, pero te lo guardé igual».\nCuelga.',
+    anota: 94.3, piensa: 'Sabe cosas mías que yo no sé.\nQue respiro por la boca, por ejemplo. Que hay un niño.' },
   { quien: 'el anterior', suena: (j) => j.halladas >= 1, rayado: '66.0',
     abre: '«Cállate y escucha, que no tengo mucho rato. En el sanatorio hay una ficha con tu nombre. Léela. Abajo dice un número. Ese número es de ellos. Cuando lo sintonices, vas a saber lo que se siente que te miren».',
     opciones: [
@@ -107,7 +108,8 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
     const juego = leerJuego();
     for (const c of cabinas) {
       const d = Math.hypot(c.pos.x - jugador.pos.x, c.pos.z - jugador.pos.z);
-      if (c.estado === 'espera' && LLAMADAS[c.k].suena(juego) && d < 20) { c.estado = 'suena'; c.plazo = PLAZO; c.timbre = 0; }
+      if (c.estado === 'perdido' && c.vuelveEn > 0 && (c.vuelveEn -= dt) <= 0) c.estado = 'espera';   // la mujer vuelve a llamar (una vez)
+      if (c.estado === 'espera' && LLAMADAS[c.k].suena(juego) && d < 20) { c.estado = 'suena'; c.plazo = LLAMADAS[c.k].plazo ?? PLAZO; c.timbre = 0; }
       if (c.estado !== 'suena') { c.foco.material.color.setHex(0x331010); continue; }
       c.plazo -= dt;
       c.timbre -= dt;
@@ -116,6 +118,9 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
       if (c.plazo <= 0) {
         c.estado = 'perdido';
         (juego.perdidas ||= []).push(LLAMADAS[c.k].quien); alTerminar?.(c.k, 'perdida');
+        const L = LLAMADAS[c.k];
+        if (L.reintenta && !c.reintentado) { c.reintentado = true; c.vuelveEn = 40; }
+        if (L.sinCastigo) { hud.limpiar(); hud.decir(`El teléfono dejó de sonar. Llamaba ${L.quien}.\nVa a volver a llamar. Siempre vuelve a llamar.`, 4); continue; }
         const s = siniestro.sombra;
         if (!s.activa) { s.forzar = true; s.espera = 0; }
         estadoJuego.susto(0.6);
@@ -129,7 +134,7 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
     const c = cabinas.find((x) => x.estado === 'suena');
     return c ? { pos: c.pos, quedan: Math.ceil(c.plazo) } : null;
   }
-  function reiniciar() { for (const c of cabinas) c.estado = 'espera'; panel.hidden = true; enCurso = null; const j = leerJuego(); if (j) j.enLlamada = false; }
+  function reiniciar() { for (const c of cabinas) { c.estado = 'espera'; c.reintentado = false; c.vuelveEn = 0; } panel.hidden = true; enCurso = null; const j = leerJuego(); if (j) j.enLlamada = false; }
 
   return { actualizar, sonando, reiniciar, responder, conectar: (o) => { conciencia = o.conciencia ?? conciencia; alTerminar = o.alTerminar ?? alTerminar; }, get enLlamada() { return !!enCurso; }, depurar: { cabinas, LLAMADAS } };
 }

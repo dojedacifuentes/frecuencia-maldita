@@ -653,3 +653,25 @@ La toma vieja `mision` ya no sirve: la sombra ahora espera a la casa. La reempla
 **Pendiente**
 - Revisar en un juego real cuánto alarga la partida.
 - Las iniciales del reloj son «R. M.», borrosas.
+
+## Cabos sueltos de la historia (Claude Code, PC 1, 01-12-2026) · lo pidió el propietario: «más coherencia y profundidad»
+El detalle está en `docs/STORY_BIBLE.md`, secciones 3b (puntos 5 a 9) y 4. Lo que cambió:
+
+1. **La primera llamada.** La cabina de la mujer está en la plaza del baño y suena apenas sale con la radio
+   (`telefonos.js`). Si no contesta, no hay castigo: vuelve a llamar a los 40 s. Al contestar, el cuaderno anota «pan —
+   me lo guardó ella».
+2. **La foto en R9.** En la línea de producción hay una bandeja de MOLDES (`r9.js`). La pantalla del núcleo dice si el
+   molde fue recibido. Para arrancar la lista hacen falta las siete hojas y la foto.
+3. **La foto en la noche siguiente.** La foto se la dejas al que viene, o vuelve detrás del candado:
+   `objetos.js` agrega `puerta.cerrar()`, y `historia.reiniciar('final')` decide cuál de las dos.
+4. **Las líneas a máquina.** Al abrirse el portón aparecen tres líneas opcionales (`cuaderno.js`: `maquina`). Lo que hace
+   en vez de obedecer se anota a lápiz (`cuaderno.anotar`).
+5. **Las pruebas del director.** Avisan (`director-terror.js`: `alPrueba`) y quedan en «lo que no cuadra».
+6. **Capítulos y radio.** Hay 8 capítulos que siguen la lista (`conciencia.js`, `conciencia.conectar({ historia })`), y
+   la radio cambió por capítulo (ver `docs/GUION_RADIO.md`).
+
+**Probado** en Chrome sin interfaz:
+- la toma `cabos` (la llamada, el castigo, la segunda llamada, la nota del pan, la prueba del eco, los capítulos, la
+  bandeja, la última hoja con y sin foto, y la noche siguiente con y sin la foto del anterior);
+- `r1`, `r2`, `r3` y `finales`;
+- `npm test`: 9 de 9.

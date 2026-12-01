@@ -410,3 +410,26 @@ Quedan fuera de las citas textuales Cioran, Camus, Borges y otros autores con de
 3. **Las condiciones nuevas:** ¿te parece bien que el portón se abra con 13.9 y que la pieza 12 se encuentre siguiendo
    31.7, o lo prefieres más simple?
 4. **Las líneas:** marca las que sobran o suenan falsas.
+
+## Ajuste a la lista del cuaderno (01-12-2026)
+Las líneas por capítulo de `emisoras.js` siguen ahora los capítulos de la biblia (sección 4, de 0 a 7).
+
+**Reglas**
+- Las frases con voz grabada no se reescribieron, sólo se movieron de capítulo. La voz se busca por el texto exacto.
+- Las frases nuevas son sólo subtítulo.
+
+**Cambios**
+- **94.3 (el anterior)** acompaña la lista:
+  - «haz la lista en orden, primero el niño»;
+  - «sin tu número no la vas a encontrar: lo leen bajo tierra»;
+  - «no vayas al cine… yo también fui»;
+  - «la ficha tiene una nota en rojo. La escribí yo», que es la nota «si eres yo: cuando se apague la luz, corre al
+    oeste»;
+  - «en la radio de la calle hay una cinta mía».
+
+  Al final suma «Cuando llegues al final, no contestes», que estaba grabada y no se usaba.
+- **13.9:**
+  - deja de felicitar por el «tercer registro» antes del baño;
+  - después del baño, pide la foto;
+  - en R9, pide dejarla en la bandeja.
+- **101.7:** suma noticias de la puerta del candado y de la capilla.

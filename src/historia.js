@@ -9,6 +9,15 @@ import { crearCuaderno, HOJAS, notaHtml, fichaHtml, ultimaHojaHtml } from './cua
 
 // de dónde salió una frecuencia, si nadie dice nada más preciso (emisoras.alAnotar: cómo se anotó)
 const DE = { texto: 'escrita en alguna parte', 'oída': 'moviendo el dial', 'teléfono': 'me la dijeron por teléfono', pista: 'me la dijo la radio' };
+// las pruebas del director de terror, como las anota él en «lo que no cuadra» (director-terror.js: alPrueba)
+const PRUEBAS = {
+  puerta: 'Una puerta que no estaba, con un letrero: «NO ES UNA SALIDA». La crucé y desperté en el baño. No me morí: me devolvieron.',
+  cadaver: 'Un hombre boca abajo con mi abrigo. En el bolsillo: «R9 / COPIA DESCARTADA». Cuando volví a mirar, ya no estaba.',
+  archivo: 'Hay un registro de mí: una ficha, una voz en 13.9 que dice «muestra, memoria implantada». Me cuentan como a un frasco.',
+  transmision: 'Me graban. Una cámara en la calle con mi número, cintas con mi voz en el sanatorio. Todo con fecha de hoy.',
+  pared: 'Un muro que respira. No es un muro: es una membrana. Algo al otro lado intenta acordarse de cómo se respira.',
+  eco: 'En 77.3 alguien repite lo que pensé. A veces antes de que lo piense.',
+};
 const LUGAR_ZONA = { metro: 'bajo tierra, en el metro', sanatorio: 'en el sanatorio', cerro: 'en el cerro', r9: 'dentro de la fábrica',
   fiesta: 'en la fiesta', pasillos: 'en los pasillos', depto: 'en la casa', radio: 'en la radio 31.7', cine: 'en el cine' };
 
@@ -152,7 +161,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     },
     // ---- antes del portón
     foto: {
-      cumple: () => !!lleva.foto || !!puerta?.estado.fotoDada,
+      cumple: () => !!lleva.foto || !!juego.fotoEntregada,
       destino: () => (lleva.llave || puerta?.estado.abierta ? P.puerta : P.boca),
       donde: () => (lleva.llave ? 'La puerta con candado, frente a la plaza central.' : 'La boca del muro, al oeste de la plaza central, tiene la llave.'),
       lugar: 'la boca del muro, al oeste de la plaza central', frase: 'La boca del muro muerde, pero tiene la llave. Detrás del candado está tu foto.',
@@ -173,7 +182,12 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       nota: 'de algo que hizo otro',
     },
     porton: { cumple: () => !!juego.porton, destino: () => sitios.porton.position, delegar: () => true,
-      lugar: 'el portón R9, al norte', frase: 'El portón R9 ya te espera. Al norte, pasando el puente. Trece nueve.' },
+      lugar: 'el portón R9, al norte', frase: 'El portón R9 ya te espera. Al norte, pasando el puente. Trece nueve.',
+      alTachar: () => conciencia.pensar('Las últimas líneas de la lista no están escritas a mano.\nEstán escritas a máquina.', { id: 'h:maquina', ya: true }) },
+    // ---- en la fábrica: a máquina (el protocolo). Se pueden desobedecer: lo que hace en cambio queda anotado a lápiz
+    bailar: { cumple: () => !!juego.r9Hecho || juego.zona === 'r9' },
+    entregar: { cumple: () => !!juego.fotoEntregada },
+    si: { cumple: () => juego.eleccion === 'continuar' },
   };
 
   // ------------------------------------------------------------------ avisos chicos, abajo a la izquierda (✎)
@@ -239,6 +253,12 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     if (nombre === 'radio') dar();
     if (nombre === 'hoja') verNota(datos);
     if (nombre === 'telefono' && datos?.k === 1 && cuaderno.visible('telefono')) f.tel2 = true;   // el anterior, en la cabina del puente
+    if (nombre === 'telefono' && datos?.k === 0 && datos.como === 'contestada') {   // la mujer: el pan, el niño, 94.3
+      cuaderno.anotar('pan', 'me lo guardó ella');
+      cuaderno.frecuencia(94.3, 'de', 'la mujer, por teléfono: «la que oías de noche»');
+      if (!cuaderno.hecho('kumon')) conciencia.pensar('Dijo «el niño». No dijo cómo se llama.\nYo tampoco me lo sé.', { id: 'h:nino' });
+    }
+    if (nombre === 'prueba' && PRUEBAS[datos]) { alguien?.anotar('prueba:' + datos, PRUEBAS[datos]); avisar('Lo anotas en «lo que no cuadra»'); }
   }
 
   // ------------------------------------------------------------------ hacia dónde ir
@@ -371,20 +391,36 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
 
   // ------------------------------------------------------------------ la última hoja (el núcleo de R9, después de callar)
   //   «Escribirle al que viene» → RECONOCIMIENTO · «Arrancar la lista» (sólo con las siete hojas sueltas) → RECHAZO
-  function pedirUltimaHoja() { if (!juego.ultimaHoja && !(f.hojaT > 0) && !juego.enPapel) f.hojaT = 1.8; }
+  function pedirUltimaHoja() {
+    if (juego.ultimaHoja || f.hojaT > 0 || juego.enPapel) return;
+    cuaderno.anotar('si', 'me callé');   // la lista decía que contestara
+    if (lleva.foto) cuaderno.anotar('entregar', 'no se la di');
+    f.hojaT = 1.8;
+  }
+  // la bandeja de los moldes (r9.js): la foto se queda en la fábrica
+  function entregarFoto() {
+    if (!lleva.foto || juego.fotoEntregada) return false;
+    lleva.foto = false; juego.fotoEntregada = true;
+    conciencia.pensar('Era lo único que no fabricaron ellos.\nY se la di, porque la lista lo decía.', { id: 'h:entregar', ya: true });
+    return true;
+  }
+  let fotoAlQueViene = false;   // «Escribirle al que viene, y dejarle la foto»: la próxima noche empieza con ella
   function abrirUltimaHoja() {
     if (juego.ultimaHoja || !papeles) return;
-    const todas = cuaderno.hojas >= HOJAS.length;
-    const opciones = [{ texto: 'Escribirle al que viene', accion: () => elegirHoja('dejar') }];
-    if (todas) opciones.push({ texto: 'Arrancar la lista', accion: () => elegirHoja('arrancar') });
+    // arrancar la lista pide las dos cosas que no fabricaron: las hojas del anterior y la foto
+    const todas = cuaderno.hojas >= HOJAS.length, conFoto = !!lleva.foto;
+    const falta = !todas ? 'Faltan hojas. Alguien arrancó el final de este cuaderno.' : !conFoto ? 'Sin la foto no tengo cómo probar que esta lista no es mía.' : '';
+    const opciones = [{ texto: conFoto ? 'Escribirle al que viene, y dejarle la foto' : 'Escribirle al que viene', accion: () => elegirHoja('dejar') }];
+    if (todas && conFoto) opciones.push({ texto: 'Arrancar la lista', accion: () => elegirHoja('arrancar') });
     opciones.push({ texto: 'Dejarla en blanco', accion: () => elegirHoja('blanco') });
-    papeles.mostrar({ frase: 'Abriste el cuaderno en la última hoja.', clase: 'final papel rayado agujeros', html: ultimaHojaHtml({ todas }), opciones, casillas: true });
+    papeles.mostrar({ frase: 'Abriste el cuaderno en la última hoja.', clase: 'final papel rayado agujeros', html: ultimaHojaHtml({ falta }), opciones, casillas: true });
   }
   function elegirHoja(cual) {
     if (juego.ultimaHoja) return;
     juego.ultimaHoja = cual;
     hud.limpiar();
-    if (cual === 'dejar') hud.decir('Escribes con la letra que tienes, que es la de todos:\n«Contesta cuando llame. Pon la 94.3».\nDejas el cuaderno sobre la consola. Alguien lo va a encontrar mojado.', 6);
+    if (cual === 'dejar' && lleva.foto) { fotoAlQueViene = true; hud.decir('Escribes con la letra que tienes, que es la de todos:\n«Contesta cuando llame. Pon la 94.3».\nDejas la foto entre las hojas, para que alguien sepa que hubo una cara antes de esta.', 6); }
+    else if (cual === 'dejar') hud.decir('Escribes con la letra que tienes, que es la de todos:\n«Contesta cuando llame. Pon la 94.3».\nDejas el cuaderno sobre la consola. Alguien lo va a encontrar mojado.', 6);
     else if (cual === 'blanco') hud.decir('No escribes nada. Cierras el cuaderno.\nEl que viene va a empezar como tú: con la ropa mojada y una lista.', 6);
     else { hud.decir('Arrancas la lista. Se rompe fácil: estaba mojada desde siempre.\nPor primera vez no sabes qué viene ahora. Está bien.', 6); conciencia.pensar('No hay nada más que hacer hoy.\nNadie lo escribió.', { id: 'h:arrancar', ya: true }); }
   }
@@ -427,6 +463,10 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     // otra vuelta, otro sujeto: lo de los lugares vuelve a estar donde estaba
     for (const k of Object.keys(f)) delete f[k];
     lleva.cuadernoNino = false; if (alguien?.depurar.cuadernoMalla) alguien.depurar.cuadernoMalla.visible = true;
+    // la foto: si se la dejaste al que viene, está entre las hojas; si no, vuelve detrás del candado
+    lleva.foto = fotoAlQueViene; lleva.llave = false;
+    if (fotoAlQueViene) cuaderno.anotar('foto', 'estaba entre las hojas'); else puerta?.cerrar?.();
+    fotoAlQueViene = false;
     ultimaActual = cuaderno.actual();
   }
 
@@ -459,6 +499,6 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const i = hojas.findIndex((h) => h.hasAttribute('data-ahora'));
     pagina(0, i >= 0 ? i : 1);
   }
-  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, elegirHoja, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, entregarFoto, elegirHoja, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
     actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }

@@ -48,7 +48,7 @@ function memoria() {
   } catch { return {sesiones:0,muertes:0,finales:0}; }
 }
 
-export function crearDirector({escena,ciudad,camara,audio,hud,leerJuego,leerJugador,luces,lluvia,post,interaccion,volverAlBano}) {
+export function crearDirector({escena,ciudad,camara,audio,hud,leerJuego,leerJugador,luces,lluvia,post,interaccion,volverAlBano,alPrueba}) {
   const m=memoria();
   const guardar=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(m));}catch{}};
   const grupo=new THREE.Group(); grupo.name='R9:presencias'; escena.add(grupo);
@@ -156,7 +156,7 @@ export function crearDirector({escena,ciudad,camara,audio,hud,leerJuego,leerJuga
         const f=ciudad.fachadas.filter(x=>Math.hypot(x.x-p.x,x.z-p.z)<16).sort((x,y)=>Math.hypot(x.x-p.x,x.z-p.z)-Math.hypot(y.x-p.x,y.z-p.z))[0];
         if(f){const g=new THREE.Group();g.position.set(f.x+f.nx*.15,1.5,f.z+f.nz*.15);g.rotation.y=Math.atan2(f.nx,f.nz);pieza(g,esfera,rojo,0,0,0,1.5,1.1,.15);for(let i=0;i<7;i++)pieza(g,caja,negro,(i-3)*.31,0,.1,.055,1.9,.09).rotation.z=(i-3)*.16;grupo.add(g);a.objetos.push(g);}audio.arrastre(p,4);break;
       }
-      case 'archivo': pruebas.add('archivo'); mensaje('R9 / REGISTRO DE RECONSTRUCCIÓN\nMuestra '+String(vuelta+1).padStart(3,'0')+' · memoria implantada.',8);break;
+      case 'archivo': anotarPrueba('archivo'); mensaje('R9 / REGISTRO DE RECONSTRUCCIÓN\nMuestra '+String(vuelta+1).padStart(3,'0')+' · memoria implantada.',8);break;
       case 'ojo': {
         camara.getWorldDirection(dir);dir.y=0;dir.normalize();
         const q=p.clone().addScaledVector(dir,42);q.y=23;
@@ -182,7 +182,7 @@ export function crearDirector({escena,ciudad,camara,audio,hud,leerJuego,leerJuga
     pos:()=>activo?.objetos[0]?.position,
     etiqueta:'abrir la puerta que no estaba',
     accion:()=>{
-      pruebas.add('puerta');terminar();volverAlBano();
+      anotarPrueba('puerta');terminar();volverAlBano();
       mensaje('R9 / ERROR DE CONTINUIDAD\nLa puerta no estaba conectada a este lugar.',7);
       return 'El baño. Otra vez.\nPero los recuerdos que ya tengo siguen ahí.';
     }
@@ -193,11 +193,13 @@ export function crearDirector({escena,ciudad,camara,audio,hud,leerJuego,leerJuga
     pos:()=>activo?.objetos[0]?.position,
     etiqueta:'examinar la anomalía',
     accion:()=>{
-      const id=activo.id;pruebas.add(id);
+      const id=activo.id;anotarPrueba(id);
       return id==='cadaver'?'El abrigo es tuyo. El reloj marca 03:17.\nEn el bolsillo: R9 / COPIA DESCARTADA.':id==='pared'?'No es un muro. Es una membrana.\nAlgo al otro lado intenta recordar cómo respirar.':'La pantalla muestra un registro de producción.\nSUJETO 0317 / RECONSTRUCCIÓN EN CURSO.';
     }
   });
-  function registrarCanal(id){pruebas.add(id);}
+  // cada prueba, una vez: historia.js la anota en «lo que no cuadra» del cuaderno
+  function anotarPrueba(id){if(pruebas.has(id))return;pruebas.add(id);alPrueba?.(id);}
+  function registrarCanal(id){anotarPrueba(id);}
   function desenlace(foto){
     return resolverDesenlace(foto,pruebas);
   }
