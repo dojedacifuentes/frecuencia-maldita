@@ -15,7 +15,7 @@ export function crearAlguien({ escena, ciudad, jugador, hud, audio, juego, inter
 
   // ---------------------------------------------------------------- 3 · el cuaderno (en el escalón, frente a Kumon)
   const cuaderno = { x: -21.2, z: 51.4 };
-  caja(0.28, 0.04, 0.2, 0x8a3030, cuaderno.x, 0.17, cuaderno.z, 0.4);
+  const cuadernoMalla = caja(0.28, 0.04, 0.2, 0x8a3030, cuaderno.x, 0.17, cuaderno.z, 0.4);
   agregar({ pos: cuaderno, radio: 2, prioridad: 1, etiqueta: 'mirar el cuaderno olvidado',
     accion: () => {
       anotar('cuaderno', 'Un cuaderno de niño: todas las sumas dan 317. Al margen: «papá vuelve a las 3:17».');
@@ -73,5 +73,5 @@ export function crearAlguien({ escena, ciudad, jugador, hud, audio, juego, inter
   }
   function reiniciar() { /* las pistas que quedan no tienen estado por vuelta */ }
 
-  return { actualizar, listaPausa, reiniciar, anotar, depurar: { halladas, inconsistencias } };
+  return { actualizar, listaPausa, reiniciar, anotar, depurar: { halladas, inconsistencias, cuadernoMalla } };
 }

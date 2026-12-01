@@ -12,8 +12,21 @@ const DE = { texto: 'escrita en alguna parte', 'oída': 'moviendo el dial', 'tel
 const LUGAR_ZONA = { metro: 'bajo tierra, en el metro', sanatorio: 'en el sanatorio', cerro: 'en el cerro', r9: 'dentro de la fábrica',
   fiesta: 'en la fiesta', pasillos: 'en los pasillos', depto: 'en la casa', radio: 'en la radio 31.7', cine: 'en el cine' };
 
-export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, jugador }) {
+export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas }) {
   const cuaderno = crearCuaderno();
+  const f = {};   // lo que ya pasó en los lugares (se tacha cuando su línea se puede leer)
+  const lleva = inventario.lleva;
+  // las cosas de los lugares (interaccion.js): encontrarlas por su etiqueta y cambiar lo que responden
+  const etiq = (c) => (typeof c.etiqueta === 'function' ? c.etiqueta() : c.etiqueta);
+  const cosas = (zona, etiqueta) => interaccion.depurar.filter((c) => c.zona === zona && etiq(c) === etiqueta);
+  const posDe = (c) => (c ? (typeof c.pos === 'function' ? c.pos() : c.pos) : null);
+  function enganchar(lista, fn) { for (const c of lista) { const vieja = c.accion; c.accion = () => fn(vieja, c); } }
+  const toca = (id) => cuaderno.actual()?.id === id;   // es lo que sigue en la lista
+  const P = {
+    kumon: posDe(cosas('ciudad', 'mirar el cuaderno olvidado')[0]), depto: posDe(cosas('ciudad', 'entrar al departamento')[0]),
+    mesa: posDe(cosas('depto', 'mirar la mesa')[0]), feria: posDe(cosas('ciudad', 'mirar las radios')[0]),
+    columpio: posDe(cosas('ciudad', 'tocar el columpio')[0]),
+  };
   const sitios = ciudad.sitios;
   const m0 = siniestro.frecuencias[0];
   const porElPuente = (pj, d) => { const c = sitios.canal; return pj.z > c.z1 - 0.2 && d.z < c.z0 ? { x: c.puente.x, z: (c.z0 + c.z1) / 2 } : d; };
@@ -23,6 +36,33 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   //   escribe otro (mision.js, main.js) · pistas: [a los 75 s, a los 150 s] · nota / reescribe: lo que queda al tachar
   const L = {
     pilas: { cumple: () => inventario.lleva.pilas > 0 },
+    // ---- recuerdo 1 · ¿quién era yo?
+    kumon: {
+      cumple: () => f.kumon, destino: () => P.kumon,
+      donde: 'El Kumon está a una cuadra al suroeste del baño. En el escalón de la esquina.',
+      lugar: 'el escalón del Kumon, al suroeste del baño', frase: 'El niño salía del Kumon a las tres y cuarto. Al suroeste del baño. Ya es tarde.',
+      pistas: ['El Kumon. Tiene que estar cerca del baño, hacia el oeste.\nHay un letrero que dice KUMON.', 'El letrero de KUMON está al suroeste del baño. En el escalón hay algo.'],
+      nota: 'no había niño',
+    },
+    casa: {
+      cumple: () => f.casa, destino: () => P.depto,
+      donde: 'El Depto 317 está al oeste del baño, en la misma cuadra.',
+      lugar: 'el Depto 317, al oeste del baño', frase: 'Deja el cuaderno del niño en la casa. Depto 317, al oeste del baño.',
+      pistas: ['El 317 es la puerta con el letrero DEPTO 317, al oeste del baño.', 'La puerta del Depto 317 está en la misma cuadra que el baño, mirando al este. Adentro, la mesa.'],
+      interior: { depto: () => (lleva.cuadernoNino ? ['Cuaderno: «Dejar su cuaderno en la casa (317)». En la mesa del comedor (E).', P.mesa] : null) },
+    },
+    reloj: {
+      cumple: () => f.reloj, destino: () => P.feria,
+      donde: 'La feria está al oeste de la plaza central: el puesto de las radios.',
+      lugar: 'la feria, al oeste: el puesto de las radios', frase: 'Tu reloj está en la feria, en el puesto de las radios. Ya está pagado.',
+      pistas: ['La feria. Al oeste de la plaza central, una calle con toldos.', 'El puesto de las radios, en la feria. La vendedora tiene el reloj.'],
+    },
+    columpios: {
+      cumple: () => f.columpios, destino: () => P.columpio,
+      donde: 'Los columpios del sitio eriazo, junto a la feria. Llueve, pero igual.',
+      lugar: 'los columpios del sitio eriazo', frase: 'Los columpios, junto a la feria. Alguien cuenta hasta tres y nunca llega.',
+      pistas: ['Los columpios. Hay unos en el sitio eriazo, al lado de la feria.', 'El sitio eriazo está junto a la feria. Hay que tocar el columpio.'],
+    },
     sombra: {
       cumple: () => mision.paso >= 2,
       destino: () => m0.pos,
@@ -148,16 +188,66 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   }
   // [lugar, frase] de lo que sigue: lo dicen las viejas, el charco y los televisores (examinar.js)
   function siguiente() { const a = cuaderno.actual(), d = a && L[a.id]; return d?.lugar ? [d.lugar, d.frase] : null; }
+  // ------------------------------------------------------------------ los lugares de la casa (recuerdo 1)
+  enganchar(cosas('ciudad', 'mirar el cuaderno olvidado'), (vieja) => {
+    const r = vieja();
+    if (!cuaderno.visible('kumon') || f.kumon) return r;
+    f.kumon = true; lleva.cuadernoNino = true; if (alguien?.depurar.cuadernoMalla) alguien.depurar.cuadernoMalla.visible = false;
+    conciencia.pensar('Llegué dos minutos tarde.\nPor dos minutos.', { id: 'h:kumon' });
+    return `${r}\nNo hay ningún niño. Te lo llevas. En la etiqueta dice: «Depto 317».`;
+  });
+  if (P.mesa) interaccion.agregar({ zona: 'depto', pos: P.mesa, radio: 2.2, prioridad: 1, activo: () => toca('casa') && lleva.cuadernoNino,
+    etiqueta: 'dejar el cuaderno del niño en la mesa', accion: () => {
+      f.casa = true; lleva.cuadernoNino = false; audio.tecla?.();
+      cuaderno.frecuencia(71.3, 'de', 'un dibujo del niño: la radio del auto de papá');
+      conciencia.pensar('En el dibujo, papá tiene mi abrigo.', { id: 'h:casa' });
+      return 'Lo dejas junto al plato limpio.\nDebajo había un dibujo que antes no estaba: papá manejando de noche. La radio del auto dice 71.3.\nCon letra de niño: «papá pone su canal cuando vuelve».';
+    } });
+  const reloj = (vieja) => {
+    const r = vieja();
+    if (f.reloj) return r;
+    f.reloj = true; cuaderno.iniciales = true;
+    return `${r}\nTe lo guardas. Atrás tiene grabadas dos iniciales. Son las tuyas: se te borraron del cuaderno.`;
+  };
+  enganchar(cosas('ciudad', 'mirar las radios'), reloj);
+  enganchar(cosas('ciudad', 'hablarle a la vendedora'), (vieja) => {
+    if (f.reloj || !cuaderno.visible('reloj')) return vieja();
+    f.reloj = true; cuaderno.iniciales = true;
+    return '«¿Viene por el reloj? Ya está pagado. Usted ya pagó. Hace años».\nTe lo pasa sin mirarte. Atrás tiene dos iniciales: las tuyas.\n«Su señora vino a preguntar por usted. Dijo que la llamara».';
+  });
+  enganchar(cosas('ciudad', 'tocar el columpio'), (vieja) => {
+    if (!toca('columpios')) return vieja();
+    f.columpios = true; juego.dial = 71.3; juego.radioApagada = false; audio.susurro?.(1);
+    cuaderno.frecuencia(71.3, 'se', 'frente a la plaza del baño');
+    return 'Llueve. El columpio está tibio.\nLa radio baja sola a 71.3: una voz de niño cuenta «uno… dos…» y nunca llega al tres.\nEntre la estática: «…frente al baño, donde se ve la plaza…».';
+  });
+
   function pistasDeAhora() { const a = cuaderno.actual(); return (a && L[a.id]?.pistas) || null; }
 
   function html() {
     return cuaderno.html({ conocidas: emisoras.conocidas, inconsistencias: alguien?.depurar.inconsistencias || [], perdidas: juego.perdidas || [],
       halladas: juego.halladas, legado: !!juego.mensaje });
   }
-  function reiniciar(motivo) { cuaderno.reiniciar(motivo); if (motivo === 'final') ultimaActual = cuaderno.actual(); }
+  // adentro (casa, radio, cine): lo que toca ahí, o salir a la calle si lo que sigue está afuera
+  function objetivoInterior(zona) {
+    const a = cuaderno.actual(), d = a && L[a.id];
+    if (!cuaderno.tiene || !a) return null;
+    const propio = d?.interior?.[zona]?.();
+    if (propio) return propio;
+    if (d?.interior && zona in d.interior) return null;
+    return [`Cuaderno: «${a.texto}». Sal a la calle.`, posDe(cosas(zona, 'salir a la calle')[0])];
+  }
+  function reiniciar(motivo) {
+    cuaderno.reiniciar(motivo);
+    if (motivo !== 'final') return;
+    // otra vuelta, otro sujeto: lo de los lugares vuelve a estar donde estaba
+    for (const k of Object.keys(f)) delete f[k];
+    lleva.cuadernoNino = false; if (alguien?.depurar.cuadernoMalla) alguien.depurar.cuadernoMalla.visible = true;
+    ultimaActual = cuaderno.actual();
+  }
 
   // con la pausa abierta, el aviso del lápiz no tapa el cuaderno
   function pausa(v) { if (caja) caja.style.visibility = v ? 'hidden' : ''; }
-  return { cuaderno, actualizar, evento, pausa, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
-    actual: () => cuaderno.actual()?.id || null, depurar: { L } };
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
+    actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }

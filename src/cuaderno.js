@@ -12,6 +12,11 @@ export const LINEAS = [
   { id: 'despertar', texto: 'despertar', otra: true, hecha: true },
   { id: 'pan', texto: 'pan', otra: true, hecha: true },
   { id: 'pilas', texto: 'pilas (las de la linterna)', opcional: true },
+  // recuerdo 1 · ¿quién era yo? (la casa, al sur)
+  { id: 'kumon', texto: 'Buscar al niño al Kumon. 3:15. NO LLEGAR TARDE OTRA VEZ' },
+  { id: 'casa', texto: 'Dejar su cuaderno en la casa (317)' },
+  { id: 'reloj', texto: 'Pasar a buscar el reloj a la feria. Ya está pagado' },
+  { id: 'columpios', texto: 'Llevarlo a los columpios si no llueve' },
   { id: 'sombra', texto: '71.3 · frente al baño. No mirarla mucho', otra: true },
   { id: 'cerro', texto: 'Control en el sanatorio. Pieza 12. No faltar' },
   { id: 'bano', texto: '3:17 · baño' },

@@ -10,6 +10,7 @@ import { material, ps1Material } from './ps1.js';
 export const OBJETOS = {
   radio: { nombre: 'radio portátil', uso: 'sintoniza las emisoras con Z/X o la rueda' },
   cuaderno: { nombre: 'cuaderno', uso: 'J: la lista de hoy, las frecuencias y lo que no cuadra' },
+  cuadernoNino: { nombre: 'cuaderno del niño', uso: 'en la etiqueta dice: Depto 317' },
   pilas: { nombre: 'pilas', uso: 'recargan la linterna: se cambian solas cuando se apaga' },
   casete: { nombre: 'casete', uso: 'ponlo en los televisores de la vitrina' },
   llave: { nombre: 'llave R9-B', uso: 'abre la puerta con candado junto a la plaza central' },
@@ -19,7 +20,7 @@ const DURACION = 150;   // segundos de linterna encendida con pilas nuevas
 
 export function crearInventario(audio, hud) {
   const caja = document.getElementById('inventario');
-  const lleva = { pilas: 0, casete: false, llave: false, foto: false, radio: false, cuaderno: false };
+  const lleva = { pilas: 0, casete: false, llave: false, foto: false, radio: false, cuaderno: false, cuadernoNino: false };
   let bateria = 1, pintado = '', encendidaAhora = false;
 
   function pintar() {
