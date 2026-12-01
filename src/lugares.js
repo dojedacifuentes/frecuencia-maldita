@@ -192,6 +192,11 @@ export function crearLugares(escena, ciudad) {
   const madera = material('t_oxido', [1, 1], { color: 0x6a4a32 });
   const puestos = [];
   const PUESTOS = ['pescado', 'radios', 'carne', 'munecas', 'pescado', 'verduras'];
+  // cada puesto tiene su radio en 31.7. La del puesto de las cabezas no suena: no tiene perilla, y adentro hay un reloj
+  // (historia.js: sacarlo tú, sin esperar a que la vendedora te lo entregue, es torcer la lista)
+  const geoRadioF = new THREE.BoxGeometry(0.32, 0.2, 0.12), geoLedF = new THREE.BoxGeometry(0.03, 0.03, 0.02);
+  const matLedF = new THREE.MeshBasicMaterial({ color: 0xff2a10 }), matHuecoF = new THREE.MeshBasicMaterial({ color: 0x050505 });
+  let radioMuda = null;
   for (let k = 0; k < 6; k++) {
     const lado = k % 2 ? 1 : -1;
     const x = fx0 + 1.5 + Math.floor(k / 2) * 4.6, z = fz + lado * 1.9;
@@ -204,7 +209,7 @@ export function crearLugares(escena, ciudad) {
     toldo.position.set(0, 2.15, 0); toldo.rotation.x = -Math.PI / 2 + lado * 0.35;
     p.add(mesa, new THREE.Mesh(mergeGeometries(patas), madera), toldo);
     const tipo = PUESTOS[k];
-    if (tipo === 'pescado') for (let n = 0; n < 7; n++) {
+    if (tipo === 'pescado') for (let n = 0; n < 6; n++) {
       const pez = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.11), ps1Material(new THREE.MeshLambertMaterial({ color: 0x8a9294, emissive: 0x111414 })));
       pez.position.set(-0.9 + n * 0.3, 0.97, (Math.random() - 0.5) * 0.6); pez.rotation.y = (Math.random() - 0.5) * 0.6; p.add(pez);
     }
@@ -223,9 +228,17 @@ export function crearLugares(escena, ciudad) {
       const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 4), ps1Material(new THREE.MeshLambertMaterial({ color: 0xd8c0a8 })));
       cabeza.position.set(-0.9 + n * 0.26, 1.02, (n % 2) * 0.25 - 0.1); p.add(cabeza);
     }
-    if (tipo === 'verduras') for (let n = 0; n < 10; n++) {
+    if (tipo === 'verduras') for (let n = 0; n < 8; n++) {
       const v = new THREE.Mesh(new THREE.SphereGeometry(0.1, 5, 3), ps1Material(new THREE.MeshLambertMaterial({ color: 0x3a3a1a })));
       v.position.set(-1 + n * 0.22, 0.99, (Math.random() - 0.5) * 0.5); p.add(v);
+    }
+    if (tipo !== 'radios') {   // su radio, en la punta de la mesa y de cara al pasillo
+      const muda = tipo === 'munecas';
+      const rf = new THREE.Mesh(geoRadioF, ps1Material(new THREE.MeshLambertMaterial(muda ? { color: 0x9a9284, emissive: 0x24201a } : { color: 0x6a5444, emissive: 0x160e0a })));
+      rf.position.set(0.98, 1.04, -lado * 0.34); rf.rotation.y = lado > 0 ? Math.PI : 0; p.add(rf);
+      const marca = new THREE.Mesh(geoLedF, muda ? matHuecoF : matLedF);   // la luz roja; en la muda, el hueco de la perilla
+      marca.position.set(0.1, muda ? 0 : 0.04, 0.065); if (muda) marca.scale.set(2, 2, 1); rf.add(marca);
+      if (muda) radioMuda = { x: x + 0.98, z: z - lado * 0.34 };
     }
     grupo.add(p);
     ciudad.colisiones.push({ x0: x - 1.25, x1: x + 1.25, z0: z - 0.55, z1: z + 0.55 });
@@ -460,5 +473,5 @@ export function crearLugares(escena, ciudad) {
   // lo que no se mueve, junto (una malla por material); lo que se mueve o parpadea queda aparte
   juntarQuietas(grupo, [cara, columpio, vendedora, santo, ampolleta, ...ropa.map((r) => r.m), ...puestos.map((p) => p.colgante).filter(Boolean), ...velasN]);
 
-  return { actualizar, registrar, depurar: { columpios, pasaje, cara, columpio, asientos, vendedora, puestos, capilla: { x: cp.x, z: cp.z, zS, zN, xW, xE } } };
+  return { actualizar, registrar, depurar: { columpios, pasaje, cara, columpio, asientos, vendedora, puestos, radioMuda, capilla: { x: cp.x, z: cp.z, zS, zN, xW, xE } } };
 }
