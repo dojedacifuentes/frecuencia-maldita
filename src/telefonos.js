@@ -23,7 +23,7 @@ const LLAMADAS = [
     ],
     cierra: '«Escúchame: el niño sale del Kumon a las tres y cuarto. Anda tú, que a mí ya no me lo entregan.\nY pon la noventa y cuatro tres, la que oías de noche. Ahí hay alguien que sabe cómo volver. No le creas todo.\nTe guardé pan. Está duro ya, pero te lo guardé igual».\nCuelga.',
     anota: 94.3, piensa: 'Sabe cosas mías que yo no sé.\nQue respiro por la boca, por ejemplo. Que hay un niño.' },
-  { quien: 'el anterior', suena: (j) => j.halladas >= 1, rayado: '66.0',
+  { quien: 'el anterior', suena: (j) => j.halladas >= 1, rayado: '66.0', pide: 71.3,   // quiere oír tu sombra antes de hablar
     abre: '«Cállate y escucha, que no tengo mucho rato. En el sanatorio hay una ficha con tu nombre. Léela. Abajo dice un número. Ese número es de ellos. Cuando lo sintonices, vas a saber lo que se siente que te miren».',
     opciones: [
       ['«¿Quién eres?»', '«El que llegó antes que tú al mismo muro».'],
@@ -52,10 +52,10 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
   const panel = document.createElement('div'); panel.id = 'llamada'; panel.className = 'panel-final'; panel.hidden = true;
   document.getElementById('marco')?.append(panel);
   let enCurso = null, abiertaEn = 0;
-  function abrirLlamada(c) {
+  function abrirLlamada(c, antes = '') {
     const L = LLAMADAS[c.k], juego = leerJuego();
     juego.enLlamada = true; enCurso = c; abiertaEn = performance.now(); document.getElementById('objetivo')?.classList.add('oculto');
-    panel.innerHTML = `<p class="ll-quien">TELÉFONO · ${L.quien.toUpperCase()}</p><p class="ll-dice">${L.abre}</p>` +
+    panel.innerHTML = `<p class="ll-quien">TELÉFONO · ${L.quien.toUpperCase()}</p><p class="ll-dice">${antes}${L.abre}</p>` +
       L.opciones.map(([t], i) => `<button type="button" data-i="${i}">${i + 1}. ${t}</button>`).join('')
       + '<p class="ll-ayuda">1 · 2 · 3, o ↑ ↓ y Enter · mando: cruceta y A</p>';
     panel.hidden = false;
@@ -102,10 +102,19 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
     const c = { pos: g.position, foco, estado: 'espera', plazo: 0, timbre: 0, k };
     interaccion.agregar({
       zona: 'ciudad', pos: g.position, radio: 2.6,
-      etiqueta: () => (c.estado === 'suena' ? 'contestar el teléfono' : 'levantar el auricular'),
+      etiqueta: () => (c.estado === 'suena' ? 'contestar el teléfono' : c.estado === 'pide' ? 'levantar el auricular (con la radio en 71.3)' : 'levantar el auricular'),
       accion: () => {
         const L = LLAMADAS[k];
-        if (c.estado === 'suena') { c.estado = 'contestado'; audio.golpe(0.5); abrirLlamada(c); return null; }
+        const j = leerJuego(), oye = L.pide && !j.radioApagada && Math.abs(j.dial - L.pide) <= 0.35;
+        if (c.estado === 'suena' && L.pide && !oye) {   // primero quiere oír la radio en el número de tu sombra
+          c.estado = 'pide'; audio.golpe(0.4);
+          return '«¿Aló? … No digas nada todavía. Pon la radio en el número de tu sombra y vuelve a levantar el auricular. Quiero oír si ya habló».\nCuelga. (Radio en 71.3, y vuelve a levantar el auricular.)';
+        }
+        if (c.estado === 'pide') {
+          if (!oye) return 'Sólo el tono.\nMuy lejos, su voz: «el número de tu sombra».';
+          c.estado = 'contestado'; audio.golpe(0.5); abrirLlamada(c, '«Ahí está. Así suena cuando ya habló: nada. Bien».\n'); return null;
+        }
+        if (c.estado === 'suena') { c.estado = 'contestado'; audio.golpe(0.5); abrirLlamada(c, L.pide ? '«Ya la tienes puesta. Bien».\n' : ''); return null; }
         if (c.estado === 'perdido') return `Tono de ocupado.\nLlamó ${L.quien}. No alcanzaste.` + (L.rayado ? `\nEn el vidrio, rayado: ${L.rayado}.` : '');
         return 'Sólo se oye la estática.\nY alguien que respira igual que tú.' + (L.rayado && c.estado === 'contestado' ? `\nEn el vidrio, rayado: ${L.rayado}.` : '');
       },

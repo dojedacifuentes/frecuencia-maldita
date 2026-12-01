@@ -44,6 +44,7 @@ test('los finales: los decide la respuesta del núcleo y la última hoja', () =>
   assert.equal(resolverFinal('callar', 'dejar', 'X'), 'RECONOCIMIENTO');
   assert.equal(resolverFinal('callar', 'arrancar', 'X'), 'RECHAZO DEL PROTOCOLO');
   assert.equal(resolverFinal('callar', 'blanco', 'X'), 'RECONSTRUCCIÓN');
+  assert.equal(resolverFinal('minuto', null, 'X'), 'RECHAZO DEL PROTOCOLO');
   assert.equal(resolverFinal('callar', null, 'X'), 'X');
   assert.equal(resolverFinal(null, null, 'X'), 'X');
 });
