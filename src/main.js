@@ -287,13 +287,13 @@ function leerTeclas(dt) {
   if (!inventario.lleva.radio) return;
   if (juego.radioApagada) return;
   // cerca de una emisora el dial se mueve despacio, para poder afinar; lejos, rápido
-  const cercaDeAlgo = FRECUENCIAS.some((x) => Math.abs(x - juego.dial) < 0.9);
-  const vel = cercaDeAlgo ? 1.6 : 9;
+  const cercaDeAlgo = FRECUENCIAS.some((x) => Math.abs(x - juego.dial) < 0.7);
+  const vel = cercaDeAlgo ? 3 : 9;
   if (k('KeyZ')) juego.dial = Math.max(0, juego.dial - dt * vel);
   if (k('KeyX')) juego.dial = Math.min(108, juego.dial + dt * vel);
   if (!k('KeyZ') && !k('KeyX')) {
-    // la aguja se asienta sola sólo en las frecuencias que ya anotaste, y sólo si ya estás muy cerca
-    const f = emisoras.conocidas.find((x) => Math.abs(x - juego.dial) < 0.2);
+    // al soltar, la aguja se asienta sola: en las anotadas desde más lejos (0,6), en las demás si ya estás cerca (0,35)
+    const f = FRECUENCIAS.find((x) => Math.abs(x - juego.dial) < (emisoras.conoce(x) ? 0.6 : 0.35));
     if (f !== undefined) juego.dial += (f - juego.dial) * Math.min(1, dt * 4);
   }
 }
@@ -533,7 +533,7 @@ function despertar() {
   calles.reiniciar();
   cerro.reiniciar(); sanatorio.reiniciar(); barrio.reiniciar(); sustos.limpiar();
   juego.r9Hecho = false; juego.eleccion = null; r9.reiniciar();
-  juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 101.7; juego.halladas = 0; juego.porton = false; juego.portonEspera = 0; juego.radioApagada = false;
+  juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 101.7; juego.halladas = 0; juego.porton = false; juego.portonEspera = 0; juego.pistaPorton = 0; juego.avisoApagada = false; juego.radioApagada = false;
   if (juego.motivo === 'final') juego.portonAutorizado = false;
   ciudad.sitios.porton.position.y = 3;
   for (const f of siniestro.frecuencias) f.hallada = false;
@@ -781,16 +781,22 @@ function actualizarTodo(dt, t) {
   cine?.actualizar(dt);            // las cinemáticas encuadran después del jugador
   sustos.actualizar(dt, camara);   // el temblor va después de mover la cámara
 
-  // el portón: con los tres recuerdos se abre y lleva a la fiesta. Se revisa siempre: si hay tres, está abierto
-  // (antes, si te atrapaban con los tres, quedaba cerrado y decía «faltan 0»)
-  // se abre al sintonizar 13.9 frente a él (o, si pasan 150 s con los tres recuerdos, la señal llega sola)
+  // el portón: con los tres recuerdos, se abre al sintonizar 13.9 frente a él. Nunca se abre solo: si pasas un rato
+  // frente al portón sin lograrlo, las pistas se van haciendo más claras (cada una, una vez por vuelta)
   if (juego.halladas >= 3 && !juego.porton && juego.estado === 'jugando' && juego.zona === 'ciudad') {
-    juego.portonEspera = (juego.portonEspera || 0) + dt;
     const dP13 = pj.distanceTo(ciudad.sitios.porton.position);
     const radio13 = emisora?.f === 13.9 && emisora.claridad > 0.6 && dP13 < 24;
-    if (radio13 || juego.portonEspera > 150) {
+    if (radio13) {
       juego.porton = true; juego.portonAutorizado = true; audio.sirena(); hud.limpiar();
-      hud.decir(radio13 ? 'En 13.9, una voz amable: «Sujeto cero tres uno siete. Acceso autorizado. Bienvenido otra vez».\nEl portón se levanta.' : 'La señal llegó sola. El portón se levanta.\nNadie te autorizó. O todos.', 5);
+      hud.decir('En 13.9, una voz amable: «Sujeto cero tres uno siete. Acceso autorizado. Bienvenido otra vez».\nEl portón se levanta.', 5);
+    } else if (dP13 < 30) {
+      juego.portonEspera = (juego.portonEspera || 0) + dt;
+      const n = juego.pistaPorton || 0, t = juego.portonEspera;
+      if (juego.radioApagada && t > 8 && !juego.avisoApagada) { juego.avisoApagada = true; conciencia.pensar('La radio está apagada. Así no me van a oír.\n(C, o LB + RB: encenderla)', { id: 'porton:apagada', ya: true }); }
+      if (n < 1 && t > 20) { juego.pistaPorton = 1; conciencia.pensar('El letrero del portón tiene un número escrito.\nNo es una dirección. Es un canal.', { id: 'porton:1', ya: true }); }
+      else if (n < 2 && t > 45) { juego.pistaPorton = 2; hud.limpiar(); hud.decir('La radio, sola, en 94.3: «El número del letrero. Trece nueve. Ellos escuchan ahí».', 6); emisoras.anotar(13.9, 'pista'); }
+      else if (n < 3 && t > 75) { juego.pistaPorton = 3; conciencia.pensar('Trece punto nueve. Hay una marca roja nueva en el dial.\nTengo que dejar la aguja justo encima.', { id: 'porton:3', ya: true }); }
+      else if (n < 4 && t > 110) { juego.pistaPorton = 4; hud.limpiar(); hud.decir('Sintoniza 13.9 frente al portón: baja el dial con Z (o LB en el mando) hasta la marca roja de 13.9.', 8); }
     }
   }
   const velo = document.getElementById('velo');

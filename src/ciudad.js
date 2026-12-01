@@ -191,6 +191,10 @@ export function crearCiudad(escena) {
   const r9 = plano(2.2, 1.4, new THREE.MeshBasicMaterial({ map: lienzoTexto('R9', 128, 80, '#b3231c', 64), transparent: true }));
   r9.position.set(porton.position.x, 4.4, -MITAD + 0.32);
   grupo.add(r9);
+  // el canal, pintado con spray junto al portón (la radio en el centro: se abre sintonizando 13.9)
+  const canal139 = plano(2.6, 1.3, new THREE.MeshBasicMaterial({ map: lienzoTexto('MANTENCIÓN' + String.fromCharCode(10) + 'CANAL 13.9', 192, 96, '#c22a1c', 30), transparent: true }));
+  canal139.position.set(porton.position.x + 4.3, 2.1, -MITAD + 0.32);
+  grupo.add(canal139);
 
   // el baño público en la plaza sur: aquí siempre se despierta
   sitios.bano = crearBano(grupo, colisiones, sitios.plazaSur);

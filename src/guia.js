@@ -21,6 +21,7 @@ export function crearGuia({ juego, mision, hud, conciencia, jugador, cine }) {
   function pistas() {
     if (juego.zona === 'sanatorio' && mision.paso === 2) return ['Mi ficha. En el archivo de la planta baja: la segunda puerta del lado norte.', 'La ficha decía pieza 12, segundo piso. Las escaleras están al fondo.'];
     if (juego.zona === 'cerro' && mision.paso === 2) return ['El sanatorio está arriba. Hay que subir los peldaños, o el ascensor.', 'Ciento treinta y siete peldaños, al norte. O el ascensor de la izquierda.'];
+    if (juego.halladas >= 3 && !juego.porton) return null;   // frente al portón, las pistas las da main.js (13.9)
     if (juego.porton) return ['La música viene del norte. El portón de la fábrica está abierto.', 'El portón R9: al norte, cruzando el canal por el puente.'];
     if (mision.paso === 1 && mision.fase === 'ir') return ['Hay una columna de luz roja frente a la plaza del baño.\nAlgo me espera en ese muro.', 'La luz roja está muy cerca del baño. La flecha roja del plano chico apunta hacia ella.'];
     if (mision.paso === 1) return ['Mi sombra está en el muro. Arriba hay un número escrito con sangre.\nLa radio.', 'El número del muro es una frecuencia: 71.3. Hay que mover el dial hasta ahí, cerca del muro.'];

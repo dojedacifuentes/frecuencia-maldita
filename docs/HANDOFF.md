@@ -608,3 +608,18 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
   - verificar las citas contra el texto original (sección 3 de GUION_RADIO.md);
   - grabar las voces nuevas cuando se aprueben;
   - el rayado «0316 estuvo aquí» en el baño.
+
+## Pistas en vez de puertas que se abren solas · afinar más fácil (Claude Code, PC 1, 30-11-2026)
+- **Portón** (decisión del propietario): ya no se abre solo a los 150 s. Mientras estás a menos de 30 m sin lograrlo,
+  llegan cuatro pistas, cada vez más claras (20, 45, 75 y 110 s; `juego.pistaPorton`). La segunda anota 13.9 en la
+  libreta. Si la radio está apagada, avisa. «MANTENCIÓN · CANAL 13.9» está pintado con spray junto al portón
+  (`ciudad.js`). `guia.js` no da pistas en ese tramo.
+- **Afinar más fácil:**
+  - la emisora se reconoce a ±0,55;
+  - queda limpia a ±0,2 y se ensucia hasta ±0,55;
+  - la zona lenta del dial es de ±0,7 a 3 unidades por segundo (antes ±0,9 a 1,6);
+  - al soltar, la aguja se asienta en las frecuencias anotadas desde 0,6 y en las demás desde 0,35.
+- **Probado:** toma `porton_pistas` (el portón sigue cerrado a los 160 s; las cuatro pistas llegan en orden; soltar en
+  14.35 se asienta en 13.9 y abre; soltar en 77.6 se asienta en 77.3); captura del letrero; misión, captura, radio y
+  mando simulado; `npm test` pasa 4 de 4.
+- **Voces:** el propietario decidió seguir sólo con subtítulos por ahora. No se graba nada en HeyGen.
