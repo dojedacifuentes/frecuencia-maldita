@@ -18,6 +18,10 @@ export const LINEAS = [
   { id: 'reloj', texto: 'Pasar a buscar el reloj a la feria. Ya está pagado' },
   { id: 'columpios', texto: 'Llevarlo a los columpios si no llueve' },
   { id: 'sombra', texto: '71.3 · frente al baño. No mirarla mucho', otra: true },
+  // recuerdo 2 · ¿qué me hicieron? (el centro y el norte)
+  { id: 'telefono', texto: 'Contestar el teléfono del puente. Es para mí' },
+  { id: 'metro', texto: 'Bajar al metro. NO subir al tren' },
+  { id: 'cine', texto: 'NO ir al cine' },
   { id: 'cerro', texto: 'Control en el sanatorio. Pieza 12. No faltar' },
   { id: 'bano', texto: '3:17 · baño' },
   { id: 'porton', texto: 'Fábrica. Portón norte. Canal 13.9' },

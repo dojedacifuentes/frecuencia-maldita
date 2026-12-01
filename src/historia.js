@@ -12,7 +12,7 @@ const DE = { texto: 'escrita en alguna parte', 'oída': 'moviendo el dial', 'tel
 const LUGAR_ZONA = { metro: 'bajo tierra, en el metro', sanatorio: 'en el sanatorio', cerro: 'en el cerro', r9: 'dentro de la fábrica',
   fiesta: 'en la fiesta', pasillos: 'en los pasillos', depto: 'en la casa', radio: 'en la radio 31.7', cine: 'en el cine' };
 
-export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas }) {
+export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos }) {
   const cuaderno = crearCuaderno();
   const f = {};   // lo que ya pasó en los lugares (se tacha cuando su línea se puede leer)
   const lleva = inventario.lleva;
@@ -26,6 +26,8 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     kumon: posDe(cosas('ciudad', 'mirar el cuaderno olvidado')[0]), depto: posDe(cosas('ciudad', 'entrar al departamento')[0]),
     mesa: posDe(cosas('depto', 'mirar la mesa')[0]), feria: posDe(cosas('ciudad', 'mirar las radios')[0]),
     columpio: posDe(cosas('ciudad', 'tocar el columpio')[0]),
+    cabina: telefonos?.depurar.cabinas[1]?.pos, metro: posDe(cosas('ciudad', 'bajar al metro')[0]),
+    cine: posDe(cosas('ciudad', 'entrar al cine')[0]), pantalla: posDe(cosas('cine', 'mirar la película')[0]),
   };
   const sitios = ciudad.sitios;
   const m0 = siniestro.frecuencias[0];
@@ -72,6 +74,30 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       lugar: 'el muro frente a la plaza del baño', frase: 'Tu sombra te espera en el muro frente a la plaza del baño. Llévale la radio en 71.3.',
       nota: 'mi voz. Pieza 12',
       alTachar: () => { cuaderno.frecuencia(71.3, 'se', 'frente a la plaza del baño'); cuaderno.frecuencia(71.3, 'dice', 'Pieza 12. Sanatorio de la Pendiente'); },
+    },
+    // ---- recuerdo 2 · ¿qué me hicieron?
+    telefono: {
+      cumple: () => f.tel2, destino: () => P.cabina,
+      donde: 'La cabina roja junto al puente, al norte. Va a sonar.',
+      lugar: 'la cabina junto al puente', frase: 'Hay una cabina junto al puente. Va a sonar para ti.',
+      pistas: ['Una cabina de teléfono junto al puente del canal.\nSi me acerco, va a sonar.', 'La cabina está al norte, a este lado del canal, junto al puente. Hay que contestar.'],
+      nota: 'era yo, más cansado',
+      alTachar: () => cuaderno.frecuencia(66.0, 'de', 'rayada en el vidrio de la cabina del puente'),
+    },
+    metro: {
+      cumple: () => f.metro, destino: () => P.metro,
+      donde: 'La boca del metro está junto a la plaza central. Abajo, la radio en 66.0.',
+      lugar: 'el metro, junto a la plaza central', frase: 'Baja al metro. Bajo tierra, el sesenta y seis lee tu número.',
+      pistas: ['El metro. Hay una boca junto a la plaza central.', 'Hay que bajar al metro. Bajo tierra, 66.0 se oye limpia.'],
+      nota: '0317. Carga',
+    },
+    cine: {
+      cumple: () => f.cine, destino: () => P.cine,
+      donde: 'El cine Rex, al sureste de la plaza del baño. La lista dice que no.',
+      lugar: 'el cine Rex, al sureste', frase: 'En el cine Rex pasan tu película. Ya empezó. Siempre ya empezó.',
+      pistas: ['La lista dice que no vaya al cine. Por eso tengo que ir.', 'El cine Rex está al sureste, cerca de la plaza del baño. La película, frente a la pantalla.'],
+      reescribe: 'fui igual. Firmé.',
+      interior: { cine: () => ['Cuaderno: «NO ir al cine». Mira la película, frente a la pantalla (E).', P.pantalla] },
     },
     cerro: {
       cumple: () => mision.paso >= 3,
@@ -135,6 +161,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
 
   function actualizar(dt, emisora, pj) {
     if (!cuaderno.tiene && inventario.lleva.radio) dar();
+    enElMetro(dt);
     revisar();
     if (emisora && emisora.claridad >= 0.85 && emisora.frase && !emisora.frase.startsWith('(')) {
       cuaderno.frecuencia(emisora.f, 'dice', corto(emisora.frase), false);
@@ -154,6 +181,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   function evento(nombre, datos) {
     if (nombre === 'radio') dar();
     if (nombre === 'hoja' && cuaderno.hoja(datos)) avisar(`Pegas la hoja suelta en el cuaderno (${cuaderno.hojas}/7)`);
+    if (nombre === 'telefono' && datos?.k === 1 && cuaderno.visible('telefono')) f.tel2 = true;   // el anterior, en la cabina del puente
   }
 
   // ------------------------------------------------------------------ hacia dónde ir
@@ -184,6 +212,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     if (que === 'bano') return cuaderno.visible('bano');
     if (que === 'porton') return cuaderno.visible('porton');
     if (que === 'columna') return a === 'cerro' || a === 'bano';
+    if (que === 'ficha') return !!f.metro || cuaderno.hecho('metro');
     return true;
   }
   // [lugar, frase] de lo que sigue: lo dicen las viejas, el charco y los televisores (examinar.js)
@@ -221,6 +250,25 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     cuaderno.frecuencia(71.3, 'se', 'frente a la plaza del baño');
     return 'Llueve. El columpio está tibio.\nLa radio baja sola a 71.3: una voz de niño cuenta «uno… dos…» y nunca llega al tres.\nEntre la estática: «…frente al baño, donde se ve la plaza…».';
   });
+
+  // ------------------------------------------------------------------ los lugares del recuerdo 2
+  enganchar(cosas('cine', 'mirar la película'), (vieja) => {
+    if (!toca('cine')) return vieja();
+    f.cine = true;
+    alguien?.anotar('cine', 'En el Cine Rex: un hombre con su abrigo firma la admisión del sanatorio. Admisión voluntaria. Nadie lo obliga.');
+    conciencia.pensar('¿Estoy recordando, o me están enseñando qué recordar?', { id: 'alg:cine', ya: true });
+    return 'Hoy la película es otra: la admisión del sanatorio.\nUn hombre con tu abrigo firma un papel. Sonríe. Nadie lo obliga.\nEn el formulario: «Admisión voluntaria · Sujeto 0317». Y tus dos iniciales.';
+  });
+  // bajo tierra, la radio baja sola a 66.0 y lee la carga del tren
+  function enElMetro(dt) {
+    if (!toca('metro') || f.metro || juego.zona !== 'metro' || juego.estado !== 'jugando') { f.metroT = 0; return; }
+    f.metroT = (f.metroT || 0) + dt;
+    if (f.metroT < 1.6) return;
+    f.metro = true; juego.dial = 66.0; juego.radioApagada = false;
+    cuaderno.frecuencia(66.0, 'se', 'bajo tierra, en el metro'); cuaderno.frecuencia(66.0, 'dice', '0317. Destino: sanatorio');
+    hud.limpiar(); hud.decir('La radio baja sola a 66.0. Bajo tierra se oye limpia: una voz lee números de carga.\n«…cero tres cero uno… cero tres uno seis… cero tres uno siete. Destino: sanatorio».', 7);
+    conciencia.pensar('Cero tres uno siete. Lo dijo como se dice el número de un bulto.', { id: 'h:metro' });
+  }
 
   function pistasDeAhora() { const a = cuaderno.actual(); return (a && L[a.id]?.pistas) || null; }
 

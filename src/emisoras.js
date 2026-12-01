@@ -96,7 +96,7 @@ export function crearEmisoras(audio, voces) {
         if (z !== 'ciudad') return 0.15;
         return Math.max(0.15, cerca(dist(pj, L.porton), 30));
       case 77.3: return z === 'ciudad' ? Math.max(0.2, cerca(dist(pj, L.bano), 9)) : 0.2;
-      case 66.0: return z === 'ciudad' ? Math.max(0.2, ...L.cabinas.map((p) => cerca(dist(pj, p), 10))) : 0.2;
+      case 66.0: return z === 'metro' ? 1 : z === 'ciudad' ? Math.max(0.2, ...L.cabinas.map((p) => cerca(dist(pj, p), 10))) : 0.2;
     }
     return 0;
   }

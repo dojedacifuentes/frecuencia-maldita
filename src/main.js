@@ -439,7 +439,7 @@ function irA(zona, lado) {
 metro.registrar(interaccion, irA);
 interiores.registrar(interaccion, { audio, siniestro, plano, pistas, hud, estadoJuego, irA });
 cerro.registrar(interaccion, { irA, hud });
-sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) } });
+sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true });
 manzanas.registrar(interaccion);
 for (const [k, nota] of [['juegos', 'juegos'], ['obra', 'obra gruesa'], ['autos', 'autos quemados']]) if (ciudad.sitios.cercadas[k]) plano.agregarLugar({ zona: 'ciudad', pos: ciudad.sitios.cercadas[k], nota });
 barrio.registrar(interaccion, { irA, audio, jugador: () => jugador.estado.pos });
@@ -480,6 +480,7 @@ function objetivoActual(pj, enBano) {
 }
 // la emisora de números: hacia dónde queda la mancha más cercana, desde donde estás
 function numeros() {
+  if (juego.zona === 'metro') return ['Cero tres cero uno. Cero tres cero dos. Carga.', 'Cero tres uno seis. Cero tres uno siete. Destino: sanatorio.'];
   if (juego.zona !== 'ciudad') return ['Norte. Norte.', 'No vuelvas.'];
   const h = historia?.numeros(jugador.estado.pos);   // el rumbo a lo que sigue en la lista
   if (h) return h;
@@ -870,7 +871,8 @@ telefonos.conectar({ conciencia });
 // «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
 const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces });
 // la historia principal, contada por el cuaderno del protagonista: qué se tacha, adónde ir, qué deja pasar (historia.js)
-var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas });
+var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos });
+telefonos.conectar({ alTerminar: (k, como) => historia.evento('telefono', { k, como }) });
 mision.conectar({ permite: (q) => historia.permite(q) });
 // R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
 const r9 = crearR9({ escena, ciudad, sangre, escenas });
