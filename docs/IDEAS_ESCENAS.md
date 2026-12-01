@@ -105,8 +105,9 @@ genéricos; todo se lee aunque esté oscuro.
 | Dónde | Qué pasa | Qué hace el jugador |
 |---|---|---|
 | Todo el sanatorio | Parpadeos, temblores y cortes de luz de 5–8 s, siempre avisados (chisporroteo y relé) | Enciende la linterna; espera a que vuelva la luz |
-| Piso 1, dormitorio | Tres camas pegadas al techo; dos pacientes boca abajo | Si alumbra a uno, se descuelga y queda colgando de los pies, a la altura de su cara |
+| Piso 1, dormitorio | Tres camas pegadas al techo; dos pacientes boca abajo. La primera vez, una cinemática de 8 s termina cara a cara con el que se descuelga | Si alumbra a uno, se descuelga y queda colgando de los pies, a la altura de su cara |
 | Planta baja, pasillo | Una figura bajo una sábana, en una silla | Mientras la alumbra no se mueve; a oscuras se acerca |
 | Piso 2, pasillo | Uno sin cara y sin un brazo | Con la linterna se tapa y se da vuelta; a oscuras da pasos |
 | Planta baja, sala de espera | Uno de rodillas pegado a la tele | En los cortes se desespera y golpea la pantalla |
 | Ciudad, vitrina | Uno pegado al vidrio, tapando la ranura del casete | Sintoniza 94.3 (la radio vieja de la vitrina): las pantallas se apagan y él se va a otra tele |
+| Toda la ciudad | La sombra espera mientras miras: quieto cerca del objetivo, de una hoja o de la vitrina, no te alcanza | Mirar con calma; al moverse, la sombra vuelve |

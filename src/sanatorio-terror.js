@@ -21,8 +21,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cuerpoListo, crearCuerpo3d } from './cuerpo.js';
+import { cine } from './cine.js';
 
 const azar = (a, b) => a + Math.random() * (b - a);
+const suave = (u) => u * u * (3 - 2 * u);
 const ORDEN = ['parpadeo', 'corte', 'temblor', 'corte', 'parpadeo', 'corte'];   // se repite; nunca dos cortes seguidos
 const RINCON = { x: -4.8, z: -11.4 };   // el rincón vacío del dormitorio (sanatorio.js)
 // las camas del techo: sanatorio.js las arma en su lote (la misma madera y las mismas sábanas que las del piso, sin
@@ -151,6 +153,35 @@ export function crearTerrorSanatorio({ grupo, PISO, tele }) {
     if (sinCara.c) { sinCara.fuera = false; sinCara.vuelve = true; }
   }
 
+  // ------------------------------------------------------------------ la cinemática del techo (8 s, sólo cámara)
+  // 1) la cámara sube detrás de ti y mira las tres camas del techo; 2) avanza bajo ellas hacia la del paciente; él se
+  // descuelga con un parpadeo; 3) baja hasta quedar frente a su cara, que cuelga a la altura de la tuya y te mira.
+  function cineTecho(jugador, camara, ctx) {
+    const pa = pacientes[0];
+    const c0 = camara.position.clone(), dir = new THREE.Vector3(); camara.getWorldDirection(dir);
+    const m0 = c0.clone().addScaledVector(dir, 6);
+    const pj = jugador.pos.clone(), piso = pj.y - 0.15, r = jugador.rumbo || 0;
+    const camas = camasTecho.map((g) => g.getWorldPosition(new THREE.Vector3()));
+    const centroCamas = camas.reduce((a, q) => a.add(q), new THREE.Vector3()).multiplyScalar(1 / camas.length); centroCamas.y -= 0.7;
+    const cama0 = pa.pivote.getWorldPosition(new THREE.Vector3());
+    // de lado y por encima del hombro, para que la cabeza del protagonista no tape el techo
+    const k1 = new THREE.Vector3(pj.x - Math.cos(r) * 0.8 - Math.sin(r) * 0.3, piso + 2.35, pj.z + Math.sin(r) * 0.8 - Math.cos(r) * 0.3);
+    const k2 = new THREE.Vector3(pj.x + (cama0.x - pj.x) * 0.45, piso + 2.15, pj.z + (cama0.z - pj.z) * 0.45);
+    const P = new THREE.Vector3(), M = new THREE.Vector3(), cabeza = new THREE.Vector3(), fin = new THREE.Vector3();
+    pa.forzar = 3.0;
+    ctx.hud.limpiar();
+    ctx.hud.decir('Las camas del techo también apuntan al rincón.\nArriba duermen boca abajo. Uno no duerme.\nLos del techo reaccionan a la linterna.', 9);
+    cine.libre('techo', 8, (u, cam) => {
+      pa.c.huesos.cabeza.getWorldPosition(cabeza);
+      const hx = pj.x - cabeza.x, hz = pj.z - cabeza.z, hd = Math.max(0.01, Math.hypot(hx, hz));
+      fin.set(cabeza.x + hx / hd * 1.3, cabeza.y + 0.05, cabeza.z + hz / hd * 1.3);
+      if (u < 0.3) { const q = suave(u / 0.3); P.lerpVectors(c0, k1, q); M.lerpVectors(m0, centroCamas, q); }
+      else if (u < 0.62) { const q = suave((u - 0.3) / 0.32); P.lerpVectors(k1, k2, q); M.lerpVectors(centroCamas, cama0, q); }
+      else { const q = suave(Math.min(1, (u - 0.62) / 0.26)); P.lerpVectors(k2, fin, q); M.lerpVectors(cama0, cabeza, q); }   // y se queda un momento cara a cara
+      cam.position.copy(P); cam.lookAt(M);
+    });
+  }
+
   // ------------------------------------------------------------------ cada cuadro
   function actualizar(dt, t, jugador, camara, audio, ctx, k, p, caza) {
     armarPacientes(); armarPersonas();
@@ -162,14 +193,18 @@ export function crearTerrorSanatorio({ grupo, PISO, tele }) {
     sab.g.visible = !sab.fuera && k === 0;
     if (tv.c) tv.c.malla.visible = k === 0;
 
-    // el dormitorio del techo
-    if (k === 1 && p.x < -5 && p.z < -3 && !e.vioTecho) {
-      e.vioTecho = true; ctx.hud.limpiar(); audio.susurro(0.8);
-      ctx.hud.decir('Las camas del techo también apuntan al rincón.\nArriba hay alguien acostado, boca abajo. Te mira.', 4.5);
+    // el dormitorio del techo: la primera vez, una cinemática (se salta con Enter)
+    if (k === 1 && p.x < -5 && p.z < -3 && !e.vioTecho && pacientes.length === 2 && !caza && !e.tipo && !cine.activa) {
+      e.vioTecho = true; audio.susurro(0.8);
+      cineTecho(jugador, camara, ctx);
     }
     for (const pa of pacientes) {
       pa.pivote.getWorldPosition(w);
       const H = pa.c.huesos;
+      if (pa.forzar > 0) {   // la cinemática lo hace descolgarse a su hora, con un parpadeo
+        pa.forzar -= dt;
+        if (pa.forzar <= 0) { pa.luzT = 5; if (!e.tipo) { e.proximo = 0; e.n = ORDEN.indexOf('parpadeo'); } }
+      }
       if (pa.modo === 'se descuelga') {
         const alumbra = k === 1 && linternaSobre(w, jugador, camara, 14, 0.94);
         pa.luzT = alumbra ? pa.luzT + dt : Math.max(0, pa.luzT - dt * 0.3);

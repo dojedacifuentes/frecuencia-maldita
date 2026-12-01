@@ -659,6 +659,18 @@ function actualizarTodo(dt, t) {
   const beat = ((t * 126) / 60) % 1;
   const ctxZonas = { estadoJuego, sustos, hud, siniestro };
   if (juego.zona === 'ciudad') {
+    // La sombra espera mientras miras (pedido del propietario, 01-12): quieto cerca de lo que hay que mirar (el objetivo,
+    // una hoja de 0316, la vitrina con su televidente) o en una cinemática, no te alcanza. Si sigues quieto cuando la
+    // escena termina (leyendo lo que pasó, con el objetivo ya en otra parte), sigue esperando. Al moverte, vuelve.
+    juego.quietoT = jugador.estado.velocidad > 0 ? 0 : (juego.quietoT || 0) + dt;
+    const dObj = juego.destinoObj ? Math.hypot(juego.destinoObj.x - pj.x, juego.destinoObj.z - pj.z) : Infinity;
+    const hoja = historia.hojaCercana(pj);
+    const enEscena = dObj < 12 || (hoja && hoja.d < 10) || siniestro.televidente.escena(pj);
+    juego.treguaQuieto = juego.quietoT > 0.4 && (enEscena || !!juego.treguaQuieto);
+    siniestro.sombra.tregua = !!cine?.activa || juego.treguaQuieto;
+    if (siniestro.sombra.tregua && siniestro.sombra.activa && !juego.avisoTregua && siniestro.sombra.m.position.distanceTo(pj) < 16) {
+      juego.avisoTregua = true; hud.decir('La sombra se detiene a mirarte mientras miras.\nCuando te muevas, vuelve.', 3.5);
+    }
     peligro = siniestro.actualizar(dt, t, jugador.estado, camara, estadoJuego).peligro || 0;
     siniestro.televidente.actualizar(dt, t, jugador.estado, { dial: juego.dial, radioApagada: !!juego.radioApagada, hud, audio });
     juego.teleBloqueada = siniestro.televidente.bloquea();
@@ -758,6 +770,7 @@ function actualizarTodo(dt, t) {
     else jugador.estado.linterna.intensity = 45 * Math.max(0.03, luz);
   }
   const [objTexto, destino] = objetivoActual(pj, enBano);
+  juego.destinoObj = destino;   // la tregua de la sombra lo usa en el cuadro siguiente
   ponerMarca(destino, pj, t);
   hud.objetivo(objTexto);
   if (tieneRadio) audio.radio((emisora ? 0.4 : 1) * (0.016 + peligro * 0.32 + (1 - cercaDe317) * 0.016 + (juego.modo317 ? 0.035 : 0)),
