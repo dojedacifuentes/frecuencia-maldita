@@ -816,3 +816,70 @@ Los subtítulos dicen que los del techo reaccionan a la linterna. Sólo se mueve
 igual aunque saltes la cinemática. Probado en la toma `cinetecho`, con capturas de cada momento.
 
 **Costo:** ninguno nuevo. No se agregan mallas ni luces; es lógica y cámara.
+
+## El Departamento 317, siniestro (Claude Code, PC 1, 01-12-2026) · `src/depto317.js` · rama `feat/depto-siniestro`
+El propietario pidió convertir el depto, «refugio doméstico o búsqueda de pistas», en lo siniestro de Freud: un block
+chileno familiar que resulta ser una maqueta de memoria falsa. Su advertencia: el riesgo es el exceso de notas. Por eso
+casi nada de esto se lee: se oye, se ve y se mueve.
+
+**Qué hay:**
+- **Pasillo, baño y dormitorio.**
+  - Se entra por un hueco nuevo en el muro oeste del living (`pieza(..., hueco)` en `interiores.js`).
+  - **El baño:** azulejos hasta media altura, tina con cortina, un espejo que no refleja, lavamanos y WC.
+  - **El dormitorio:** cama matrimonial hecha, con un bulto del lado izquierdo; velador con lámpara; closet.
+  - **Armado:** todo en un lote, con texturas que ya existían.
+- **El calefont del pasillo.** Enciende la llama azul al entrar al pasillo, con el soplo del gas (`audio.llama`) y el agua
+  que corre (`audio.chorro`). Se apaga cuando vuelves al living.
+- **El citófono, junto a la puerta.** Cada 16 a 30 s suena tres veces (`audio.zumbador`) y la luz se prende.
+  - Al contestar no hay nadie: se oye una tele con estática y una ampolleta que zumba, como las de acá.
+  - La segunda vez, alguien levanta el citófono al mismo tiempo que tú.
+- **Las fotos familiares,** en el living, el pasillo y sobre la cama, tienen las caras lijadas hasta el papel
+  (`fotoLijada`). Se acabó la cara raspada en rojo, y el texto de «mirar las fotos» cambió.
+- **La mesa y las sillas en fila.**
+  - **Cuándo:** después de revisar el baño o el dormitorio, mientras no estás en el living y la cámara no mira hacia la
+    mesa.
+  - **Cómo quedan:** las tres sillas en fila india, la mesa al final con los platos alineados, todo mirando la puerta del
+    pasillo, como una línea de montaje.
+  - **Qué se oye:** el arrastre, a través del muro.
+  - **Al volver:** al verlas, un susto y un latido, sin texto. «Mirar la mesa» dice: «Nadie las movió. Siempre
+    estuvieron así».
+  - **En la visita siguiente** vuelven a su lugar.
+  - **La historia:** el punto donde se deja el cuaderno del niño (`P.mesa` en `historia.js`) es el mismo objeto que
+    `mesaPos`, así que se mueve con la mesa.
+- **La luz te sigue.** El depto tiene una sola luz. Ahora se va contigo de pieza en pieza, más baja fuera del living,
+  como los focos del sanatorio. El living queda a oscuras cuando no estás, y ahí es donde se mueven las cosas. No se
+  agregó ninguna luz.
+
+**Qué se reutilizó:**
+- las texturas `t_concreto`, `t_oxido`, `t_azulejo_hosp`, `t_damero`, `t_terciopelo` y `t_cortina`;
+- la luz del depto;
+- los sonidos `arrastre`, `chorro` y `latido`.
+
+Para reacomodar los muebles sólo se cambian matrices: las sillas son un `InstancedMesh` de tres y la mesa una sola malla.
+
+**Qué se añadió:**
+- el módulo `depto317.js`;
+- dos sonidos sintéticos en `audio.js` (`zumbador` y `llama`), sin archivos;
+- la mesa y las sillas son de madera clara lisa, sin textura y con algo de luz propia: las texturas de madera del juego
+  son oscuras y la fila no se leía.
+
+**Costo** (toma `deptobase`, Chrome sin interfaz, mismos dos puntos en `main` y en la rama):
+
+| Vista desde el living | Llamadas de dibujo | Triángulos |
+|---|---|---|
+| Hacia el noroeste (se ve el pasillo) | 35 → 47 | 13.739 → 14.300 |
+| Hacia el comedor | 45 → 43 (la mesa pasó de 5 piezas a 1) | 13.835 → 14.159 |
+
+**Probado:** toma `depto317`:
+- el calefont al entrar al pasillo;
+- la fila al volver del baño, con el susto;
+- «mirar la mesa»;
+- tres zumbidos del citófono y contestarlo;
+- la visita siguiente, con todo en su lugar.
+
+También la toma `sillas` (de cerca) y el recorrido `cuaderno`, `r1`, `r2`, `r3` y `finales`.
+
+**Para después:**
+- **Voz:** el soplo del calefont y el zumbido del citófono son sintéticos; con audífonos conviene escucharlos y ajustar.
+- **Ocultar lo que no se ve:** el pasillo se ve oscuro hasta que entras (la luz te sigue). Si se quiere más legible, la
+  ampolleta del baño podría encenderse sola cuando corre el agua.

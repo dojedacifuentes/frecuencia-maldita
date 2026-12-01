@@ -1,6 +1,8 @@
 // Lugares donde se entra (cada uno es una zona aparte, como el metro: se entra y se sale con un fundido):
-//   · tu departamento (puerta junto a la plaza sur): fotos con tu cara raspada, dibujos de niño, la mesa puesta para
+//   · tu departamento (puerta junto a la plaza sur): fotos con las caras lijadas, dibujos de niño, la mesa puesta para
 //     tres con la comida podrida, una tele con estática; si curioseas, alguien golpea la puerta con voz de niño.
+//     Desde el 01-12-2026 tiene pasillo, baño y dormitorio, calefont, citófono y una mesa que se pone en fila
+//     (depto317.js).
 //   · la radio 31.7 (con antena y luz roja en el techo, se ve de lejos): el estudio vacío con «AL AIRE» encendido, cintas
 //     que giran, alguien sentado de espaldas en la cabina; el micrófono te devuelve la voz y otra voz contesta.
 //   · el cine Rex (marquesina con ampolletas): en la pantalla, tu vida filmada desde atrás; el público, de espaldas,
@@ -9,6 +11,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { material, textura, ps1Material, videoTextura } from './ps1.js';
 import { loMira } from './siniestro.js';
+import { crearDepto317, fotoLijada } from './depto317.js';
 
 export const INTERIORES = {
   depto: { o: new THREE.Vector3(0, 0, 300), techo: 2.9, niebla: { color: 0x15110a, densidad: 0.04 } },
@@ -38,9 +41,17 @@ export function crearInteriores(escena, ciudad) {
   function caja(w, h, d, mat, x, y, z, padre = grupo) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); padre.add(m); return m; }
   function plano(w, h, mat, x, y, z, rotY = 0, padre = grupo) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = rotY; padre.add(m); return m; }
   // una pieza: cuatro muros (el sur con la puerta), piso y techo; choques en la zona
-  function pieza(zona, o, w, d, h, muro, piso, techo) {
+  // hueco: [z0, z1] relativos a o, una abertura en el muro oeste (el pasillo del depto)
+  function pieza(zona, o, w, d, h, muro, piso, techo, hueco = null) {
     const c = col[zona], E = 0.25;
-    const muros = [[o.x, o.z - d / 2, w + E, E], [o.x - w / 2, o.z, E, d], [o.x + w / 2, o.z, E, d],
+    let oeste = [[o.x - w / 2, o.z, E, d]];
+    if (hueco) {   // el muro oeste en dos tramos, con su dintel
+      const zn = -d / 2, zs = d / 2; oeste = [];
+      if (hueco[0] - zn > 0.05) oeste.push([o.x - w / 2, o.z + (zn + hueco[0]) / 2, E, hueco[0] - zn]);
+      if (zs - hueco[1] > 0.05) oeste.push([o.x - w / 2, o.z + (hueco[1] + zs) / 2, E, zs - hueco[1]]);
+      caja(E, 0.7, hueco[1] - hueco[0], muro, o.x - w / 2, h - 0.35, o.z + (hueco[0] + hueco[1]) / 2);   // dintel
+    }
+    const muros = [[o.x, o.z - d / 2, w + E, E], ...oeste, [o.x + w / 2, o.z, E, d],
       [o.x - w / 4 - 0.45, o.z + d / 2, w / 2 - 0.9, E], [o.x + w / 4 + 0.45, o.z + d / 2, w / 2 - 0.9, E]];
     for (const [x, z, mw, md] of muros) { caja(mw, h, md, muro, x, h / 2, z); c.push({ x0: x - mw / 2, x1: x + mw / 2, z0: z - md / 2, z1: z + md / 2 }); }
     caja(1.8, 0.6, E, muro, o.x, h - 0.3, o.z + d / 2);
@@ -56,8 +67,11 @@ export function crearInteriores(escena, ciudad) {
   {
     const o = INTERIORES.depto.o;
     const papel = material('t_concreto', [3, 1], { color: 0x8a7a5a });
-    const L = pieza('depto', o, 10, 8, 2.8, papel, material('t_oxido', [4, 3], { color: 0x5a4632 }), new THREE.MeshBasicMaterial({ color: 0x15110c }));
+    const L = pieza('depto', o, 10, 8, 2.8, papel, material('t_oxido', [4, 3], { color: 0x5a4632 }), new THREE.MeshBasicMaterial({ color: 0x15110c }), [-3.875, -2.4]);
     const madera = material('t_oxido', [1, 1], { color: 0x5a3e2a });
+    // el pasillo, el baño, el dormitorio, el calefont, el citófono y el comedor que se ordena solo
+    const depto = crearDepto317({ grupo, o, col: col.depto, madera });
+    estado.depto.d317 = depto;
     // sofá y tele con estática
     caja(2.4, 0.5, 0.9, material('t_terciopelo', [1, 1], { color: 0x4a3a2a }), o.x - 2.6, 0.45, o.z + 2.2);
     caja(2.4, 0.7, 0.25, material('t_terciopelo', [1, 1], { color: 0x4a3a2a }), o.x - 2.6, 0.85, o.z + 2.6);
@@ -67,25 +81,10 @@ export function crearInteriores(escena, ciudad) {
     const estatica = lienzo(64, 48, () => {});
     const pantalla = plano(0.72, 0.52, new THREE.MeshBasicMaterial({ map: estatica, fog: false }), o.x - 2.6, 1.22, o.z - 0.09);
     bloquear('depto', o.x - 3.1, o.x - 2.1, o.z - 0.7, o.z - 0.1);
-    // fotos familiares: tres personas; la cara del padre, raspada
-    const foto = (raspada) => lienzo(64, 80, (g) => {
-      g.fillStyle = '#c8b890'; g.fillRect(0, 0, 64, 80); g.fillStyle = '#6a5a40'; g.fillRect(4, 4, 56, 60);
-      const gente = [[18, 30, 9], [36, 28, 9], [50, 40, 6]];
-      for (const [x, y, r] of gente) { g.fillStyle = '#d8c0a0'; g.beginPath(); g.arc(x, y, r * 0.6, 0, 7); g.fill(); g.fillStyle = '#3a3020'; g.fillRect(x - r * 0.7, y + r * 0.6, r * 1.4, 64 - y - r * 0.6); }
-      if (raspada) { g.strokeStyle = '#7a1510'; g.lineWidth = 2; for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(10 + Math.random() * 16, 20 + Math.random() * 16); g.lineTo(10 + Math.random() * 16, 20 + Math.random() * 16); g.stroke(); } }
-    });
-    [[o.x - 1.4, 1.7], [o.x - 0.5, 1.9], [o.x + 0.4, 1.6]].forEach(([x, y], i) => plano(0.5, 0.62, new THREE.MeshLambertMaterial({ map: foto(i !== 1) }), x, y, L.norte + 0.14));
-    // la mesa puesta para tres, con la comida podrida
-    caja(1.8, 0.06, 1.1, madera, o.x + 2.4, 0.85, o.z - 1.6);
-    for (const [dx, dz] of [[-0.8, -0.45], [0.8, -0.45], [-0.8, 0.45], [0.8, 0.45]]) caja(0.06, 0.8, 0.06, madera, o.x + 2.4 + dx, 0.45, o.z - 1.6 + dz);
-    bloquear('depto', o.x + 1.45, o.x + 3.35, o.z - 2.2, o.z - 1.0);
-    [[-0.5, -0.25], [0.5, -0.25], [0, 0.3]].forEach(([dx, dz]) => {
-      const plato = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.03, 10), new THREE.MeshLambertMaterial({ color: 0xd8d4c8 }));
-      plato.position.set(o.x + 2.4 + dx, 0.9, o.z - 1.6 + dz); grupo.add(plato);
-      const comida = new THREE.Mesh(new THREE.SphereGeometry(0.08, 5, 3), new THREE.MeshLambertMaterial({ color: 0x3a4a1a }));
-      comida.scale.y = 0.5; comida.position.set(plato.position.x, 0.93, plato.position.z); grupo.add(comida);
-    });
-    const radioMesa = caja(0.3, 0.18, 0.12, material('t_oxido', [1, 1], { color: 0x3a2a22 }), o.x + 3.1, 0.97, o.z - 1.25);
+    // fotos familiares: las caras, lijadas hasta el papel (depto317.js)
+    const gentes = [[[18, 30, 9], [36, 28, 9], [50, 40, 6]], [[24, 30, 10], [42, 30, 9]], [[16, 30, 8], [32, 28, 9], [48, 30, 8]]];
+    [[o.x - 1.4, 1.7], [o.x - 0.5, 1.9], [o.x + 0.4, 1.6]].forEach(([x, y], i) => plano(0.5, 0.62, new THREE.MeshLambertMaterial({ map: fotoLijada(gentes[i], i + 1) }), x, y, L.norte + 0.14));
+    // la mesa puesta para tres (con sus sillas y la radio) la arma depto317.js: se reordena sola
     // el rincón del niño: cama chica, peluche y dibujos con crayón
     caja(0.9, 0.35, 1.7, material('t_terciopelo', [1, 1], { color: 0x6a5a7a }), o.x + 3.9, 0.35, o.z + 2.4);
     bloquear('depto', o.x + 3.4, o.x + 4.4, o.z + 1.5, o.z + 3.3);
@@ -105,15 +104,16 @@ export function crearInteriores(escena, ciudad) {
       g.fillStyle = '#1a1612'; g.font = 'bold 8px monospace'; g.fillText('NOVIEMBRE', 4, 9);
     }) }), L.oeste + 0.14, 1.6, o.z - 1.5, Math.PI / 2);
     const bombilla = caja(0.1, 0.14, 0.1, new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false }), o.x, 2.5, o.z);
-    const luz = new THREE.PointLight(0xffc880, 6, 12, 1.3); luz.position.set(o.x, 2.4, o.z); grupo.add(luz);
+    const luz = new THREE.PointLight(0xffc880, 6, 12, 1.3); luz.position.set(o.x, 2.4, o.z); grupo.add(luz);   // te sigue de pieza en pieza (depto317.js)
     estado.depto.luz = luz; estado.depto.bombilla = bombilla; estado.depto.estatica = estatica; estado.depto.pantalla = pantalla;
     const curiosear = (texto) => () => { estado.depto.curioseo++; return texto; };
-    agregar({ zona: 'depto', pos: { x: o.x - 0.5, z: L.norte + 1.2 }, radio: 2.2, etiqueta: 'mirar las fotos', accion: curiosear('Tu familia. En dos de las tres fotos\ntu cara está raspada con algo rojo.\nEn la tercera no estás.') });
-    agregar({ zona: 'depto', pos: { x: o.x + 2.4, z: o.z - 0.6 }, radio: 2.0, etiqueta: 'mirar la mesa', accion: curiosear('La mesa está puesta para tres.\nLa comida lleva años ahí. Tu plato está limpio.') });
+    agregar({ zona: 'depto', pos: { x: o.x - 0.5, z: L.norte + 1.2 }, radio: 2.2, etiqueta: 'mirar las fotos', accion: curiosear('Tu familia. Las caras están lijadas hasta el papel, con paciencia.\nTe reconoces igual: por el abrigo.') });
+    agregar({ zona: 'depto', pos: depto.mesaPos, radio: 2.0, etiqueta: 'mirar la mesa', accion: () => { estado.depto.curioseo++; return depto.textoMesa(); } });
+    agregar({ zona: 'depto', pos: depto.citofonoPos, radio: 1.1, etiqueta: 'contestar el citófono', accion: () => { estado.depto.curioseo++; return depto.contestar(); } });
     agregar({ zona: 'depto', pos: { x: L.este - 1.2, z: o.z + 2.1 }, radio: 2.0, etiqueta: 'mirar los dibujos', accion: curiosear('Dibujos con crayón: un hombre de abrigo verde,\nuna mancha negra que dice «no mires» y un reloj: 3:17.') });
     agregar({ zona: 'depto', pos: { x: L.oeste + 1.2, z: o.z - 1.5 }, radio: 1.8, etiqueta: 'mirar el calendario', accion: curiosear('Noviembre. Todos los días tachados,\nmenos uno. Hoy.') });
     agregar({ zona: 'depto', pos: { x: o.x - 2.6, z: o.z + 0.5 }, radio: 1.8, etiqueta: 'mirar la tele', accion: curiosear('Estática. Entre la estática,\nun segundo, una cara de niño que te mira.') });
-    agregar({ zona: 'depto', pos: { x: radioMesa.position.x - 0.4, z: radioMesa.position.z + 0.6 }, radio: 1.6, etiqueta: 'escuchar la radio de la mesa', accion: curiosear('Está en 31.7. Una voz de mujer:\n«Vuelve antes de las tres. Ya va a ser la hora».') });
+    agregar({ zona: 'depto', pos: depto.radioPos, radio: 1.6, etiqueta: 'escuchar la radio de la mesa', accion: curiosear('Está en 31.7. Una voz de mujer:\n«Vuelve antes de las tres. Ya va a ser la hora».') });
   }
 
   // ======================= la radio 31.7
@@ -277,6 +277,7 @@ export function crearInteriores(escena, ciudad) {
         for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 200; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
         g.putImageData(img, 0, 0); e.estatica.needsUpdate = true;
       }
+      e.d317.actualizar(dt, t, jugador, camara, audio, ctx.estadoJuego, e.luz);
       // si curioseas tres cosas, alguien golpea la puerta
       if (e.curioseo >= 3 && !e.golpes) {
         e.golpes = true;
@@ -315,7 +316,7 @@ export function crearInteriores(escena, ciudad) {
 
   function entrar(zona) {
     if (zona === 'cine') { estado.cine.vueltos = false; }
-    if (zona === 'depto') { estado.depto.curioseo = 0; estado.depto.golpes = false; }
+    if (zona === 'depto') { estado.depto.curioseo = 0; estado.depto.golpes = false; estado.depto.d317.entrar(); }
   }
   function salir() { const v = estado.cine.pelicula.video; if (!v.paused) v.pause(); }
 

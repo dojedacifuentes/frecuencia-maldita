@@ -377,6 +377,19 @@ export function crearAudio() {
     crujido();
   }
 
+  // el citófono: un zumbido áspero (onda cuadrada filtrada), más bajo con la distancia
+  function zumbador(dist = 2) {
+    const t = ctx.currentTime, o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 118;
+    const f = filtro('bandpass', 900, 1.2), g = ganancia(0), v = 0.07 * volDist(dist, 3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.setValueAtTime(v, t + 0.55); g.gain.linearRampToValueAtTime(0, t + 0.6);
+    o.connect(f).connect(g).connect(buses.ambiente); o.start(t); o.stop(t + 0.62);
+  }
+  // la llama del calefont al encenderse: un soplo grave
+  function llama() {
+    const s = fuenteRuido(false), f = filtro('lowpass', 420, 0.8), g = ganancia(0), t = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.05); g.gain.exponentialRampToValueAtTime(0.02, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 1.3);
+  }
   function chorro() {
     const s = fuenteRuido(false); const f = filtro('bandpass', 2600, 0.9); const g = ganancia(0);
     const t = ctx.currentTime;
@@ -528,6 +541,6 @@ export function crearAudio() {
   }
 
   return { lechosLlolleo, ladrido, bocinaPuerto, buses, volumenes, atenuar, costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
-    tecla, papel, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
+    tecla, papel, pulsos3, latido, sirena, zumbador, llama, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
     lechoCiudad(v) { if (lechos.ok) { lechos.viento.gain.setTargetAtTime(0.07 * v, ctx.currentTime, 0.4); } } };
 }
