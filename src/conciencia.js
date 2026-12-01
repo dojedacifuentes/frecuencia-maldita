@@ -23,30 +23,28 @@ export const CAPITULOS = [
 
 // pensamientos al quedarse quieto, por etapa de la conciencia (1 desconcierto … 5 conciencia de ser hecho)
 const QUIETO = {
-  1: ['¿Dónde estoy?', 'No recuerdo haber entrado aquí.', 'La radio dice 03:17. No avanza.',
-    'Este abrigo verde me queda perfecto. No recuerdo haberlo comprado.', 'Conozco esta calle. Creo.'],
-  2: ['Alguien me esperaba.', 'En la radio buscan a un hombre con abrigo verde.\nMiro el mío.',
-    'Mi sombra señaló el cerro. Las sombras no señalan.', 'Creo que tenía un perro.'],
-  3: ['La radio no me está guiando. Está comprobando algo.', 'Una voz en 13.9 me dice «sujeto».\nOtra en 94.3 me dice que no les crea.',
+  1: ['Hay pelos en el desagüe. Son del mismo color que los míos.', 'En el bolsillo tengo un recibo de farmacia. Paracetamol y una bolsa de pan.\nLa fecha es de mañana.',
+    'Me rugen las tripas. Qué ridículo tener hambre ahora.', 'Tengo tierra negra debajo de las uñas. No me acuerdo de haber cavado.',
+    'Este abrigo me queda perfecto. Nadie compra un abrigo tan exacto.'],
+  2: ['Creo que tenía un perro. Le decía algo cuando llegaba. No me acuerdo qué.', 'Me duele una muela. Las muelas no mienten.',
+    'Si me muero aquí, ¿quién me va a reconocer? ¿Con qué cara?'],
+  3: ['La radio no me guía. Me escucha. Es distinto.', '«Me he vuelto una gran pregunta para mí mismo». Eso es de un santo.\nYo no soy santo. Soy una pregunta con abrigo.',
     'Quisiera sentarme un momento.'],
-  4: ['Ese hombre tenía mi cara.', '¿Cuál de los dos despertó primero?', 'La ficha decía 0317. Y en el baño, la misma hora.',
-    'Me gustaría volver a casa. Aunque no exista.'],
-  5: ['No recuerdo haber nacido. Recuerdo despertar.', '¿Y si nunca hubo un antes?', '¿Quién decidió que esta era mi cara?',
-    'Quizá esta ciudad no está vacía. Todavía no termina de existir.', '¿Soy un hombre que recuerda, o un recuerdo que cree ser un hombre?',
-    'Si me hicieron para repetir una decisión, ¿puedo tomar otra?'],
+  4: ['Me gustaría volver a casa. Aunque no exista.\nSobre todo si no existe: así nadie me puede echar.', 'Ya no tengo miedo de lo que hay en la fábrica.\nTengo miedo de que no haya nada.'],
+  5: ['Busco dentro de mí y sólo encuentro frío, este olor, esta luz.\nNunca me encuentro a mí, solo.', 'Hasta mi miedo tenía proveedor.'],
 };
 
 // al despertar después de morir (por número de vuelta; luego al azar)
-const DESPERTAR = ['Otra vez.', 'No recuerdo cerrar los ojos.', 'Esta vez había alguien junto a la puerta.', 'No he vuelto al principio.\nEl principio ha vuelto a mí.',
-  'El baño huele peor que la última vez.', 'Sé dónde está la radio antes de verla.'];
+const DESPERTAR = ['Otra vez. Otra vez el tubo, otra vez los pelos.', 'La raya de la pared es nueva. Alguien está contando. Creo que soy yo.',
+  'Esta vez desperté con la mano empuñada.\nComo si hubiera tenido algo y me lo hubieran quitado.'];
 
 // el cuerpo: al subir de estado
 const CUERPO = {
-  1: 'No estoy enfermo. Es este lugar.',
+  1: 'Me tiemblan las manos. Es el frío. Ojalá sea el frío.',
   2: 'Mi cuerpo sabe algo que yo todavía no sé.',
-  3: 'No debería estar pasándome esto.',
-  4: 'Quizá no me estoy muriendo. Quizá están dejando de fabricarme.',
-  5: 'No sé cuánto de mí queda.',
+  3: 'Me cuesta pisar con la izquierda. No me caí.\nNo me acuerdo de haberme caído.',
+  4: 'No me estoy muriendo. Me están dejando de fabricar.',
+  5: 'No sé cuánto de mí queda. Lo que queda tiene sueño.',
 };
 
 export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vomito, dano, sanatorio, escenas, director, voces }) {
@@ -83,8 +81,9 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     if (ya) cola.unshift({ texto, seg, ya: true, edad: 0 }); else cola.push({ texto, seg, edad: 0 });
     return true;
   }
+  const historial = [];   // lo que pensó en esta vuelta, en orden (77.3 lo repite)
   function mostrar(texto, seg) {
-    ultimo = texto;
+    ultimo = texto; if (historial.length < 12) historial.push(texto);
     caja.textContent = texto;
     caja.classList.remove('fuera'); caja.classList.add('dentro');
     voces?.decir(texto);   // si hay grabación, la dice el protagonista
@@ -135,18 +134,18 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
   const antes = { fase: null, paso: 1, pieza12: false, ficha: false, cintas: false, caza: 'dormida', zona: null, porton: false, anticipo: 0, foto: false, regreso: false };
   function hechos(e) {
     const s = sanatorio.depurar.s, m = mision.depurar;
-    if (m.fase === 'sombra' && antes.fase !== 'sombra') pensar('Es mi sombra. Se mueve un poco tarde.', { ya: true });
-    if (m.fase === 'revela' && mision.paso === 1 && antes.fase !== 'revela') pensar('Esa voz es la mía.\nYo no he dicho eso.', { ya: true, id: 'h:voz71' });
-    if (mision.paso === 2 && antes.paso === 1) pensar('Me vomité encima. Y ni siquiera tengo miedo todavía.\nEs como si el cuerpo supiera antes.', { ya: true });
-    if (s.ficha && !antes.ficha) pensar('Ingresos: más de uno. Muertes: escritas a lápiz.\nLa letra se parece a la mía.', { ya: true });
+    if (m.fase === 'sombra' && antes.fase !== 'sombra') pensar('Es mi sombra, pegada al muro.\nSe mueve un poco tarde, como si tuviera que acordarse de cómo me muevo.', { ya: true });
+    if (m.fase === 'revela' && mision.paso === 1 && antes.fase !== 'revela') pensar('Esa voz es la mía. Yo no he dicho eso.\nTodavía.', { ya: true, id: 'h:voz71' });
+    if (mision.paso === 2 && antes.paso === 1) pensar('Me vomité encima. Ni siquiera alcancé a tener miedo.\nEl cuerpo se asustó primero.', { ya: true });
+    if (s.ficha && !antes.ficha) pensar('«Recuerda a su madre. No corregir».\nComo si mi madre fuera un error de tipeo.', { ya: true });
     if (s.cintas && !antes.cintas) pensar('Es mi voz en las cintas.\nNo recuerdo haber hablado. Recuerdo haber escuchado.', { ya: true });
-    if (m.pieza12 && !antes.pieza12) pensar('Ese hombre tenía mi cara.\nAbrió los ojos al mismo tiempo que yo.', { ya: true });
+    if (m.pieza12 && !antes.pieza12) pensar('Soy yo. Duermo con el abrigo puesto.\nAbrió los ojos al mismo tiempo que yo. No pestañeó.', { ya: true });
     if (s.caza === 'dormida' && antes.caza !== 'dormida' && juego.estado === 'jugando') pensar('Me late todo. Hasta los dientes.', { id: 'h:huida' });
-    if (mision.paso === 3 && antes.paso === 2) pensar('Tengo que volver al baño.\nNo sé si para terminar o para empezar.', { ya: true });
+    if (mision.paso === 3 && antes.paso === 2) pensar('Tengo que volver al baño.\nAllá empieza todo. Allá se cierra.', { ya: true });
     if (juego.porton && !antes.porton) pensar('La ciudad era la mancha del baño.\nEntonces yo también soy algo que se secó en un muro.', { ya: true });
-    if (juego.zona === 'fiesta' && antes.zona !== 'fiesta') pensar('Están celebrando algo.\nCreo que celebran que estoy terminado.', { ya: true });
+    if (juego.zona === 'fiesta' && antes.zona !== 'fiesta') pensar('Nadie tiene cara. Todos tienen mi abrigo.\nMi doble baila junto a la puerta del fondo. Baila mejor que yo.', { ya: true });
     if (juego.zona === 'pasillos' && antes.zona !== 'pasillos') pensar('No mires atrás. Ya sabes lo que hay atrás.', { ya: true });
-    if ((m.anticipo?.size || 0) > antes.anticipo) pensar('¿Por qué esa voz sabe lo que voy a hacer?', { ya: true, id: 'h:anticipo' });
+    if ((m.anticipo?.size || 0) > antes.anticipo) pensar('La radio dijo lo que iba a hacer. Con mi voz.\nYa lo hice. O lo voy a hacer. Da igual.', { ya: true, id: 'h:anticipo' });
     if (escenas?.depurar.fotoVista && !antes.foto) pensar('Esa foto es de hace un minuto.\nYo estaba ahí y no vi a nadie sacarla.', { id: 'h:foto' });
     if (escenas?.depurar.regreso && !antes.regreso) pensar('La calle no se movió. Me movieron a mí.', { ya: true });
     Object.assign(antes, { fase: m.fase, paso: mision.paso, pieza12: !!m.pieza12, ficha: !!s.ficha, cintas: !!s.cintas, caza: s.caza, zona: juego.zona, porton: juego.porton,
@@ -163,7 +162,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
   ];
   function emisoras() {
     for (const [f, t] of EMISORAS) if (Math.abs(juego.dial - f) < 0.3) pensar(t, { id: 'radio:' + f });
-    if (vistos.has('radio:13.9') && vistos.has('radio:94.3')) pensar('No sé cuál de las dos voces quiero creer.', { id: 'radio:dos' });
+    if (vistos.has('radio:13.9') && vistos.has('radio:94.3')) pensar('Una voz me dice «sujeto». La otra me dice que no les crea.\nNinguna me dice mi nombre.', { id: 'radio:dos' });
   }
 
   // --------------------------------------------------- el cuerpo
@@ -202,7 +201,8 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     if (sangre) vomitoSangre = true;
     const ok = empezarOriginal(j, { ...op, sangre });
     if (ok && sangre) cine.orbita('vomito-sangre', 4.6, 1.7, 0.7, 80);   // de frente y bajo, sin música
-    if (ok) pensar(sangre ? 'Es sangre. No me duele nada.\nComo si no fuera mía.' : 'Después de vomitar el mundo queda más quieto. Un rato.', { id: sangre ? 'vomito:sangre' : 'vomito:1' });
+    if (ok) pensar(sangre ? 'Es sangre. Mucha. Y no me duele nada.\nEso es lo que más miedo me da.' : 'Después de vomitar el mundo queda más quieto. Un rato.', { id: sangre ? 'vomito:sangre' : 'vomito:1' });
+    if (ok && sangre) pensar('«Me espanto y me asombro de verme aquí y no allá».\nLo dijo alguien. No sé quién. No sé si lo leí.', { id: 'vomito:pascal' });
     return ok;
   };
 
@@ -244,12 +244,12 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
       cola.push({ texto: t }); espera = 4;
     } else if (motivo === 'final') {
       juego.muertes = 0; estadoCuerpo = 0; vomitoSangre = false; visitados.clear();
-      cola.push({ texto: juego.mensaje ? 'Esa voz en la radio, la de 94.3…\nse parece a la mía.' : 'No recuerdo cerrar los ojos.\nHay una mancha nueva en el muro. Tiene mi forma.', ya: true }); espera = 5;
+      cola.push({ texto: juego.mensaje ? 'Esa voz en la radio, la de 94.3…\nse parece a la mía.' : 'Hay una mancha nueva en el muro del baño. Tiene mi forma.\nMañana otro va a pensar que los pelos del desagüe son suyos.', ya: true }); espera = 5;
     }
     if (motivo !== 'captura') estadoCuerpo = 0;
     for (const k of Object.keys(antes)) if (typeof antes[k] === 'boolean') antes[k] = false;
     antes.paso = mision.paso; antes.fase = mision.fase;
   }
 
-  return { actualizar, despertar, capitulo, pensar, get ultimo() { return ultimo; }, get estadoCuerpo() { return estadoCuerpo; }, depurar: { vistos, cola } };
+  return { actualizar, despertar, capitulo, pensar, get ultimo() { return ultimo; }, historial, get estadoCuerpo() { return estadoCuerpo; }, depurar: { vistos, cola } };
 }

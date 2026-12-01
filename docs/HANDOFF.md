@@ -563,3 +563,48 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
 - **Capturas:** `capturas/mapa-antes/` y `capturas/mapa-despues/`.
 - **Pendiente** (la próxima etapa la propone el propietario): reorganizar la geometría del casco y, si se quiere,
   reubicar las pistas perdidas.
+
+## La radio en el centro (implementado) (Claude Code, PC 1, 30-11-2026) · ver docs/GUION_RADIO.md
+- **`emisoras.js`, reescrito:**
+  - señal según el lugar (`senal`): 31.7 en el baño y la pieza 12; 94.3 junto al canal, en las cabinas y en los
+    pasillos; 13.9 en el portón, el sanatorio y R9; 77.3 en el baño; 66.0 en las cabinas;
+  - la frase llega tapada con ▒ y se limpia al afinar con buena señal (`tapar`);
+  - la voz grabada sólo suena con la frase limpia;
+  - libreta de frecuencias (`conocidas`, `anotar`, `anotarDesdeTexto`): cualquier texto del HUD que diga un número de
+    emisora lo anota (la tapa de la radio, el afiche de 94.3, la ficha con 13.9, la sangre con 71.3); oír una emisora
+    limpia por primera vez también la anota;
+  - sólo las emisoras anotadas se marcan en el dial y atraen la aguja (a menos de 0,2);
+  - las líneas son las del guion, por capítulo.
+- **Dial** (`main.js`, `leerTeclas`): lento cerca de una emisora para poder afinar.
+- **Apagar la radio:** C, o LB + RB en el mando. El HUD dice «APAGADA».
+- **31.7 en la calle** acelera a la sombra.
+- **Al recogerla:** la radio queda en 101.7 y la tapa dice 31.7.
+- **Portón:** ya no se abre solo con los tres recuerdos. Hay que sintonizar 13.9 frente a él («Acceso autorizado»).
+  Salida si se traba: a los 150 s se abre igual. `portonAutorizado` lo mantiene abierto tras una captura.
+- **Ficha del sanatorio:** «Control continuo: canal 13.9». El objetivo del piso 2 dice que en 31.7 se oye respirar
+  junto a la pieza 12.
+- **Núcleo** (`r9.js`):
+  - «transmitir «sí» por 13.9»;
+  - «apagar la radio y callar»; además, apagar la radio con C durante 1,5 s en el núcleo también es callar.
+- **`telefonos.js`, reescrito:** tres llamadas con guion.
+  - pasaje: la mujer, que anota 94.3;
+  - puente: el anterior; en el vidrio está rayado 66.0;
+  - portón: la mujer, con los tres recuerdos.
+
+  Panel `#llamada` con dos frases y el silencio (1, 2, 3; o cruceta y A). Mientras dura, el juego se detiene. Se
+  cuentan `juego.silencios`, `juego.respuestas` y `juego.perdidas`. Una llamada perdida despierta a la sombra y queda
+  en la pausa.
+- **Textos del guion** en `conciencia.js` (sueltos, despertar, cuerpo, hechos), `comienzo.js`, `mision.js`, `r9.js`
+  (salas, ficha completa con «módulos culturales», núcleo) y los finales.
+- **`mando.js`:** `menuVisible` recorre todos los `.panel-final` (la llamada y el epílogo).
+- **Probado:**
+  - toma `radio`: recoger la radio; tapado y limpio según el lugar y la afinación; la libreta; la llamada con
+    silencio; el portón que no se abre sin 13.9 y sí con 13.9; 77.3 en el baño; apagar; callar en el núcleo
+    apagando la radio;
+  - la misión completa (sintonizando 71.3 con Z), la captura, R9 caminando y los tres caminos del núcleo;
+  - la partida con mando simulado; `npm test` pasa 4 de 4.
+- **Sin probar:** cómo se siente afinar con un mando físico, y si 150 s es buen tiempo para la salida del portón.
+- **Pendiente:**
+  - verificar las citas contra el texto original (sección 3 de GUION_RADIO.md);
+  - grabar las voces nuevas cuando se aprueben;
+  - el rayado «0316 estuvo aquí» en el baño.

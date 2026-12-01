@@ -99,7 +99,7 @@ export function crearComienzo({ ciudad, jugador, audio, conciencia, juego, misio
     if (intro) {
       intro.t += dt;
       if (intro.t > 1.4 && !intro.luz) { intro.luz = true; velo.style.transition = 'opacity 1.6s'; velo.style.opacity = '0'; }
-      if (intro.t > 2.8 && !intro.voz) { intro.voz = true; conciencia.pensar('¿Dónde estoy?', { ya: true, seg: 3.2 }); }
+      if (intro.t > 2.8 && !intro.voz) { intro.voz = true; conciencia.pensar('¿Dónde estoy?', { ya: true, seg: 3.2 }); setTimeout(() => conciencia.pensar('Tengo la ropa mojada hasta los codos.\nNo llovía cuando… no me acuerdo de cuándo.', { id: 'despertar:2', ya: true }), 4200); }
       if (!cine.activa && intro.t > 0.5) {
         velo.style.transition = 'opacity .6s'; velo.style.opacity = '0'; audio.bano?.(false); intro = null;
         if (jugador.estado.accion?.tipo === 'jadea') jugador.estado.accion = null;   // si la saltaron, el cuerpo vuelve al jugador

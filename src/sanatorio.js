@@ -374,7 +374,7 @@ export function crearSanatorio(escena, suelo) {
     }
     if (!s.pieza12) {
       if (k < 2) return ['Tu ficha dice PIEZA 12, PISO 2. Sube por la escalera del fondo (este), caminando.', A(k === 0 ? 18 : 14, k === 0 ? 4 : 9)];
-      return ['Busca la PIEZA 12 (piso 2, la puerta del norte con el 12, al medio del pasillo) y mira quién duerme ahí (E). Camina: algo duerme al fondo.', A(1.8, -6.2)];
+      return ['Busca la PIEZA 12 (piso 2, la puerta del norte con el 12, al medio del pasillo). En 31.7 se oye alguien respirar: la señal crece junto a esa puerta.', A(1.8, -6.2)];
     }
     if (k > 0) return ['Baja la escalera del fondo (este) y sal del sanatorio. Vuelve a la ciudad.', A(k === 2 ? 14 : 18, 9)];
     return ['Sal por la puerta del oeste del pasillo (E). Después, baja a la ciudad.', A(-19, 0)];
@@ -393,7 +393,7 @@ export function crearSanatorio(escena, suelo) {
     en(0, { pos: A(-8, -4.4), radio: 2.6, etiqueta: 'buscar tu ficha', accion: () => {
       s.ficha = true; director.registrarCanal('archivo');
       const v = juego.vueltas;
-      return `FICHA 0317 · «EL DEL ABRIGO VERDE» · PIEZA 12, PISO 2\nIngresos: ${v + 1}. Muertes registradas: ${v}${v === 0 ? ' (a lápiz: «todavía»)' : ''}.\nDiagnóstico: insiste en que es la primera vez. Sigue en su pieza.`;
+      return `FICHA 0317 · «EL DEL ABRIGO VERDE» · PIEZA 12, PISO 2\nObservaciones: «Recuerda a su madre. No corregir». Al pie: «Control continuo: canal 13.9».\nIngresos: ${v + 1}. Muertes registradas: ${v}${v === 0 ? ' (a lápiz: «todavía»)' : ''}.\nDiagnóstico: insiste en que es la primera vez. Sigue en su pieza.`;
     } });
     en(0, { pos: A(0, -4.2), radio: 2.6, etiqueta: 'mirar los abrigos', accion: () => 'Cientos de abrigos verdes. Cada uno con una etiqueta: un número de muerte.\nEl último está mojado. Es el tuyo.' });
     en(0, { pos: A(8, -4.2), radio: 2.6, etiqueta: 'mirar la tele', accion: () => 'Estática. Si la miras rato, se ve una escalera.\nAlguien sube. Lleva tu abrigo.' });

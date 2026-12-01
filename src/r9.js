@@ -178,22 +178,24 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     const p = jugador.pos, z = p.z - RO.z;
     // un pensamiento al entrar a cada sala (la primera vez)
     const sala = SALAS.findIndex(([z0, z1]) => z <= z0 && z > z1);
+    // en el núcleo, apagar la radio (C / LB+RB) es la respuesta: callar
+    if (est.salas.has(4) && !est.decision && ctx.radioApagada) { est.silencioT = (est.silencioT || 0) + dt; if (est.silencioT > 1.5) est.callar?.(); } else est.silencioT = 0;
     if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); if (sala === 3) nacimiento();
       if (sala === 0 && ctx.foto) { est.cintaQuieta = true; audioR9?.golpe?.(0.5); ctx.conciencia?.pensar('La cinta se detuvo cuando entré.\nLlevo la foto. La estaban esperando.', { id: 'r9:foto', ya: true }); }
-      if (sala === 4) pintarNucleo(Math.min(5, ctx.conciencia?.estadoCuerpo ?? 0)); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
+      if (sala === 4) pintarNucleo(Math.min(5, ctx.conciencia?.estadoCuerpo ?? 0)); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.hud?.decir('«Le recordamos: su identidad llega hasta donde llega su memoria. Hemos extendido la suya hasta esta noche.\nPuede responder transmitiendo en este canal. O puede no responder. Ambas respuestas quedan registradas».', 8); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
     return { peligro: 0 };
   }
   const PENSAMIENTOS = [
-    'Abrigos con número. Cuerpos tapados en una cinta.\nNinguno tiene la cara terminada.',
-    'La ciudad cabe en una mesa.\nMi figurita está en el baño. Yo estoy aquí. Ella también.',
-    'Me muestran lo que hice esta noche.\nO lo que hizo el anterior. Ya no sé cuál.',
-    'Ninguna de esas salas es la primera.\nLa última está vacía. Es la mía.',
-    'Si me fabricaron para repetir una decisión, ¿puedo tomar otra?',
+    'Abrigos verdes colgados, con número. El mío también tiene uno.\nMe lo pusieron cuando dormía. O cuando todavía no existía.',
+    'La ciudad entera cabe en esta mesa. Mi baño también.\nHay una figurita en el baño. Parpadea.',
+    'En los monitores, un hombre con mi abrigo recoge la radio, mira el muro, vomita.\nLas fechas son de hace años.',
+    'Cinco baños iguales. El 0317 está vacío. Las baldosas siguen tibias.\n«No quiero morirme, no. No quiero, ni quiero quererlo». Ese tampoco soy yo. Pero esta vez lo digo en serio.',
+    'Es la primera vez en toda la noche que alguien me pregunta algo.\nY es una máquina.',
   ];
 
   function abrir() { est.abierta = true; puertaFondo.visible = false; const i = col.indexOf(choquePuerta); if (i >= 0) col.splice(i, 1); }
   function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien }) {
-    audioR9 = audio;
+    audioR9 = audio; const ctx_conciencia = conciencia;
     const en = (c) => interaccion.agregar({ zona: Z, radio: 2.4, ...c });
     en({ pos: A(0, -2), etiqueta: 'mirar la cinta', accion: () => 'Bajo las sábanas hay hombres sin terminar.\nUno tiene la boca. Otro, las manos. Ninguno los ojos.' });
     en({ pos: A(3.2, -2), etiqueta: 'mirar los abrigos', accion: () => `Abrigos verdes, cada uno con un número: 0301, 0302…\nEl último que cuelga dice 03${String(17 + (juego.vueltas || 0)).padStart(2, '0')}.` });
@@ -204,18 +206,24 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
       return vistos.length ? `En los monitores, un hombre con tu abrigo ${vistos.slice(0, 3).join(', ')}.\nLo hiciste tú esta noche. La fecha de las grabaciones es de hace años.`
         : 'En los monitores, un hombre con tu abrigo sale de un baño.\nLuego otro. Luego otro. La fecha de cada grabación es distinta.';
     } });
+    en({ pos: A(-3.5, -36), etiqueta: 'leer tu ficha completa', accion: () => {
+      ctx_conciencia?.pensar('Entonces lo que pensé en el patio no lo pensé yo.', { id: 'r9:modulos', ya: true });
+      return 'FICHA COMPLETA · SUJETO 0317\nMódulos culturales cargados: Pascal, Agustín, Hume, Unamuno. Función: angustia estable.\nMemoria afectiva: «madre», pan, perro (sin nombre). No corregir.';
+    } });
     en({ pos: A(7.2, -58), radio: 2.6, etiqueta: 'mirar la última sala', accion: () => 'La 0317 está vacía.\nLas baldosas todavía están tibias.' });
     en({ pos: A(-3.6, -58), radio: 2.6, etiqueta: 'mirar los cuerpos', accion: () => 'Cuatro cuerpos, cuatro baños. El primero parece dormido.\nEl cuarto tiene tus heridas. Y una que todavía no tienes.' });
     // la pregunta
-    en({ pos: A(-0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'contestar «sí»', accion: () => {
+    en({ pos: A(-0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'transmitir «sí» por 13.9', accion: () => {
       est.decision = 'si'; juego.eleccion = 'continuar'; abrir(); pintarNucleo(conciencia?.estadoCuerpo ?? 0, 'CONFIRMADA'); audio.pulsos3?.();
       return '«Continuidad confirmada. Gracias, sujeto 0317».\nSe abre la puerta del fondo.';
     } });
-    en({ pos: A(0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'quedarte callado', accion: () => {
+    const callar = () => {
       est.decision = 'no'; juego.eleccion = 'callar'; abrir(); pintarNucleo(conciencia?.estadoCuerpo ?? 0, 'SIN RESPUESTA'); audio.silencioAnomalo?.(true); setTimeout(() => audio.silencioAnomalo?.(false), 2500);
-      conciencia?.pensar('No contesté. Por primera vez, nadie terminó la frase por mí.', { id: 'r9:callar', ya: true });
+      conciencia?.pensar('Es la primera vez en toda la noche que no hay nada sonando.\nSe oye mi corazón. Es mío. Creo.', { id: 'r9:callar', ya: true });
       return 'No contestas. La radio espera. Nadie había esperado tanto.\nSe abre la puerta del fondo, como si no supiera qué hacer.';
-    } });
+    };
+    est.callar = () => { if (!est.decision) { const r = callar(); hud?.limpiar(); hud?.decir(r, 5); } };
+    en({ pos: A(0.9, -72.6), radio: 2.2, prioridad: 1, activo: () => !est.decision, etiqueta: 'apagar la radio y callar', accion: () => { juego.radioApagada = true; return callar(); } });
     en({ pos: A(0, -77), radio: 2.2, prioridad: 2, activo: () => est.abierta, etiqueta: 'cruzar la puerta del fondo', accion: () => { irA('fiesta', 'pasillo'); return null; } });
   }
 

@@ -43,7 +43,7 @@ addEventListener('mousedown', (e) => { if (e.isTrusted) usar('teclado'); }, true
 // lo que se puede recorrer con la cruceta en un menú visible
 const MENUS = ['#portada', '#plano', '.panel-final'];
 function menuVisible() {
-  for (const s of MENUS) { const el = document.querySelector(s); if (el && !el.hidden && el.offsetParent !== null) return el; }
+  for (const s of MENUS) for (const el of document.querySelectorAll(s)) if (!el.hidden && el.offsetParent !== null) return el;   // varios .panel-final (llamada, epílogo)
   return null;
 }
 const ENFOCABLES = 'button, input, [data-enfocable]';
@@ -126,6 +126,7 @@ export function crearMando({ entrada, plano, alConectar }) {
     // botones → teclas
     for (const [i, code] of Object.entries(BOTONES)) tecla(code, b(+i));
     tecla('ShiftLeft', b(6) || b(7) || b(10));
+    tecla('KeyC', b(4) && b(5));   // LB + RB a la vez: apagar o encender la radio
 
     // caminar: palanca izquierda o cruceta, en ocho direcciones
     tecla('ArrowUp', y < -0.35 || b(12));
