@@ -199,7 +199,6 @@ export function crearPlano({ ciudad, siniestro, fiesta }) {
   // ---------------- lo que se anota a mano
   const lugares = [
     { zona: 'ciudad', pos: siniestro.ojo.position, nota: 'el charco mira', dx: 0, dy: 26 },
-    { zona: 'ciudad', pos: siniestro.telefono.pos, nota: 'teléfono: suena', dx: 84, dy: -2 },
     { zona: 'ciudad', pos: siniestro.depurar.tvs[0].position, nota: 'televisores:\nme veo de espaldas', dx: 0, dy: -20 },
     { zona: 'ciudad', pos: siniestro.depurar.boca.position, nota: 'boca en el muro', dx: 0, dy: -18 },
     { zona: 'fiesta', pos: ORIGEN, nota: 'nadie tiene cara', dx: 0, dy: 22 },

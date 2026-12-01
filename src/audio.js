@@ -165,7 +165,7 @@ export function crearAudio() {
         vf2.frequency.setTargetAtTime(1300 + Math.random() * 900, t, 0.03);
       } else vzg.gain.setTargetAtTime(0, t, 0.05);
     }, 110);
-    Object.assign(lechos, { estatica: eg, filtroEstatica: ef, tono: tg, tubo: tbg, viento: vg, zumbido: zg });
+    Object.assign(lechos, { lluvia: llg, gotas: lgg, estatica: eg, filtroEstatica: ef, tono: tg, tubo: tbg, viento: vg, zumbido: zg });
     iniciarFiesta();
   }
 
@@ -542,5 +542,7 @@ export function crearAudio() {
 
   return { lechosLlolleo, ladrido, bocinaPuerto, buses, volumenes, atenuar, costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
     tecla, papel, pulsos3, latido, sirena, zumbador, llama, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
+    // dentro de una cabina de teléfono: la lluvia fina queda afuera y las gotas golpean el techo
+    cabina(dentro) { if (lechos.ok) { const t = ctx.currentTime; lechos.lluvia.gain.setTargetAtTime(dentro ? 0.01 : 0.04, t, 0.25); lechos.gotas.gain.setTargetAtTime(dentro ? 0.04 : 0.012, t, 0.25); } },
     lechoCiudad(v) { if (lechos.ok) { lechos.viento.gain.setTargetAtTime(0.07 * v, ctx.currentTime, 0.4); } } };
 }

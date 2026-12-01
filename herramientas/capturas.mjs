@@ -172,9 +172,9 @@ if (process.argv[2] === 'calles') {
       const A=J.bichos.depurar.aranasBano; A[1].a=-0.35; A[1].b=1.75; A[2].a=0.7; A[2].b=2.2; A[0].a=1.6; A[0].b=2.4; J.juego.estado='pausa';
       J.camara.position.set(b.centro.x+0.7, 1.75, b.centro.z+0.4); J.camara.lookAt(b.centro.x+b.W/2, 1.9, b.centro.z-0.2); J.avanzar(0.05);`],
     ['c02_primera_mancha_cerca', `const J=window.__juego; J.juego.estado='jugando'; J.juego.afuera=true; __calma(); const p=J.ciudad.sitios.bano.puerta; const m=J.siniestro.frecuencias[0].pos; __ver(m.x+1.5, m.z+7, m.x, m.z, 0.1);`],
-    ['c03_telefono_suena', `const J=window.__juego; __calma(); const c=J.telefonos.depurar.cabinas[0].pos; __ver(c.x+2, c.z+10, c.x, c.z, 0.15, 1.0);`],
-    ['c04_telefono_contestado', `const J=window.__juego; const c=J.telefonos.depurar.cabinas[0].pos; __ver(c.x+1.6, c.z+0.4, c.x, c.z, 0.15, 0.2); __E(); J.avanzar(6);`],
-    ['c05_telefono_perdido', `const J=window.__juego; const c=J.telefonos.depurar.cabinas[1].pos; J.siniestro.sombra.espera=999; __ver(c.x+2, c.z+16, c.x, c.z, 0.15, 15.2);`],
+    ['c03_telefono_suena', `const J=window.__juego; __calma(); J.juego.metaDicha=true; const c=J.telefonos.depurar.cabinas[0]; __ver(c.afuera.x*2-c.pos.x, c.afuera.z*2-c.pos.z+3, c.pos.x, c.pos.z, 0.12, 6.0);`],
+    ['c04_telefono_contestado', `const J=window.__juego; const c=J.telefonos.depurar.cabinas[0]; __ver(c.pie.x, c.pie.z, c.fono.x, c.fono.z, 0.15, 0.4); __E(); J.avanzar(0.2);`],
+    ['c05_telefono_perdido', `const J=window.__juego; J.telefonos.responder(1); J.juego.halladas=1; const c=J.telefonos.depurar.cabinas[1]; J.siniestro.sombra.espera=999; __ver(c.afuera.x, c.afuera.z+12, c.pos.x, c.pos.z, 0.15, 32);`],
     ['c06_abrigo_sin_cabeza', `const J=window.__juego; __calma(); J.hud.limpiar(); const a=J.calles.depurar.abrigos[0]; const p=a.raiz.position; __ver(p.x+12, p.z+9, p.x, p.z, 0.1, 0.05);
       J.juego.estado='pausa'; J.avanzar(0.05); J.camara.position.set(p.x+2.2, 1.5, p.z+3.2); J.camara.lookAt(p.x, 1.0, p.z); J.avanzar(0.02); J.camara.position.set(p.x+2.2, 1.5, p.z+3.2); J.camara.lookAt(p.x, 1.0, p.z);`],
     ['c07_abrigo_alumbrado', `const J=window.__juego; const a=J.calles.depurar.abrigos[0]; a.caido=8.9; J.avanzar(1.2); const p=a.raiz.position; J.camara.position.set(p.x+2.4, 1.6, p.z+2.6); J.camara.lookAt(p.x, 0.3, p.z);`],

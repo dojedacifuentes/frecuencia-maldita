@@ -165,17 +165,7 @@ export function crearSiniestro(escena, ciudad, renderer, audio) {
   escena.add(ojo);
   const ojoEstado = { m: ojo, video: vOjo.video };
 
-  // teléfono público en la plaza del centro
-  const cabina = new THREE.Group();
-  const marco = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.3, 1.0), ps1Material(new THREE.MeshLambertMaterial({ color: 0x4a1210, transparent: true, opacity: 0.85 })));
-  marco.position.y = 1.15;
-  const fono = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.45, 0.12), ps1Material(new THREE.MeshLambertMaterial({ color: 0x111111 })));
-  fono.position.set(0, 1.4, 0.45);
-  cabina.add(marco, fono);
-  cabina.position.copy(ciudad.sitios.plazaCentro).add(new THREE.Vector3(5.5, 0.14, -5));
-  escena.add(cabina);
-  ciudad.colisiones.push({ x0: cabina.position.x - 0.5, x1: cabina.position.x + 0.5, z0: cabina.position.z - 0.5, z1: cabina.position.z + 0.5 });
-  const telefono = { pos: cabina.position, sonando: true, contestado: false, timbre: 0 };
+  // (01-12-2026) aquí había un teléfono que sonaba siempre y decía «66.0»: se quitó. Los teléfonos están en telefonos.js.
 
   // la vitrina de televisores que te muestra de espaldas, en vivo
   const objetivoTV = new THREE.WebGLRenderTarget(96, 54, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
@@ -289,10 +279,6 @@ export function crearSiniestro(escena, ciudad, renderer, audio) {
     if (dOjo < 14 && ojoEstado.video.paused) ojoEstado.video.play().catch(() => {});
     if (dOjo >= 14 && !ojoEstado.video.paused) ojoEstado.video.pause();
 
-    // teléfono
-    const dTel = telefono.pos.distanceTo(pj);
-    telefono.timbre -= dt;
-    if (telefono.sonando && dTel < 22 && telefono.timbre <= 0) { audio.timbre(dTel); telefono.timbre = 3; }
 
     // vitrina en vivo: una cámara detrás del jugador (cada 3 cuadros)
     matCCTV.uniforms.t.value = t;
@@ -329,23 +315,14 @@ export function crearSiniestro(escena, ciudad, renderer, audio) {
     return { peligro };
   }
 
-  function contestar(pj) {
-    if (telefono.sonando && telefono.pos.distanceTo(pj) < 2.2) {
-      telefono.sonando = false;
-      return true;
-    }
-    return false;
-  }
-
   function reiniciar(vueltas) {
     perseguidora.reiniciar(vueltas);
     televidente.reiniciar();
     perroEstado.activo = false; perro.position.set(0, -50, 0);
 
-    telefono.sonando = true;
     for (const v of viejas) { v.girada = false; v.frente.visible = false; v.espalda.visible = true; v.ausente = 0; v.frente.position.copy(v.pos); v.espalda.position.copy(v.pos); }
   }
 
-  return { actualizar, contestar, reiniciar, frecuencias, sombra: sombraEstado, telefono, ojo, gigante, televidente,
+  return { actualizar, reiniciar, frecuencias, sombra: sombraEstado, ojo, gigante, televidente,
     depurar: { viejas, boca, tvs, perro: perroEstado } };
 }

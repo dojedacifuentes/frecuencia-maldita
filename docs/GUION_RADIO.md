@@ -91,6 +91,29 @@ todos; el teléfono es **para él**.
 - **Llamada perdida:** si no contestas en 14 s, queda anotada en el diario y la próxima cabina tiene un mensaje
   grabado. Hoy, si no contestas, sale la sombra; eso se mantiene.
 
+**Desde el 01-12-2026** (ver `docs/HANDOFF.md`): son dos cabinas a las que se entra (plaza del baño y puente); la
+tercera llamada suena en la del puente. Frases nuevas, sin voz grabada todavía:
+
+| Cuándo | Si a la mujer le dijiste… | Dice |
+|---|---|---|
+| El anterior, al empezar | «¿Quién habla?» | «A ella le preguntaste quién hablaba. Yo también. No se lo preguntes más». |
+| | «Sí, soy yo». | «A ella le dijiste que eras tú. Todos se lo decimos». |
+| | (silencio) | «A ella no le dijiste nada. Bien». |
+| | (no contestaste) | «A ella no le contestaste. A mí sí. Algo es algo». |
+| La mujer, última llamada, al empezar | «¿Quién habla?» | «Esta vez no me preguntes quién habla». |
+| | «Sí, soy yo». | «Me dijiste que eras tú. Te creí». |
+| | (silencio) | «Respira, como la otra vez. Con eso me basta». |
+| | (no contestaste) | «La otra vez no contestaste. Llamé igual». |
+| La mujer, si callas por tercera vez | | «Nunca me dijiste nada. Ni una palabra. … Ya. Anda. Siempre vas». |
+
+Mensajes grabados (llamada perdida; se oyen al levantar el auricular):
+- **La mujer, primera:** «…No contestaste. Bueno. El niño sale del Kumon a las tres y cuarto: anda tú. Pon la noventa
+  y cuatro tres, la que oías de noche. Te guardé pan».
+- **El anterior:** «No contestaste. Yo tampoco, la primera vez. En el sanatorio hay una ficha con tu nombre. Léela. El
+  número de abajo es de ellos». Se corta.
+- **La mujer, última:** «No vayas. … Ya. Si estás oyendo esto es que vas a ir igual. Siempre vas. Si vuelves, te abro
+  igual. Aunque no seas tú».
+
 ### 1.7 · Las etapas, antes y después
 
 | Etapa | Hoy | Con la radio en el centro |

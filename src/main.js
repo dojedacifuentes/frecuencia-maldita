@@ -487,7 +487,7 @@ function porElPuente(pj, destino) {
 function objetivoActual(pj, enBano) {
   if (!inventario.lleva.radio) return ['Recoge la radio en la repisa del baño (E).', ciudad.sitios.bano.radio.position];
   const fono = juego.zona === 'ciudad' && telefonos.sonando();
-  if (fono) return [`¡CONTESTA EL TELÉFONO! (E) Está sonando cerca: quedan ${fono.quedan} segundos.`, fono.pos];
+  if (fono) return [fono.dentro ? 'El teléfono suena. Levanta el auricular.' : 'Suena un teléfono en la cabina de la luz prendida. Hay que entrar para contestar.', fono.pos];
   if (juego.zona === 'metro') { const om = metro.objetivo(pj); return /^(¡|Quédate)/.test(om[0]) ? om : historia.objetivoMetro() || om; }
   if (juego.zona === 'cerro') return cerro.objetivo(pj, mision.paso >= 3);
   if (juego.zona === 'sanatorio') return sanatorio.objetivo(pj);
