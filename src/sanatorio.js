@@ -397,6 +397,7 @@ export function crearSanatorio(escena, suelo) {
       if (!s.ficha && !sabeNumero()) return 'Cientos de fichas, todas del abrigo verde. Todas con tu cara.\nSin el número no sé cuál es la mía.';
       s.ficha = true; director.registrarCanal('archivo');
       const v = juego.vueltas;
+      if (ctx.verFicha) { ctx.verFicha(v); return null; }   // la ficha, en papel (historia.js, papeles.js)
       return `FICHA 0317 · «EL DEL ABRIGO VERDE» · PIEZA 12, PISO 2\nObservaciones: «Recuerda a su madre. No corregir». Al pie: «Control continuo: canal 13.9».\nIngresos: ${v + 1}. Muertes registradas: ${v}${v === 0 ? ' (a lápiz: «todavía»)' : ''}.\nDiagnóstico: insiste en que es la primera vez. Sigue en su pieza.`;
     } });
     en(0, { pos: A(0, -4.2), radio: 2.6, etiqueta: 'mirar los abrigos', accion: () => 'Cientos de abrigos verdes. Cada uno con una etiqueta: un número de muerte.\nEl último está mojado. Es el tuyo.' });

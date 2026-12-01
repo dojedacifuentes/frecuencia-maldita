@@ -58,6 +58,12 @@ import { crearConciencia } from './conciencia.js';
 import { crearAlguien } from './alguien.js';
 import { crearR9 } from './r9.js';
 import { crearHistoria } from './historia.js';
+import { crearPapeles } from './papeles.js';
+// el papel del cuaderno, las notas y la ficha (papel.css): letra a mano (Kalam, OFL) y a máquina (Special Elite, Apache 2.0)
+import '@fontsource/kalam/latin-400.css';
+import '@fontsource/kalam/latin-700.css';
+import '@fontsource/special-elite/latin-400.css';
+import './papel.css';
 import { resolverFinal } from './cuaderno.js';
 import { crearLlolleo } from './llolleo.js';
 
@@ -223,7 +229,7 @@ addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   // el plano (Tab o Q) y el cuaderno (J) se abren por separado; Esc cierra el que esté abierto. Con uno abierto, el
   // juego se detiene; desde uno se pasa al otro
-  if (juego.enHoja) return;   // la última hoja espera una respuesta
+  if (juego.enPapel) return;   // un papel abierto (la nota, la ficha, la última hoja) espera una respuesta
   if ((e.code === 'Tab' || e.code === 'KeyQ') && !e.repeat && juego.estado === 'jugando') { if (cuadernoAbierto) abrirCuaderno(false); abrirPlano(!plano.abierto); return; }
   if (e.code === 'KeyJ' && !e.repeat && juego.estado === 'jugando') { if (plano.abierto) abrirPlano(false); abrirCuaderno(!cuadernoAbierto); return; }
   if (e.code === 'Escape' && plano.abierto) { abrirPlano(false); return; }
@@ -234,7 +240,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'Enter' && cine?.activa) { cine.saltar(); audio.tecla(); return; }
   if (e.code === 'Enter' && tutorial.activo) { tutorial.terminar(); audio.tecla(); return; }
-  if (plano.abierto || cuadernoAbierto || juego.enLlamada || juego.enHoja) return;
+  if (plano.abierto || cuadernoAbierto || juego.enLlamada || juego.enPapel) return;
   if (e.code === 'KeyF' && juego.estado === 'jugando') {
     // sin batería y sin pilas, no enciende
     if (!jugador.estado.linternaOn && inventario.bateria <= 0 && !inventario.cambiarPilas()) {
@@ -289,6 +295,7 @@ function abrirCuaderno(v) {
   director.pausa(v);
   if (v) { document.getElementById('libreta-cuerpo').innerHTML = historia.html(); if (document.pointerLockElement) document.exitPointerLock?.(); }
   document.getElementById('libreta').hidden = !v;
+  document.body.classList.toggle('leyendo', v);
   historia.pausa(v);
   if (v) historia.abrirPagina();
   plano.mostrarMini(!v && ajustes.minimapa);
@@ -464,7 +471,7 @@ function irA(zona, lado) {
 metro.registrar(interaccion, irA);
 interiores.registrar(interaccion, { audio, siniestro, plano, pistas, hud, estadoJuego, irA });
 cerro.registrar(interaccion, { irA, hud });
-sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true });
+sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true, verFicha: (v) => historia?.verFicha(v) });
 manzanas.registrar(interaccion);
 for (const [k, nota] of [['juegos', 'juegos'], ['obra', 'obra gruesa'], ['autos', 'autos quemados']]) if (ciudad.sitios.cercadas[k]) plano.agregarLugar({ zona: 'ciudad', pos: ciudad.sitios.cercadas[k], nota });
 barrio.registrar(interaccion, { irA, audio, jugador: () => jugador.estado.pos });
@@ -560,7 +567,7 @@ function despertar() {
   telefonos.reiniciar();
   calles.reiniciar();
   cerro.reiniciar(); sanatorio.reiniciar(); barrio.reiniciar(); sustos.limpiar();
-  juego.r9Hecho = false; juego.eleccion = null; juego.ultimaHoja = null; juego.enHoja = false; r9.reiniciar();
+  juego.r9Hecho = false; juego.eleccion = null; juego.ultimaHoja = null; r9.reiniciar();
   juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 101.7; juego.halladas = 0; juego.porton = false; juego.portonEspera = 0; juego.pistaPorton = 0; juego.avisoApagada = false; juego.radioApagada = false;
   if (juego.motivo === 'final') juego.portonAutorizado = false;
   ciudad.sitios.porton.position.y = 3;
@@ -609,7 +616,7 @@ function cuadro() {
   const dt = Math.min(0.05, reloj.getDelta());
   mando.actualizar(dt);
   tiempoJuego += dt;
-  if (!plano.abierto && !cuadernoAbierto && !juego.enLlamada && !juego.enHoja) actualizarTodo(dt, tiempoJuego);   // con el plano, el cuaderno o una llamada, todo se detiene
+  if (!plano.abierto && !cuadernoAbierto && !juego.enLlamada && !juego.enPapel) actualizarTodo(dt, tiempoJuego);   // con el plano, el cuaderno o una llamada, todo se detiene
   dibujar(escena, camara, tiempoJuego);
 }
 
@@ -897,7 +904,8 @@ telefonos.conectar({ conciencia });
 // «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
 const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces });
 // la historia principal, contada por el cuaderno del protagonista: qué se tacha, adónde ir, qué deja pasar (historia.js)
-var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles });
+const papeles = crearPapeles({ juego, audio });   // la nota, la ficha y la última hoja, con el juego detenido
+var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles });
 telefonos.conectar({ alTerminar: (k, como) => historia.evento('telefono', { k, como }) });
 mision.conectar({ permite: (q) => historia.permite(q) });
 // R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
@@ -931,7 +939,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { historia, abrirCuaderno, estadoJuego, emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { historia, papeles, abrirCuaderno, estadoJuego, emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

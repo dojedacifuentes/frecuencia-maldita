@@ -36,6 +36,24 @@ recordarlo mejor de lo que él se recuerda.
 8. **Morir.** Despierta en el baño sin perder lo recordado. Deterioro acumulado: el baño se pudre, el cuerpo se daña,
    las ventanas cambian.
 
+## 3b. El cuaderno: la lista de hoy (desde el 01-12-2026; ver docs/PLAN_CUADERNO.md)
+El protagonista despierta con un cuaderno mojado en el bolsillo del abrigo, con su letra. La historia principal es la
+lista de lo que tiene que hacer «hoy». Cambia el canon en tres puntos:
+1. **Recuerdo 1.** La sombra se ve desde el principio, pero el 71.3 se consigue en la casa: Kumon → Depto 317 →
+   feria → columpios.
+2. **Recuerdo 2.** Antes del cerro: el teléfono del puente (66.0) → el metro (el número 0317) → el cine (la admisión
+   voluntaria). La ficha del archivo sólo aparece con el número.
+3. **Recuerdo 3.** Antes del baño: la radio 31.7 (la cinta del anterior) → los nichos («ir a verme») → el casete en los
+   televisores.
+4. **Antes del portón:** la foto → mostrársela a una vieja → confesarse (la capilla dice 13.9). Con la lista
+   incompleta, 13.9 responde que no está completa.
+5. **Finales** (`resolverFinal` en `cuaderno.js`; reemplaza las condiciones de la sección 9):
+   - «sí» por 13.9 → RECONSTRUCCIÓN;
+   - callar y escribirle al que viene → RECONOCIMIENTO;
+   - callar y dejar la última hoja en blanco → RECONSTRUCCIÓN;
+   - callar y arrancar la lista → RECHAZO DEL PROTOCOLO. Esta opción sólo aparece con las siete hojas sueltas de la
+     basura, que escribió 0316.
+
 ## 4. Capítulos (lo que ve el jugador)
 
 | # | Título | Cuándo empieza (estado del juego) | Pregunta |

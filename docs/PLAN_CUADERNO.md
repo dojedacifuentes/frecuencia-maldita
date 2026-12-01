@@ -3,7 +3,26 @@
 Claude Code, PC 1, 30-11-2026. Lo pidió el propietario: «integrar los lugares [optativos y de relato] como parte de la
 historia principal, y añadir un cuaderno de notas desgastado del prota».
 
-**Estado: propuesta. Todavía no está implementada.**
+**Estado: implementado el 01-12-2026** (rama `feat/cuaderno`, fases 1 a 5). En el camino, el propietario pidió y se hizo:
+- **Páginas hacia el lado.** El cuaderno no se desliza hacia abajo: se lee de a una página y se pasa con ← → o A/D,
+  con las flechas de abajo o, en el mando, con LB/RB o la cruceta.
+- **Plano y cuaderno por separado.** Tab (Y en el mando) abre el plano con lo que llevas y los ajustes; J (Vista) abre
+  sólo el cuaderno, centrado. Desde uno se pasa al otro.
+- **Diseño del papel según sus tres referencias** (`src/papel.css`):
+  - papel viejo con el borde arrancado del espiral y la esquina doblada;
+  - letra a mano (Kalam), con la otra mano en tinta roja;
+  - casillas, números en círculo o caja roja, palotes de las vueltas;
+  - garabatos (la estrella, el sigilo de la plaza) y manchas de café.
+- **Papeles nuevos** (`src/papeles.js`):
+  - cada hoja de la basura se lee como nota arrancada en papel cuadriculado antes de pegarla;
+  - la ficha del sanatorio se lee como formulario a máquina (Special Elite), con timbre, el 31.7 en círculo y una nota
+    roja del anterior («si eres yo: cuando se apague la luz, corre al oeste»); se guarda en el cuaderno;
+  - la última hoja se responde con casillas.
+- **Una tercera respuesta en la última hoja:** «Dejarla en blanco» → RECONSTRUCCIÓN (el que viene empieza de cero).
+
+Diferencias con lo escrito abajo:
+- los columpios del recuerdo 1 son los del sitio eriazo, junto a la feria (también cuentan los de la plaza de juegos);
+- sin la ficha, la pieza 12 no reacciona.
 
 ## La idea en una frase
 El protagonista despierta con un cuaderno en el bolsillo. Adentro hay una lista de lo que tiene que hacer «hoy»,

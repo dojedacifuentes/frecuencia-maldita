@@ -191,7 +191,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
         usada = true;
         audio.chillidos(b, 4);
         const pilas = buscadas++ % 2 === 0 ? `\n${inventario.dar('pilas')}` : '';
-        if (hoja < HOJAS.length) { const n = hoja++; avisar?.('hoja', n); return `Salen ratas. Abajo hay una hoja arrancada de un cuaderno. Es tu letra:\n«${HOJAS[n]}»${pilas}`; }
+        if (hoja < HOJAS.length) { const n = hoja++; avisar?.('hoja', n); return `Salen ratas. Abajo hay una hoja arrancada de un cuaderno. Es tu letra.${pilas}`; }
         return `Salen ratas.${pilas || ' No queda nada más.'}`;
       },
     });

@@ -5,14 +5,14 @@
 //   · qué piensa el protagonista si pasa rato perdido (guia.js);
 //   · qué deja pasar: la sombra no habla, la mancha del baño no despierta y el portón no abre mientras falte lo anterior.
 // Lo que se cumple antes de tiempo (la foto, el reloj) queda guardado y se tacha apenas su línea se pueda leer.
-import { crearCuaderno, HOJAS } from './cuaderno.js';
+import { crearCuaderno, HOJAS, notaHtml, fichaHtml, ultimaHojaHtml } from './cuaderno.js';
 
 // de dónde salió una frecuencia, si nadie dice nada más preciso (emisoras.alAnotar: cómo se anotó)
 const DE = { texto: 'escrita en alguna parte', 'oída': 'moviendo el dial', 'teléfono': 'me la dijeron por teléfono', pista: 'me la dijo la radio' };
 const LUGAR_ZONA = { metro: 'bajo tierra, en el metro', sanatorio: 'en el sanatorio', cerro: 'en el cerro', r9: 'dentro de la fábrica',
   fiesta: 'en la fiesta', pasillos: 'en los pasillos', depto: 'en la casa', radio: 'en la radio 31.7', cine: 'en el cine' };
 
-export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles }) {
+export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles }) {
   const cuaderno = crearCuaderno();
   const f = {};   // lo que ya pasó en los lugares (se tacha cuando su línea se puede leer)
   const lleva = inventario.lleva;
@@ -237,7 +237,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   }
   function evento(nombre, datos) {
     if (nombre === 'radio') dar();
-    if (nombre === 'hoja' && cuaderno.hoja(datos)) avisar(`Pegas la hoja suelta en el cuaderno (${cuaderno.hojas}/7)`);
+    if (nombre === 'hoja') verNota(datos);
     if (nombre === 'telefono' && datos?.k === 1 && cuaderno.visible('telefono')) f.tel2 = true;   // el anterior, en la cabina del puente
   }
 
@@ -371,38 +371,46 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
 
   // ------------------------------------------------------------------ la última hoja (el núcleo de R9, después de callar)
   //   «Escribirle al que viene» → RECONOCIMIENTO · «Arrancar la lista» (sólo con las siete hojas sueltas) → RECHAZO
-  let panelHoja = null;
-  function pedirUltimaHoja() { if (!juego.ultimaHoja && !(f.hojaT > 0) && !juego.enHoja) f.hojaT = 1.8; }
+  function pedirUltimaHoja() { if (!juego.ultimaHoja && !(f.hojaT > 0) && !juego.enPapel) f.hojaT = 1.8; }
   function abrirUltimaHoja() {
-    if (typeof document === 'undefined' || juego.ultimaHoja) return;
-    if (!panelHoja) {
-      panelHoja = document.createElement('div'); panelHoja.id = 'ultima-hoja'; panelHoja.className = 'panel-final'; panelHoja.hidden = true;
-      document.getElementById('marco')?.append(panelHoja);
-      panelHoja.addEventListener('click', (e) => { const i = e.target.closest?.('button')?.dataset.i; if (i) elegirHoja(i); });
-      addEventListener('keydown', (e) => { if (juego.enHoja && e.code === 'Digit1') elegirHoja('dejar'); if (juego.enHoja && e.code === 'Digit2' && cuaderno.hojas >= HOJAS.length) elegirHoja('arrancar'); });
-    }
+    if (juego.ultimaHoja || !papeles) return;
     const todas = cuaderno.hojas >= HOJAS.length;
-    panelHoja.innerHTML = '<p class="uh-titulo">LA ÚLTIMA HOJA</p><p class="uh-dice">Abres el cuaderno en la última hoja. Está en blanco.\nEl lápiz casi no tiene punta.</p>'
-      + '<button type="button" data-i="dejar">1. Escribirle al que viene: «Contesta cuando llame. Pon la 94.3»</button>'
-      + (todas ? '<button type="button" data-i="arrancar">2. Arrancar la lista</button>' : '<p class="uh-falta">Faltan hojas. Alguien arrancó el final de este cuaderno.</p>');
-    juego.enHoja = true; panelHoja.hidden = false; document.getElementById('objetivo')?.classList.add('oculto');
-    if (document.pointerLockElement) document.exitPointerLock?.();
-    (audio.papel || audio.tecla)?.();
-    setTimeout(() => panelHoja.querySelector('button')?.focus(), 30);
+    const opciones = [{ texto: 'Escribirle al que viene', accion: () => elegirHoja('dejar') }];
+    if (todas) opciones.push({ texto: 'Arrancar la lista', accion: () => elegirHoja('arrancar') });
+    opciones.push({ texto: 'Dejarla en blanco', accion: () => elegirHoja('blanco') });
+    papeles.mostrar({ frase: 'Abriste el cuaderno en la última hoja.', clase: 'final papel rayado agujeros', html: ultimaHojaHtml({ todas }), opciones, casillas: true });
   }
   function elegirHoja(cual) {
-    if (!juego.enHoja || juego.ultimaHoja) return;
-    juego.ultimaHoja = cual; juego.enHoja = false; panelHoja.hidden = true; document.activeElement?.blur?.();
+    if (juego.ultimaHoja) return;
+    juego.ultimaHoja = cual;
     hud.limpiar();
     if (cual === 'dejar') hud.decir('Escribes con la letra que tienes, que es la de todos:\n«Contesta cuando llame. Pon la 94.3».\nDejas el cuaderno sobre la consola. Alguien lo va a encontrar mojado.', 6);
+    else if (cual === 'blanco') hud.decir('No escribes nada. Cierras el cuaderno.\nEl que viene va a empezar como tú: con la ropa mojada y una lista.', 6);
     else { hud.decir('Arrancas la lista. Se rompe fácil: estaba mojada desde siempre.\nPor primera vez no sabes qué viene ahora. Está bien.', 6); conciencia.pensar('No hay nada más que hacer hoy.\nNadie lo escribió.', { id: 'h:arrancar', ya: true }); }
+  }
+
+  // una hoja suelta de la basura: se lee en papel y se pega en el cuaderno
+  function verNota(i) {
+    if (!papeles) { if (cuaderno.hoja(i)) avisar(`Pegas la hoja suelta en el cuaderno (${cuaderno.hojas}/7)`); return; }
+    papeles.mostrar({ frase: 'Una hoja arrancada de un cuaderno. Es tu letra.', html: notaHtml(i), escape: 0,
+      opciones: [{ texto: 'Guardarla en el cuaderno', accion: () => { if (cuaderno.hoja(i)) avisar(`Pegas la hoja suelta en el cuaderno (${cuaderno.hojas}/7)`); } }] });
+  }
+  // la ficha del sanatorio: a máquina; se guarda en el cuaderno (y anota el canal 13.9)
+  function verFicha(v) {
+    const guardar = () => {
+      cuaderno.guardarFicha(v);
+      emisoras.anotar(13.9, 'texto'); cuaderno.frecuencia(13.9, 'de', 'mi ficha: «control continuo»');
+      avisar('Guardas la ficha en el cuaderno');
+    };
+    if (!papeles) { guardar(); return; }
+    papeles.mostrar({ frase: 'Estás leyendo tu ficha del sanatorio.', html: fichaHtml(v), escape: 0, opciones: [{ texto: 'Guardarla en el cuaderno', accion: guardar }] });
   }
 
   function pistasDeAhora() { const a = cuaderno.actual(); return (a && L[a.id]?.pistas) || null; }
 
   function html() {
     return cuaderno.html({ conocidas: emisoras.conocidas, inconsistencias: alguien?.depurar.inconsistencias || [], perdidas: juego.perdidas || [],
-      halladas: juego.halladas, legado: !!juego.mensaje, ultima: juego.ultimaHoja });
+      halladas: juego.halladas, legado: !!juego.mensaje, ultima: juego.ultimaHoja, vueltas: (juego.vueltas || 0) + 1 });
   }
   // adentro (casa, radio, cine): lo que toca ahí, o salir a la calle si lo que sigue está afuera
   function objetivoInterior(zona) {
@@ -451,6 +459,6 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const i = hojas.findIndex((h) => h.hasAttribute('data-ahora'));
     pagina(0, i >= 0 ? i : 1);
   }
-  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, elegirHoja, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, elegirHoja, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
     actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }
