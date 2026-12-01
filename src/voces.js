@@ -1,6 +1,6 @@
 // Las voces grabadas (HeyGen, ver docs/AUDIO_PRODUCTION.md). El texto en pantalla sigue siendo la fuente: cada línea
 // del manifiesto (src/AUDIO_MANIFEST.json) se busca por su texto exacto, o por una clave («final:…», «nucleo:pregunta»,
-// «telefono:estrella»). Si falta el archivo o falla, no pasa nada: queda el subtítulo.
+// «vieja:hombro»). Si falta el archivo o falla, no pasa nada: queda el subtítulo.
 //   · Carga diferida: cada archivo se pide la primera vez que hace falta (y los de la misma fuente, de a poco, después).
 //   · Nunca se pisan: suena una voz a la vez. Una más importante (prioridad más baja) corta a la otra; una menos
 //     importante se omite. Los pensamientos se dicen una sola vez por partida.

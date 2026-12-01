@@ -518,3 +518,48 @@ Las pruebas automáticas decían «ocurrió», pero en las capturas algunas cosa
 - **Probado:** capturas de antes y después (el muro de la sombra y el baño) sin diferencia visible; la misión completa y
   `npm test` pasan.
 - **Quedó fuera a pedido del propietario:** las calcomanías y la luz pintada en los vértices.
+
+## Sin la expansión de La Estrella (Claude Code, PC 1, 30-11-2026) · intervención sustractiva pedida por el propietario
+- **Respaldo:** la rama `respaldo/antes-de-quitar-llolleo` y la etiqueta `checkpoint-antes-quitar-llolleo` (en GitHub).
+- **Qué se quitó** (todo lo que estaba al oeste y al sur del casco):
+  - Plaza La Estrella con sus calles radiales y la costanera;
+  - las casas radiales y Los Geranios;
+  - el paradero y el colectivo;
+  - la ex estación;
+  - el estero oeste con su puente;
+  - Ojos de Mar y el Mirador del Maipo;
+  - postes, cables y faroles de esas calles;
+  - los «pasajes falsos»;
+  - el terreno y la extensión del suelo;
+  - la orilla de tierra de `costura.js` y los charcos de esas calles.
+
+  Se borró `src/llolleo-topologia.js`.
+- **Qué se quedó** en `src/llolleo.js` (122 líneas, antes 258). Es lo que estaba dentro del casco o en el horizonte:
+  - los letreros (Kumon, Almacén Los Aromos, Llolleo · Pan y abarrotes, Divina Providencia ×2);
+  - las palmeras y bancas de la plaza central;
+  - el registro de Kumon;
+  - las grúas del puerto en el horizonte;
+  - el ciclo de sonidos lejanos (puerto, tren y perros más allá de los muros).
+- **El casco se cierra** con muros al oeste y al sur, iguales a los del norte y el este (`ciudad.js`). El plano muestra
+  el casco centrado y con los cuatro muros.
+- **«Alguien te esperaba»:** se fueron con el sector el teléfono de La Estrella, el cartel de Los Aromos, el libro de la
+  estación, el hombre del estero, el agua de Ojos de Mar y el letrero de Los Geranios. Ninguno era necesario para
+  avanzar. Queda el cuaderno frente a Kumon. Las inconsistencias de los interiores siguen y la cena del departamento
+  sigue alcanzable. Las voces t01 y q10 (el teléfono) se borraron por quedar sin uso; el manifiesto tiene 56 líneas.
+- **Referencias limpiadas:**
+  - pensamientos de lugares que ya no existen (`conciencia.js`);
+  - zonas de color del oeste (`paletas.js`);
+  - lechos de sonido: el agua pasa al canal del casco (`audio.js`);
+  - el dibujo de Llolleo en `plano.js`.
+- **Sin tocar:** la radio y la narrativa. Las emisoras todavía nombran Llolleo y «Alguien te esperaba a cenar».
+- **Probado:**
+  - caminar contra el borde oeste, el oeste por el canal, el sur y la esquina: el jugador queda dentro;
+  - la misión completa y la captura;
+  - R9 caminando, de la entrada al núcleo;
+  - la partida con mando simulado y los acontecimientos (doble, micro, farol, cine);
+  - `npm test` pasa 4 de 4.
+- **Rendimiento** (llamadas de dibujo por cuadro): centro del casco 414 → 391, mirando al oeste 343 → 124, mirando al
+  sur 85 → 75. El juego construido pesa 5,3 MB (antes 5,4).
+- **Capturas:** `capturas/mapa-antes/` y `capturas/mapa-despues/`.
+- **Pendiente** (la próxima etapa la propone el propietario): reorganizar la geometría del casco y, si se quiere,
+  reubicar las pistas perdidas.

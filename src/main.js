@@ -121,7 +121,7 @@ jugador.estado.suelo = (x, z, y) => suelo.altura(juego.zona, x, z, y);
 const cerro = crearCerro(escena, suelo);
 const sanatorio = crearSanatorio(escena, suelo);
 const barrio = crearBarrio(escena, ciudad);   // boca del cerro, techos, población circular, ventanas y monstruos
-const llolleo = crearLlolleo(escena, ciudad, suelo);
+const llolleo = crearLlolleo(escena, ciudad);   // letreros del casco, palmeras de la plaza, grúas del horizonte y sonidos lejanos
 const sustos = crearSustos({ audio, estadoJuego: { susto: (v) => estadoJuego.susto(v) } });
 const ratas = crearRatas(escena, ciudad, audio);
 const siniestro = crearSiniestro(escena, ciudad, renderer, audio);

@@ -513,21 +513,6 @@
    "voz": "FM · Noticias 101.7 (9c0028c6d164488981db785c12647aba)"
   },
   {
-   "id": "t01",
-   "fuente": "teléfono",
-   "tipo": "telefono",
-   "texto": "telefono:estrella",
-   "capitulo": 2,
-   "contexto": "pista del teléfono en Plaza La Estrella",
-   "intencion": "doméstica, cariñosa, ausente",
-   "cuerpo": null,
-   "prioridad": 0,
-   "archivo": "audio/voces/t01.mp3",
-   "duracion": 4.7,
-   "estado": "integrado",
-   "voz": "FM · Vieja sin rostro (56de488ceacf4859a35cae76b6a43162)"
-  },
-  {
    "id": "q01",
    "fuente": "protagonista",
    "tipo": "pensamiento",
@@ -659,21 +644,6 @@
    "prioridad": 1,
    "archivo": "audio/voces/q09.mp3",
    "duracion": 5.74,
-   "estado": "integrado",
-   "voz": "FM · Sujeto 0317 (a601512a…)"
-  },
-  {
-   "id": "q10",
-   "fuente": "protagonista",
-   "tipo": "pensamiento",
-   "texto": "Conozco esa voz. No sé de quién es.\nSé que la quise.",
-   "capitulo": 2,
-   "contexto": "contesta el teléfono de La Estrella",
-   "intencion": "nostalgia",
-   "cuerpo": 1,
-   "prioridad": 1,
-   "archivo": "audio/voces/q10.mp3",
-   "duracion": 4.86,
    "estado": "integrado",
    "voz": "FM · Sujeto 0317 (a601512a…)"
   },

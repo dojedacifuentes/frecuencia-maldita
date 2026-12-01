@@ -165,7 +165,6 @@ export function crearCiudad(escena) {
   cabezas.count = nCabezas; grupo.add(cabezas);
   // prender o apagar la cabeza de un farol (main.js, con la luz que le toca)
   function colorFarol(f, hex) {
-    if(f.mallaLlolleo){f.mallaLlolleo.material.color.setHex(hex);return;}
     cabezas.setColorAt(f.cabeza, tono.setHex(hex)); cabezas.instanceColor.needsUpdate = true;
   }
 
@@ -175,7 +174,8 @@ export function crearCiudad(escena) {
   const BOCA = { z0: centroCalle(2) - 2.6, z1: centroCalle(2) + 2.6 };
   sitios.bocaCerro = new THREE.Vector3(MITAD - 0.5, 0, centroCalle(2));
   const largoS = BOCA.z0 + MITAD + 1, largoN = MITAD + 1 - BOCA.z1;
-  for (const [x, z, w, d] of [[0, -MITAD - 0.5, LADO + 2, 1],
+  // oeste y sur se habían abierto para unir la expansión de Llolleo (quitada el 30-11-2026): se cierran otra vez
+  for (const [x, z, w, d] of [[0, -MITAD - 0.5, LADO + 2, 1], [0, MITAD + 0.5, LADO + 2, 1], [-MITAD - 0.5, 0, 1, LADO + 2],
     [MITAD + 0.5, -MITAD - 1 + largoS / 2, 1, largoS], [MITAD + 0.5, BOCA.z1 + largoN / 2, 1, largoN]]) {
     const m = caja(w, 12, d, borde);
     m.position.set(x, 6, z);

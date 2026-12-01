@@ -8,7 +8,6 @@
 // No cambia misiones ni condiciones: sólo mira el estado y reacciona.
 import * as THREE from 'three';
 import { cine } from './cine.js';
-import { HITOS } from './llolleo-topologia.js';
 import { SO } from './sanatorio.js';
 import { CO } from './cerro.js';
 
@@ -105,13 +104,7 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     { id: 'tumba', x: -57, z: 21.5, r: 5, t: () => '«Nació 03:17. Murió 03:17».\nNo recuerdo haber muerto. Tampoco recuerdo haber nacido.' },
     { id: 'juegos', x: 22, z: 44, r: 9, t: () => 'Un columpio quieto en el aire.\nComo un recuerdo que alguien dejó a medias.' },
     { id: 'cine', x: 22, z: 30, r: 6, t: () => '«Hoy: 03:17». Siempre dan la misma película.' },
-    { id: 'estrella', x: HITOS[0].x, z: HITOS[0].z, r: 16, t: (e) => e >= 2 ? 'La plaza de la estrella.\nAquí alguien me dijo que no tardara.' : 'Una plaza con forma de estrella. Me gusta. No sé por qué.' },
     { id: 'kumon', x: -22, z: 52, r: 6, t: () => 'Cuadernos de matemáticas en la vitrina.\nRecuerdo una letra de niño que no es la mía.' },
-    { id: 'estacion', x: -110, z: -19, r: 14, t: () => 'La estación ya no existe. Pero sé a qué hora pasaba el último tren.' },
-    { id: 'sauce', x: -94, z: -33, r: 12, t: () => 'El estero huele a sal y a algo dulce.\nAlguien me traía aquí.' },
-    { id: 'humedal', x: -124, z: 78, r: 16, t: () => 'El agua de las lagunas no refleja el cielo.\nRefleja un techo. Una lámpara.' },
-    { id: 'cristo', x: -66, z: 87, r: 10, t: () => 'Desde aquí se ve todo. Desde aquí se ve que todo es poco.' },
-    { id: 'geranios', x: -70, z: -15, r: 12, t: () => 'Los Geranios. Un edificio tapiado.\nTodas las calles de aquí bajan hacia el cerro.' },
   ];
   const visitados = new Set();
   function lugares(pj, e) {
