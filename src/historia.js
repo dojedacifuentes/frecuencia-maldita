@@ -258,7 +258,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   function evento(nombre, datos) {
     if (nombre === 'radio') dar();
     if (nombre === 'telefono' && datos?.k === 1 && cuaderno.visible('telefono')) f.tel2 = true;   // el anterior, en la cabina del puente
-    if (nombre === 'telefono' && datos?.k === 0 && datos.como === 'contestada') {   // la mujer: el pan, el niño, 94.3
+    if (nombre === 'telefono' && datos?.k === 0 && (datos.como === 'contestada' || datos.como === 'grabada')) {   // la mujer: el pan, el niño, 94.3
       cuaderno.anotar('pan', 'me lo guardó ella');
       cuaderno.frecuencia(94.3, 'de', 'la mujer, por teléfono: «la que oías de noche»');
       if (!cuaderno.hecho('kumon')) conciencia.pensar('Dijo «el niño». No dijo cómo se llama.\nYo tampoco me lo sé.', { id: 'h:nino' });

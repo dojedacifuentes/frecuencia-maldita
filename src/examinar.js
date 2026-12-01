@@ -137,19 +137,6 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     },
   });
 
-  // el teléfono que suena
-  agregar({
-    zona: 'ciudad', pos: siniestro.telefono.pos, radio: 2.6,
-    etiqueta: () => (siniestro.telefono.sonando ? 'contestar el teléfono' : 'levantar el auricular'),
-    accion: () => {
-      if (siniestro.contestar(siniestro.telefono.pos)) {
-        audio.golpe(0.6);
-        return 'Contesté. Era mi propia voz.\nDijo «sesenta y seis punto cero»\ny colgó.';
-      }
-      return 'Sólo se oye la estática.\nY alguien que respira igual que tú.';
-    },
-  });
-
   // la puerta con candado, frente a la plaza central
   agregar({
     zona: 'ciudad', pos: puerta.pos, radio: 2.6,

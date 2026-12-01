@@ -816,3 +816,40 @@ Los subtítulos dicen que los del techo reaccionan a la linterna. Sólo se mueve
 igual aunque saltes la cinemática. Probado en la toma `cinetecho`, con capturas de cada momento.
 
 **Costo:** ninguno nuevo. No se agregan mallas ni luces; es lógica y cámara.
+
+## Cabinas a las que se entra y teléfonos que suenan menos (Claude, 01-12-2026) · rama `terror/cabinas` · lo pidió el propietario
+«Que suene menos, más misterioso; cada teléfono, una cabina a la que hay que entrar; las voces nuevas, por ahora como subtítulo.»
+- **De cuatro teléfonos a dos cabinas.** Quedan la de la plaza del baño y la del puente (corrida a x = 7,7, pegada a la
+  esquina, para no tapar la boca del puente). Se quitaron la del portón y el teléfono viejo de la plaza central
+  (`siniestro.js`: sonaba siempre, en cada vuelta, y decía «66.0» antes de tiempo). También salió de `examinar.js`,
+  `plano.js` y `pistas.js`.
+- **Tres llamadas, las mismas.** La mujer (plaza del baño), el anterior (puente) y la mujer otra vez, ahora también en
+  el puente: se oye desde 30 m, o sea desde la salida norte del metro. `LLAMADAS[k].cabina` dice dónde suena cada una.
+- **La cabina** (`telefonos.js`): 1,4 × 1,4 m, zócalo de chapa, tres vidrios, techo, puerta que cede al acercarse y se
+  junta cuando estás al fondo. Sólo adentro aparece «E · contestar». Choques en fondo y lados (`bajo`: la cámara pasa).
+  Una malla de chapa y una de vidrio por cabina (`crearLote`), más la puerta, el tubo y el 66.0 rayado (lienzo de
+  128 × 64). Sin luces nuevas: el tubo y el vidrio brillan solos.
+- **Suenan menos.** Un timbre cada 4,5 s (antes 2,2), con el volumen de la distancia real; sin cuenta en pantalla. El
+  objetivo dice «Suena un teléfono en la cabina de la luz prendida. Hay que entrar para contestar». Si te atrapan, las
+  llamadas ya oídas no vuelven a sonar; en una noche nueva, sí.
+- **Llamada perdida.** La luz queda parpadeando lento; al levantar el auricular hay un mensaje grabado (una vez), que
+  cuenta para la historia igual que contestar (`alTerminar(k, 'grabada')`; en `historia.js`, la primera vale como
+  contestada). La sombra sale igual que antes con la segunda y la tercera.
+- **Lo que contestas cuenta.** `saludo(k, hechas)`: el anterior y la mujer empiezan distinto según lo que le dijiste a
+  ella en la primera llamada (o si no contestaste). Con dos silencios, el tercero tiene otra respuesta (`callado`).
+  Frases nuevas sin voz grabada: salen como texto. Los finales no cambian.
+- **Sonido.** `audio.cabina(dentro)`: adentro baja la lluvia fina y sube el tamborileo.
+- **Medido** (Chrome sin tarjeta gráfica, mismos seis puntos antes y después): las llamadas de dibujo no cambian
+  (780 → 780 y 426 → 434 en la plaza del baño; 160 → 155 y 229 → 228 en el puente; 139 → 138 y 149 → 160 en el portón).
+  Código: 1.250,4 → 1.254,0 kB (comprimido, +1,5 kB). `npm test`: 12 de 12.
+- **Pendiente.** `capturas.mjs recorrido` falla en su primer paso («recoger la radio») también en `main`, antes de este
+  cambio: `verificar-recorrido.js` sigue el camino de antes del cuaderno. Las cabinas se probaron con un guion aparte
+  (sonar, entrar, contestar, perder, grabado, choque y captura). Falta probar con mando y jugando de corrido.
+- **Integración en `main` (Claude Code, PC 1, 01-12-2026).** El parche se hizo sobre `a943916`; `main` había sumado
+  tres tandas. Se resolvieron a mano cuatro conflictos, sin cambiar ni quitar textos:
+  - `telefonos.js`: el anterior sigue pidiendo oír 71.3 antes de hablar (tanda «la radio en cada escena»). Ahora se
+    pide adentro de la cabina; mientras espera (estado `pide`) la luz queda prendida, no suena ni se pierde. Al
+    abrir la llamada va primero lo que dice de la radio y después el saludo según lo que se le contestó a la mujer;
+  - `main.js`: el objetivo nuevo del teléfono, con el objetivo del metro de esa tanda;
+  - `siniestro.js`: sin el teléfono viejo, con el televidente de la vitrina;
+  - este archivo: las secciones de las dos ramas, una tras otra.

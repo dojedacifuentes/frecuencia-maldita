@@ -125,9 +125,12 @@ recuerdos en orden, cada uno en un lugar y con una manera distinta de pasarlo; e
 ## El camino y lo que hay en él
 - **Manchas en fila** (`siniestro.js`, `LUGARES_MANCHA`): puerta del baño → mancha 1 (16 m, frente a la plaza sur)
   → mancha 2 (31 m, al este de la plaza central) → mancha 3 (23 m, frente a la plaza central) → portón (42 m).
-- **Teléfonos del camino** (`telefonos.js`): tres cabinas suenan cuando pasas a menos de 20 m. Hay 14 s para
-  contestar (arriba: «¡CONTESTA EL TELÉFONO!» con la cuenta; el minimapa lo marca). Contestar: la mancha que sigue
-  (anotada en el plano), pilas, o la sombra se va. No contestar: la sombra sale a buscarte.
+- **Teléfonos** (`telefonos.js`, 01-12): dos cabinas a las que hay que entrar para contestar (la plaza del baño y
+  junto al puente) y tres llamadas en toda la noche. Suenan cada 4,5 s, sin cuenta en pantalla; la cabina que suena
+  tiene la luz prendida. Adentro la lluvia golpea el techo y se te ve desde lejos. Llamada perdida: la luz queda
+  parpadeando y al levantar el auricular hay un mensaje grabado. Lo que contestas cambia cómo empieza la llamada
+  siguiente. Perder la del anterior o la última de la mujer despierta a la sombra. El teléfono de la plaza central
+  (sonaba siempre y decía «66.0») ya no existe.
 - **Abrigos sin cabeza** (`calles.js`): tu mismo abrigo caminando solo por tres calles del camino (el modelo 3D con
   el hueso de la cabeza en escala cero). La linterna los tumba un rato; tirados, se pueden revisar con E (uno tiene
   pilas). Si te tocan, te asustan y se esfuman.
