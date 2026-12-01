@@ -265,3 +265,16 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
 #libreta .cu-frec span, #libreta .cu-inc p, #libreta .cu-suelta { font-size: 13.5px; }
 #libreta .cu-controles { font-size: 12px; }
 #libreta > p { margin: 0; font-size: clamp(11px, 1.1vw, 14px); opacity: .75; }
+
+/* la última hoja (historia.js): una hoja de papel en blanco con dos respuestas */
+#ultima-hoja { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-.6deg); width: min(88vw, 30rem); z-index: 9;
+  display: grid; gap: 10px; padding: 22px 24px 20px 40px; color: #2b2620; font-family: "Segoe Print", "Bradley Hand", Georgia, serif;
+  background: repeating-linear-gradient(180deg, transparent 0 21px, rgba(70, 90, 120, .2) 21px 22px), #e6dcc2;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .9); }
+#ultima-hoja .uh-titulo { margin: 0; font: bold 12px "Courier New", monospace; letter-spacing: .16em; color: #6a1810; }
+#ultima-hoja .uh-dice { margin: 0 0 4px; white-space: pre-line; font-size: 15px; }
+#ultima-hoja .uh-falta { margin: 4px 0 0; font-family: Georgia, serif; font-style: italic; font-size: 13px; color: #6a2016; }
+#ultima-hoja button { text-align: left; background: rgba(255, 255, 255, .25); border: 1px solid rgba(60, 50, 40, .35); color: inherit; font: inherit; font-size: 14px;
+  padding: 7px 10px; cursor: pointer; }
+#ultima-hoja button:hover, #ultima-hoja button:focus-visible { border-color: #8a1c12; background: rgba(200, 72, 60, .15); outline: none; }
+.cu-ultima { font-size: 16px; margin: 10px 0; }

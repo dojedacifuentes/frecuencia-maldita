@@ -109,7 +109,7 @@ export function crearCuaderno() {
 
   // las páginas del cuaderno, de a una: se pasan hacia el lado (historia.js, pagina). Cada una cabe sin desplazarse:
   // la lista se parte donde una línea dice pag (el recuerdo 2) y las hojas sueltas van de a tres.
-  function paginas({ conocidas = [], inconsistencias = [], perdidas = [], halladas = 0, legado = false } = {}) {
+  function paginas({ conocidas = [], inconsistencias = [], perdidas = [], halladas = 0, legado = false, ultima = null } = {}) {
     const v = visibles(), ahora = actual(), out = [];
     const pagina = (id, titulo, cuerpo, extra = {}) => out.push({ id, titulo, html: cuerpo, ...extra });
     pagina('tapa', 'tapa', `<div class="cu-tapa"><p>Este cuaderno es de:</p><p class="cu-nombre"><span class="cu-borrado">▒▒▒▒▒▒▒▒</span>${e.iniciales ? ' <span class="cu-iniciales">R. M.</span>' : ''}</p>`
@@ -145,7 +145,8 @@ export function crearCuaderno() {
     if (!lasHojas.length) pagina('sueltas0', 'hojas sueltas', `<h4>HOJAS SUELTAS <small>0/${HOJAS.length}</small></h4><p class="cu-vacio">Faltan hojas. Alguien las arrancó.</p>`);
     for (let k = 0; k < lasHojas.length; k += 3)
       pagina('sueltas' + k, 'hojas sueltas', `<h4>HOJAS SUELTAS <small>${hojas.size}/${HOJAS.length}</small></h4>${lasHojas.slice(k, k + 3).map(suelta).join('')}`);
-    pagina('ultima', 'la última hoja', '<h4>LA ÚLTIMA HOJA</h4><p class="cu-vacio">En blanco.</p>');
+    pagina('ultima', 'la última hoja', '<h4>LA ÚLTIMA HOJA</h4>' + (ultima === 'dejar' ? '<p class="cu-ultima">Contesta cuando llame. Pon la 94.3.</p>'
+      : ultima === 'arrancar' ? '<p class="cu-vacio">La lista ya no está. Quedan los bordes rotos.</p>' : '<p class="cu-vacio">En blanco.</p>'));
     return out;
   }
   function html(ctx) {
