@@ -152,9 +152,9 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     },
     casete: {
       cumple: () => f.casete, destino: () => (lleva.casete ? P.tvs : P.autoCasete),
-      donde: () => (lleva.casete ? 'Los televisores de la vitrina, al suroeste del baño.' : 'El casete está en un auto, al oeste del baño, cerca del Depto 317.'),
+      donde: () => (lleva.casete ? (juego.teleBloqueada ? 'La vitrina, al suroeste del baño. Hay alguien pegado al vidrio: la radio vieja de la vitrina está en 94.3. Sintoniza 94.3 cerca y quítales la señal a las pantallas.' : 'Los televisores de la vitrina, al suroeste del baño.') : 'El casete está en un auto, al oeste del baño, cerca del Depto 317.'),
       lugar: 'la vitrina de los televisores, al suroeste', frase: 'El casete está en un auto, al oeste del baño. Los televisores de la vitrina lo esperan.',
-      pistas: ['Un casete. Estaba en la radio de un auto, cerca de la casa.', 'Los televisores de la vitrina, al suroeste del baño. Hay que ponerles el casete.'],
+      pistas: ['Un casete. Estaba en la radio de un auto, cerca de la casa.', 'Los televisores de la vitrina, al suroeste del baño. Hay que ponerles el casete.', 'El que está pegado a la vitrina vive de las pantallas, y las pantallas, de la radio vieja en 94.3. Sintoniza 94.3 cerca: tu radio les roba la señal.'],
     },
     bano: {
       cumple: () => mision.paso >= 4,

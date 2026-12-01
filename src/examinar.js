@@ -109,6 +109,10 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     zona: 'ciudad', pos: siniestro.depurar.tvs[0].position, radio: 4.0,
     etiqueta: () => (lleva.casete && !casetePuesto ? 'poner el casete' : 'mirar los televisores'),
     accion: () => {
+      if (lleva.casete && !casetePuesto && juego.teleBloqueada) {   // el que se mira tapa la ranura (televidentes.js)
+        audio.latido(0.5);
+        return 'Un hombre con tu abrigo está pegado al vidrio, justo sobre la ranura del casete.\nNo te mira: se está mirando. No se mueve.\nDetrás del vidrio, la radio vieja sigue en 94.3. Las pantallas comen de esa señal.';
+      }
       if (lleva.casete && !casetePuesto) {
         casetePuesto = true; lleva.casete = false;   // queda en la vitrina
         const r = revelarSiguiente();
@@ -116,6 +120,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
         return 'En todas las pantallas: un niño en este mismo baño,\nmeando en el muro. Eres tú.\n'
           + `Al final se ve ${sigue()[0]}.`;
       }
+      if (juego.teleBloqueada) return 'Te ves de espaldas, en vivo. Delante de ti, el del vidrio también se mira.\nEn la vitrina hay una radio vieja\nsintonizada en 94.3.';
       return 'Te ves de espaldas, en vivo.\nEn la vitrina hay una radio vieja\nsintonizada en 94.3.';
     },
   });

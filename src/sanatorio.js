@@ -12,6 +12,7 @@ import { material, textura } from './ps1.js';
 import { crearLote } from './lote.js';
 import { crearTestigo, crearGatea, GATEA_GIRO } from './monstruos.js';
 import { cuerpoListo, crearCuerpo3d } from './cuerpo.js';
+import { crearTerrorSanatorio, CAMAS_TECHO } from './sanatorio-terror.js';
 
 export const SO = new THREE.Vector3(-300, 0, 300);
 const PISO = [0, 4, 8];
@@ -160,6 +161,14 @@ export function crearSanatorio(escena, suelo) {
     const x = -18.2 + (k % 4) * 3.4, z = -10.4 + Math.floor(k / 4) * 3.0;
     cama(x, 4, z, Math.atan2(-4.8 - x, -11.4 - z) + Math.PI);
   }
+  // y tres más pegadas al techo, boca abajo, también apuntando al rincón (los pacientes: sanatorio-terror.js)
+  for (const { x, z, rot } of CAMAS_TECHO) {
+    const T = PISO[1] + 3.78, c = Math.cos(rot), s = Math.sin(rot);
+    lote.caja(metal, 0.95, 0.5, 2.0, x, T - 0.25, z, { color: 0x8a8a8a, ry: rot });
+    lote.caja(sabana, 0.9, 0.18, 1.95, x, T - 0.58, z, { tile: 1, color: 0xd8d4c8, ry: rot });
+    lote.caja(sabana, 0.6, 0.1, 0.4, x + s * 0.7, T - 0.72, z + c * 0.7, { tile: 1, color: 0xe8e4d8, ry: rot });   // la almohada, abajo
+    lote.caja(metal, 0.95, 0.9, 0.06, x + s * 1.0, T - 0.45, z + c * 1.0, { color: 0x6a6a6a, ry: rot });
+  }
   lote.caja(madera, 12, 0.08, 1.4, 4, 4.8, -7, { tile: 1, color: 0x6a4a3a });   // la mesa del comedor
   for (const x of [-1, 9]) for (const z of [-7.5, -6.5]) lote.caja(metal, 0.08, 0.8, 0.08, x, 4.4, z, { color: 0x444444 });
   bloquear(-2, 10, -7.7, -6.3, 3.7, 7);
@@ -255,6 +264,8 @@ export function crearSanatorio(escena, suelo) {
   }
   const roja = new THREE.PointLight(0xff2010, 0, 16, 1.2); grupo.add(roja);
   const escalera = new THREE.PointLight(0xc8d0c0, 0, 12, 1.3); escalera.position.set(16, 6, 7); grupo.add(escalera);
+  // cortes de luz, camas en el techo, los que reaccionan a la linterna y el de la tele (sanatorio-terror.js)
+  const terror = crearTerrorSanatorio({ grupo, PISO, tele });
 
   // ---------- los que esperan y la que gatea
   const esperan = [crearTestigo(grupo, 6.2, -6.6, Math.PI), crearTestigo(grupo, 9.4, -8.2, Math.PI)];
@@ -275,15 +286,16 @@ export function crearSanatorio(escena, suelo) {
   function actualizar(dt, t, jugador, camara, audio, ctx) {
     const pj = jugador.pos, p = rel(pj), k = pisoDe(p.y);
     let peligro = 0;
+    const tr = terror.actualizar(dt, t, jugador, camara, audio, ctx, k, p, s.caza !== 'dormida');
     // focos en el piso donde estás (en la escalera, el más cercano)
     for (const f of focos) {
       const lam = lamparas.find((l) => l.k === k && l.x === f.x);
       f.l.position.set(f.x, PISO[k] + 3.4, 0);
       const parpadeo = Math.sin(t * 9 + f.x) > -0.7 || Math.random() < 0.4 ? 1 : 0.1;
-      f.l.intensity = lam.apagada ? 0 : 7 * parpadeo;
-      lam.m.material.color.setHex(lam.apagada ? 0x101010 : parpadeo > 0.5 ? 0xe8f0e0 : 0x404840);
+      f.l.intensity = lam.apagada ? 0 : 7 * parpadeo * tr.luz;
+      lam.m.material.color.setHex(lam.apagada || tr.luz < 0.3 ? 0x101010 : parpadeo > 0.5 && tr.luz > 0.6 ? 0xe8f0e0 : 0x404840);
     }
-    escalera.intensity = 5 * (Math.sin(t * 5) > -0.9 ? 1 : 0.2);
+    escalera.intensity = 5 * (Math.sin(t * 5) > -0.9 ? 1 : 0.2) * tr.luz;
     // la tele de la sala de espera: estática
     s.ruidoT -= dt;
     if (s.ruidoT <= 0) { s.ruidoT = 0.08; const img = ruido.createImageData(64, 48); for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 200; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; } ruido.putImageData(img, 0, 0); tele.material.map.needsUpdate = true; }
@@ -359,7 +371,7 @@ export function crearSanatorio(escena, suelo) {
       peligro = Math.max(0, 1 - d / 18);
       if (d < 0.95 && dy < 1.3) { s.caza = 'atrapo'; ctx.estadoJuego.capturado(); }
     }
-    return { peligro };
+    return { peligro: Math.max(peligro, tr.peligro), luz: tr.luz };
   }
 
   let sabeNumero = () => true;   // historia.js: el número de la ficha se oye en el metro (66.0)
@@ -406,7 +418,8 @@ export function crearSanatorio(escena, suelo) {
       return `FICHA 0317 · «EL DEL ABRIGO VERDE» · PIEZA 12, PISO 2\nObservaciones: «Recuerda a su madre. No corregir». Al pie: «Control continuo: canal 13.9».\nIngresos: ${v + 1}. Muertes registradas: ${v}${v === 0 ? ' (a lápiz: «todavía»)' : ''}.\nDiagnóstico: insiste en que es la primera vez. Sigue en su pieza.`;
     } });
     en(0, { pos: A(0, -4.2), radio: 2.6, etiqueta: 'mirar los abrigos', accion: () => 'Cientos de abrigos verdes. Cada uno con una etiqueta: un número de muerte.\nEl último está mojado. Es el tuyo.' });
-    en(0, { pos: A(8, -4.2), radio: 2.6, etiqueta: 'mirar la tele', accion: () => 'Estática. Si la miras rato, se ve una escalera.\nAlguien sube. Lleva tu abrigo.' });
+    en(0, { pos: A(8, -4.2), radio: 2.6, etiqueta: 'mirar la tele', accion: () => 'Estática. Si la miras rato, se ve una escalera.\nAlguien sube. Lleva tu abrigo. Delante de la tele, alguien de rodillas.' });
+    en(0, { pos: A(8, -9.4), radio: 1.9, etiqueta: 'mirar al que mira la tele', accion: () => 'Tiene tu abrigo, gastado en las rodillas. No parpadea.\nMueve los labios con la estática: «cero tres… uno siete…».\nSi le tapas la pantalla, te empuja sin mirarte.' });
     const botiquin = { dio: false };
     en(0, { pos: A(18.2, -4.2), radio: 2.2, etiqueta: 'abrir el botiquín', accion: () => { if (botiquin.dio) return 'Frascos vacíos. Todos con tu nombre.'; botiquin.dio = true; return `Frascos vacíos, todos con tu nombre.\n${inventario.dar('pilas')}`; } });
     en(0, { pos: A(-16, 6.6), radio: 2.4, etiqueta: 'leer la máquina de escribir', accion: () => 'La hoja dice: «El paciente 0317 volverá a subir la escalera.\nSiempre sube. Que no encuentre la sala de radio».' });
@@ -456,10 +469,10 @@ export function crearSanatorio(escena, suelo) {
     if (s.caza !== 'dormida') { s.caza = 'dormida'; s.migas = []; }
     ponerGatea(); roja.intensity = 0; lamparas.forEach((l) => { l.apagada = false; });
   }
-  function salir() { entrar(); }
+  function salir() { entrar(); terror.salir(); }
   function reiniciar() {
     Object.assign(s, { ficha: false, cintas: false, pieza12: false, caza: 'dormida', silla: 'quieta', comedor: false, tina: false, maqueta: false });
-    s.mirillas.clear(); s.migas = []; entrar();
+    s.mirillas.clear(); s.migas = []; entrar(); terror.reiniciar();
     silla.position.set(18, 0, 0); mano.position.y = 4.3;
   }
 
@@ -476,6 +489,6 @@ export function crearSanatorio(escena, suelo) {
     col, objetivo, registrar, reiniciar, entrar, salir, llegadas,
     actualizar: (dt, t, jugador, camara, audio, ctx) => { ctxUltimo.y = jugador.pos.y - 0.15; prepararDoble(); return actualizar(dt, t, jugador, camara, audio, ctx); },
     piso: (pj) => pisoDe(pj.y - 0.15), NOMBRES,
-    depurar: { s, gatea, silla, esperan, MIRILLAS },
+    depurar: { s, gatea, silla, esperan, MIRILLAS, terror: terror.depurar },
   };
 }
