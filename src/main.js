@@ -474,7 +474,7 @@ function irA(zona, lado) {
 metro.registrar(interaccion, irA);
 interiores.registrar(interaccion, { audio, siniestro, plano, pistas, hud, estadoJuego, irA });
 cerro.registrar(interaccion, { irA, hud });
-sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true, verFicha: (v) => historia?.verFicha(v),
+sanatorio.registrar(interaccion, { irA, inventario, director, juego, sustos, audio, estadoJuego, mision: { evento: (n) => mision.evento(n) }, sabeNumero: () => historia?.permite('ficha') ?? true, verFicha: (v) => historia?.verFicha(v), torcer: (id, t) => historia?.torcer(id, t),
   queSigue: () => historia?.cuaderno.actual()?.texto || 'lo que sigue en la lista' });
 manzanas.registrar(interaccion);
 for (const [k, nota] of [['juegos', 'juegos'], ['obra', 'obra gruesa'], ['autos', 'autos quemados']]) if (ciudad.sitios.cercadas[k]) plano.agregarLugar({ zona: 'ciudad', pos: ciudad.sitios.cercadas[k], nota });
@@ -667,7 +667,7 @@ function actualizarTodo(dt, t) {
     juego.quietoT = jugador.estado.velocidad > 0 ? 0 : (juego.quietoT || 0) + dt;
     const dObj = juego.destinoObj ? Math.hypot(juego.destinoObj.x - pj.x, juego.destinoObj.z - pj.z) : Infinity;
     const hoja = historia.hojaCercana(pj);
-    const enEscena = dObj < 12 || (hoja && hoja.d < 10) || siniestro.televidente.escena(pj);
+    const enEscena = dObj < 12 || (hoja && hoja.d < 10) || siniestro.televidente.escena(pj) || !!juego.escenaPropia;   // escenaPropia: historia.quieto
     juego.treguaQuieto = juego.quietoT > 0.4 && (enEscena || !!juego.treguaQuieto);
     siniestro.sombra.tregua = !!cine?.activa || juego.treguaQuieto;
     if (siniestro.sombra.tregua && siniestro.sombra.activa && !juego.avisoTregua && siniestro.sombra.m.position.distanceTo(pj) < 16) {
@@ -747,7 +747,7 @@ function actualizarTodo(dt, t) {
   const emisora = emisoras.actualizar(dt, tieneRadio ? (juego.radioApagada ? null : juego.dial) : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
     capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje,
     pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO, permiteSombra: historia.permite('sombra'), hoja: historia.hojaCercana(pj), trenPasa: !!metro.depurar.tren.corre, especial: historia.radioLugar(pj) });
-  historia.actualizar(dt, emisora, pj);   // tacha lo cumplido en el cuaderno y anota lo que se oye limpio
+  historia.actualizar(dt, emisora, pj, camara);   // tacha lo cumplido en el cuaderno y anota lo que se oye limpio
   registro.tick(dt, { capitulo: conciencia.capitulo(), objetivo: document.getElementById('obj-texto')?.textContent, emisora: emisora?.f,
     zona: juego.zona, evidencias: [...director.estado().pruebas, ...alguien.depurar.halladas.keys()] });
   let senal = null;

@@ -474,3 +474,11 @@ Las líneas por capítulo de `emisoras.js` siguen ahora los capítulos de la bib
     pusieron después. Yo también la vi».
 - **La cinta de los nichos, la primera noche** (el anterior): «Al que venga: la lista no es tuya. Hazla igual, en
   orden. Lo único tuyo va a ser lo que hagas distinto».
+
+## Obedecer o torcer, segunda tanda (02-12-2026) · sólo como subtítulo o texto en pantalla
+- **66.0 en el archivo del sanatorio:**
+  - «Cero tres uno siete. Archivador tres. Cajón diecisiete»;
+  - «Archivador cuatro: los que vienen. Archivador tres, cajón diecisiete: el que está».
+- **71.3 en el columpio, si te quedas** (texto en pantalla): «…cuatro».
+- **94.3 con la vieja** (texto en pantalla): «Te llamabas R…» … «no se lo digas a la lista».
+- **El cuarto del candado** (texto en pantalla): con la última radio apagada, una voz de mujer dice «R…».

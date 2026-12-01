@@ -123,10 +123,13 @@ la capilla pide confesarlo y la última hoja muestra lo que guardaste.
 | ✓ Metro | Subir al tren, aunque la lista diga que no |
 | ✓ Estudio y nichos | Se graba un mensaje; la noche siguiente suena en los nichos |
 | ✓ Capilla | Confesar lo torcido (una cosa, todo) o callar |
+| ✓ Feria | La vendedora entrega el reloj («ya está pagado»). O lo sacas tú de la radio que no suena (la de las cabezas, sin perilla): es el que escondió 0316 |
+| ✓ Columpio | Tras el «tres», quedarse quieto con 71.3: sigue solo y el niño llega al «cuatro» |
+| ✓ Sombra | La lista dice «no mirarla mucho». Mirarla de frente, quieto, 10 s: da un paso al costado y se pone de espaldas |
+| ✓ Archivo | Cuatro archivadores numerados; 66.0 dice cuál («tres, cajón diecisiete»). El 4 guarda las fichas en blanco de los que vienen |
+| ✓ Candado | Sacar la foto, o antes apagar las radios una por una: una voz dice tu nombre a medias, «R…» |
+| ✓ La vieja | Con 94.3 puesta se le entiende: «Te llamabas R…». Sin 94.3 murmura «noventa y…», y se le puede volver a mostrar |
 
-**Para seguir:**
-- la feria (la radio que suena distinto);
-- el columpio y la sombra quietos;
-- el archivo con 66.0;
-- el cuarto del candado;
-- la vieja con 94.3.
+**Para seguir:** probar a mano si los desvíos se descubren solos. La radio muda y el archivo tienen pista escrita; el
+columpio y la sombra, sólo la frase de la lista. Si alguno no se encuentra, una pista más en la radio o en las hojas de
+0316.

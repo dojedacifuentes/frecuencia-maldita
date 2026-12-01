@@ -73,10 +73,13 @@ pasan los niveles, punto por punto». El detalle técnico está en `docs/HANDOFF
    - **Lo nuevo del depto:** un pasillo con un calefont que se enciende, el baño, el dormitorio, un citófono sin nadie
      y fotos con las caras lijadas. Si revisas el baño o el dormitorio, la mesa y las sillas se ponen en fila mirando
      el pasillo.
-5. **Feria:** el reloj, «ya está pagado» (las iniciales R. M.).
+5. **Feria:** la vendedora te entrega el reloj: «ya está pagado» (las iniciales R. M.).
+   - O lo sacas tú de la radio que no suena, la del puesto de las cabezas. Es el que escondió el anterior: torcer.
 6. **Columpios:** con 71.3, empujar tres veces.
+   - Si después te quedas quieto, el niño cuenta hasta cuatro: torcer.
 7. **La sombra** (el muro frente a la plaza del baño): sintonizar 71.3. Dice «Pieza 12. Sanatorio de la Pendiente».
    Hay un vómito y quedas en el recuerdo 1/3.
+   - La lista dice «no mirarla mucho». Si después la miras de frente, quieto, da un paso al costado: torcer.
 
 ### Capítulo 2 · Una ciudad que te recuerda
 8. **Teléfono del puente:**
@@ -97,6 +100,8 @@ pasan los niveles, punto por punto». El detalle técnico está en `docs/HANDOFF
 11. **El cerro:** por la boca del muro este, a pie o en el ascensor.
 12. **El sanatorio:**
     - la ficha está en el archivo y sólo aparece con el número;
+    - son cuatro archivadores, y 66.0 dice cuál: el tres;
+    - el cuatro guarda las fichas en blanco de los que vienen: leerlas es torcer;
     - con ella, la pieza 12 del piso 2: te ves dormido;
     - la que gatea: hay que huir por la puerta oeste. Quedas en el recuerdo 2/3.
     - **En el sanatorio** hay cortes de luz (linterna), camas en el techo con una cinemática, la sábana, el sin cara y
@@ -118,7 +123,9 @@ pasan los niveles, punto por punto». El detalle técnico está en `docs/HANDOFF
 
 ### Capítulo 5 · Lo único que no fabricaron
 17. **La foto:** la boca del muro tiene la llave; la puerta del candado, la foto.
+    - Antes de sacarla puedes apagar las radios: alguien dice tu nombre a medias. Eso es torcer.
 18. **Mostrarle la foto** a una de las viejas que miran la pared.
+    - Con 94.3 puesta casi dice tu nombre, «R…»: torcer.
 19. **Capilla:** el cura escucha en 13.9 y pide confesar lo que tienes a lápiz. Se puede confesar una cosa, todo o
     callar.
 

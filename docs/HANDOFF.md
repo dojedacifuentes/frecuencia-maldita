@@ -976,9 +976,63 @@ columna para todo el juego y cinco escenas para empezar.
 - el recorrido `cuaderno`, `r1`, `r2`, `r3` y `finales`, con los papeles nuevos elegidos;
 - `npm test`: 17 de 17.
 
-**Para después:** las otras escenas de la sección B de `docs/IDEAS_ESCENAS.md`:
-- la feria;
-- el columpio y la sombra quietos;
-- el archivo con 66.0;
-- el cuarto del candado;
-- la vieja con 94.3.
+**Para después:** las otras seis escenas quedaron hechas en la sección siguiente.
+
+## Obedecer o torcer, segunda tanda (Claude Code, PC 1, 02-12-2026) · rama `feat/torcer-2`
+Las seis escenas que quedaban de la sección F de `docs/IDEAS_ESCENAS.md`. Usan lo que ya estaba cargado: una caja por
+radio de la feria y cuatro rótulos en el archivo. No hay archivos nuevos pesados.
+
+1. **La feria** (`lugares.js`, `historia.js`):
+   - Cada puesto tiene ahora su radio en 31.7: una caja con luz roja.
+   - La del puesto de las cabezas es la que no suena: pálida, sin luz y con el hueco de la perilla. La hoja 6 de 0316 la
+     cuenta. Su posición está en `lugares.depurar.radioMuda`.
+   - «mirar las radios» ya no da el reloj: la vendedora lo tapa con la mano y lo entrega ella. Eso es lo de la lista
+     («hablarle a la vendedora»).
+   - «abrir la radio que no suena» (prioridad 1, a 1,8 m) es lo torcido:
+     - adentro está el reloj que escondió 0316, raspado «0316»;
+     - marca 3:18 un segundo;
+     - la línea de la lista queda con «lo saqué yo».
+   - El pescado y las verduras tienen una pieza menos, para que no choquen con la radio.
+2. **El columpio** (`historia.quieto`):
+   - Después del tercer empujón, quedarse quieto 9 s con la radio en 71.3, a menos de 5 m.
+   - El columpio sigue solo y el niño cuenta «…cuatro».
+3. **La sombra** (`historia.quieto`):
+   - Vale después de la escena (`mision.paso >= 2`) y sólo si el jugador ya se movió una vez.
+   - Hay que mirar el muro de frente (la cámara contra la normal del muro), quieto, 10 s, a menos de 9 m.
+   - La silueta da un paso al costado de 1,4 m, hacia donde no la tapas. Se pone de espaldas, brilla y vuelve a los 4 s.
+   - `historia.actualizar` ahora recibe la cámara (`main.js`).
+   - `juego.escenaPropia` vale para el columpio y para la sombra: ahí también espera la sombra que persigue (`enEscena`
+     en `main.js`).
+4. **El archivo** (`sanatorio.js`):
+   - Los cuatro archivadores llevan su número.
+   - Sin el número de la lista, «buscar tu ficha» dice que no sabes cuál es la tuya. Con el número aparece «abrir el
+     archivador 1…4».
+   - El 3 da la ficha, como antes.
+   - El 1 y el 2 guardan fichas de otras copias. En la 0213: «llegó a la hora al Kumon» y, debajo, «corregido».
+   - El 4 guarda las fichas en blanco de los que vienen. Leerlas es lo torcido (`ctx.torcer` → `historia.torcer`, que
+     ahora se exporta).
+   - En el archivo, 66.0 lee «Archivador tres. Cajón diecisiete» (`historia.radioLugar`, `ARCHIVO_66`). El objetivo
+     también lo dice.
+5. **El candado** (`historia.js`, que engancha la acción de la puerta de `examinar.js`):
+   - Al abrirlo con la llave aparece un papel con dos opciones:
+     - «Sacar la foto»;
+     - «Apagar las radios primero, una por una»: suenan seis clics, una voz de mujer dice tu nombre a medias («R…») y
+       después sale la foto.
+   - La tercera noche, cuando la puerta se abre sola, todo sigue como antes.
+6. **La vieja** (`historia.js`):
+   - Con la radio en 94.3, al mostrarle la foto dice «Te llamabas R…».
+   - Sin 94.3, al final murmura «noventa y…».
+   - Con 94.3 puesta aparece «mostrarle la foto otra vez». Sólo se ve mientras la radio está en 94.3, para no tapar
+     «tocarle el hombro».
+
+**Probado:**
+- la toma `torcer2`, con capturas `tc2_01`…`tc2_07`: las seis escenas y la página «Lo que hice yo» con las seis líneas;
+- el recorrido `cuaderno`, `r1`, `r2`, `r3` y `finales`:
+  - en `r1`, el reloj lo da la vendedora;
+  - en `r2`, la ficha sale del archivador 3;
+  - en `r3`, aparece el papel del candado;
+- `npm test`: 17 de 17;
+- `npm run build`.
+
+**Para después:** probar a mano si los desvíos se descubren sin la toma. La radio muda y el archivo tienen pista
+escrita; el columpio y la sombra, sólo la frase de la lista.

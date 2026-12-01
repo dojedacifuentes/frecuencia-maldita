@@ -133,6 +133,10 @@ export function crearSanatorio(escena, suelo) {
   lote.caja(madera, 6, 1.1, 0.7, -16, 0.55, -5.5, { tile: 1, color: 0x8a6a4a }); bloquear(-19, -13, -5.85, -5.15);   // mesón de recepción
   lote.caja(metal, 0.2, 0.1, 0.2, -15, 1.16, -5.5, { color: 0xc8a030 });
   for (let k = 0; k < 4; k++) { lote.caja(metal, 0.5, 2.2, 6.5, -11 + k * 1.9, 1.1, -7.5, { color: 0x6a7068 }); bloquear(-11.25 + k * 1.9, -10.75 + k * 1.9, -10.75, -4.25, -0.3, 3); }   // archivo
+  for (let k = 0; k < 4; k++) {   // el número de cada archivador: 66.0 lee en cuál está tu ficha (registrar, historia.radioLugar)
+    const n = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ map: rotulo(String(k + 1), 64, 48, '#e8e4d4', '#2a2a2a', 34) }));
+    n.position.set(-11 + k * 1.9, 1.8, -4.235); grupo.add(n);
+  }
   const abrigosVerdes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 1.05, 0.22), new THREE.MeshLambertMaterial({ color: 0x3a4a2e }), 60);
   { const d = new THREE.Object3D(); let i = 0;
     for (let f = 0; f < 4; f++) for (let k = 0; k < 15; k++) { d.position.set(-3.4 + k * 0.48, 1.45 + (k % 3) * 0.04, -10.6 + f * 2.2); d.rotation.set(0, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.12); d.updateMatrix(); abrigosVerdes.setMatrixAt(i++, d.matrix); }
@@ -388,7 +392,7 @@ export function crearSanatorio(escena, suelo) {
     }
     if (!s.ficha) {
       if (k > 0) return ['Baja a la planta baja: tu ficha está en el archivo.', A(k === 2 ? 14 : 18, 9)];
-      return ['Busca tu ficha en el ARCHIVO (planta baja, segunda puerta del norte) y pulsa E.', A(-8, -4)];
+      return ['Busca tu ficha en el ARCHIVO (planta baja, segunda puerta del norte). Son cuatro archivadores: en 66.0 se oye cuál es el tuyo.', A(-8, -4)];
     }
     if (!s.pieza12) {
       if (k < 2) return ['Tu ficha dice PIEZA 12, PISO 2. Sube por la escalera del fondo (este), caminando.', A(k === 0 ? 18 : 14, k === 0 ? 4 : 9)];
@@ -410,13 +414,24 @@ export function crearSanatorio(escena, suelo) {
     ]) interaccion.agregar({zona:Z,pos:A(40,0),radio:2,etiqueta,activo:()=>Math.abs(ultimo.y-y)<1,accion:()=>texto});
     en(0, { pos: A(-19.2, 0), radio: 2.2, prioridad: 2, etiqueta: 'salir al patio', accion: () => { irA('cerro', 'patio'); ctx.mision?.evento('salio'); return null; } });
     en(0, { pos: A(-15, -4.6), radio: 2.2, etiqueta: 'tocar el timbre', accion: () => { audio.timbre(8); return 'Ding.\nArriba, alguien toca otro timbre. Dos veces.'; } });
-    en(0, { pos: A(-8, -4.4), radio: 2.6, etiqueta: 'buscar tu ficha', accion: () => {
-      if (!s.ficha && !sabeNumero()) return 'Cientos de fichas, todas del abrigo verde. Todas con tu cara.\nSin el número no sé cuál es la mía.';
+    en(0, { pos: A(-8, -4.4), radio: 2.6, activo: () => !sabeNumero(), etiqueta: 'buscar tu ficha',
+      accion: () => 'Cientos de fichas en cuatro archivadores, todas del abrigo verde. Todas con tu cara.\nSin el número no sé cuál es la mía.' });
+    // con el número: cuatro archivadores. 66.0 lee en cuál está la tuya (historia.radioLugar). El 4 guarda a los que vienen:
+    // leerlos no está en la lista (ctx.torcer → «Lo que hice yo»)
+    const ARCHIVADORES = [
+      'ARCHIVADOR 1 · FICHAS 0001 A 0099.\nTodas con tu cara, más joven en las primeras. En la 0001, a máquina: «Recuerda a su madre. Corregir».\nAlguien tachó «Corregir» con lápiz.',
+      'ARCHIVADOR 2 · FICHAS 0100 A 0299.\nCada una con su muerte anotada. En la 0213, a lápiz: «llegó a la hora al Kumon».\nDebajo, a máquina: «corregido».',
+      null,
+      'ARCHIVADOR 4 · FICHAS 0318 EN ADELANTE.\nTienen tu foto y están en blanco: nadie ha escrito todavía lo que van a hacer.\nEn la 0318, arriba, con tu letra: «al que viene».',
+    ];
+    ARCHIVADORES.forEach((texto, k) => en(0, { pos: A(-11 + k * 1.9, -3.7), radio: 1.0, activo: () => sabeNumero(), etiqueta: `abrir el archivador ${k + 1}`, accion: () => {
+      audio.golpe?.(0.3);
+      if (texto) { if (k === 3) ctx.torcer?.('archivo', 'Leí las fichas de los que vienen después de mí. Están en blanco.'); return texto; }
       s.ficha = true; director.registrarCanal('archivo');
       const v = juego.vueltas;
       if (ctx.verFicha) { ctx.verFicha(v); return null; }   // la ficha, en papel (historia.js, papeles.js)
       return `FICHA 0317 · «EL DEL ABRIGO VERDE» · PIEZA 12, PISO 2\nObservaciones: «Recuerda a su madre. No corregir». Al pie: «Control continuo: canal 13.9».\nIngresos: ${v + 1}. Muertes registradas: ${v}${v === 0 ? ' (a lápiz: «todavía»)' : ''}.\nDiagnóstico: insiste en que es la primera vez. Sigue en su pieza.`;
-    } });
+    } }));
     en(0, { pos: A(0, -4.2), radio: 2.6, etiqueta: 'mirar los abrigos', accion: () => 'Cientos de abrigos verdes. Cada uno con una etiqueta: un número de muerte.\nEl último está mojado. Es el tuyo.' });
     en(0, { pos: A(8, -4.2), radio: 2.6, etiqueta: 'mirar la tele', accion: () => 'Estática. Si la miras rato, se ve una escalera.\nAlguien sube. Lleva tu abrigo. Delante de la tele, alguien de rodillas.' });
     en(0, { pos: A(8, -9.4), radio: 1.9, etiqueta: 'mirar al que mira la tele', accion: () => 'Tiene tu abrigo, gastado en las rodillas. No parpadea.\nMueve los labios con la estática: «cero tres… uno siete…».\nSi le tapas la pantalla, te empuja sin mirarte.' });

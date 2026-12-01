@@ -22,6 +22,9 @@ const CINE_943 = ['(la misma película, la voz del anterior) «Mira la mano que 
 // lo que dice 66.0 frente al Kumon: las tareas del niño
 const SUMAS = ['(una voz de niño, despacio) «Tres más uno, cuatro. Tres más uno… cuatro».', '«Tres diecisiete más uno… profe, ese no está en el libro».',
   '«Cero tres uno seis, cero tres uno siete… ¿Viene mi papá?»'];
+// lo que lee 66.0 en el archivo del sanatorio: en qué archivador está tu ficha (y qué guarda el último)
+const ARCHIVO_66 = ['(números, como en el metro) «Cero tres uno siete. Archivador tres. Cajón diecisiete».',
+  '«Archivador cuatro: los que vienen. Archivador tres, cajón diecisiete: el que está».'];
 const PROFESORA = ['(una mujer, cansada, de delantal) «Ya se fue. Lo vino a buscar un señor con abrigo verde a las tres y cuarto».',
   '«Dijo que era el papá. Tenía tu voz. Llegó a la hora, por una vez».'];
 
@@ -60,6 +63,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     boca: siniestro.depurar.boca?.position, puerta: puerta?.pos, capilla: posDe(cosas('ciudad', 'confesarte')[0]),
     dibujos: posDe(cosas('depto', 'mirar los dibujos')[0]),
   };
+  const archivo3 = cosas('sanatorio', 'abrir el archivador 3')[0];   // 66.0 lee el número del archivador
   // la vieja más cercana que se ve (se mueven: una se da vuelta)
   function viejaCercana(pj) {
     let mejor = null, dm = Infinity;
@@ -101,6 +105,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       cumple: () => f.reloj, destino: () => P.feria,
       donde: 'La feria está al oeste de la plaza central: el puesto de las radios.',
       lugar: 'la feria, al oeste: el puesto de las radios', frase: 'Tu reloj está en la feria, en el puesto de las radios. Ya está pagado.',
+      nota: () => (f.relojTomado ? 'lo saqué yo' : null),
       pistas: ['La feria. Al oeste de la plaza central, una calle con toldos.', 'El puesto de las radios, en la feria. La vendedora tiene el reloj.'],
     },
     columpios: {
@@ -255,12 +260,12 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
   }
   emisoras.alAnotar((f, como) => cuaderno.frecuencia(f, 'de', DE[como] || DE.texto, false));
 
-  function actualizar(dt, emisora, pj) {
+  function actualizar(dt, emisora, pj, mira) {
     if (!cuaderno.tiene && inventario.lleva.radio) dar();
     if (cuaderno.tiene && toca('kumon') && juego.zona === 'ciudad' && juego.estado === 'jugando') f.kumonT = (f.kumonT || 0) + dt;
     if (juego.zona === 'cine' && emisora && emisora.claridad >= 0.85) { if (emisora.f === 13.9) f.cine139 = true; if (emisora.f === 94.3) f.cine943 = true; }
     if (f.hojaT > 0 && (f.hojaT -= dt) <= 0) abrirUltimaHoja();
-    enElMetro(dt, emisora); actualizarTintas(pj);
+    enElMetro(dt, emisora); actualizarTintas(pj); quieto(dt, pj, mira);
     revisar();
     if (emisora && emisora.claridad >= 0.85 && emisora.frase && !emisora.frase.startsWith('(')) {
       cuaderno.frecuencia(emisora.f, 'dice', corto(emisora.frase), false);
@@ -325,6 +330,10 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       }
     }
     if (juego.zona === 'cine' && toca('cine')) { e[13.9] = { senal: 1, lineas: CINE_139 }; e[94.3] = { senal: 1, lineas: CINE_943 }; }
+    if (juego.zona === 'sanatorio' && archivo3 && pj && archivo3.activo()) {
+      const p = posDe(archivo3), d = Math.hypot(p.x - pj.x, p.z - pj.z);
+      if (d < 8) e[66.0] = { senal: Math.min(1, (1 - d / 8) * 2), lineas: ARCHIVO_66 };
+    }
     return e;
   }
   // lo que la historia deja pasar
@@ -391,13 +400,23 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       0.9, 0.27, NX + 0.665, 1.24, P.lapida.z, Math.PI / 2, () => juego.zona === 'ciudad' && juego.modo317 && Math.hypot(P.lapida.x - (juego.pj?.x ?? 999), P.lapida.z - (juego.pj?.z ?? 999)) < 14, false);
   }
   function actualizarTintas(pj) { juego.pj = pj; for (const t of tintas) t.m.visible = t.visible(); }
-  const reloj = (vieja) => {
+  // la feria: la vendedora te entrega el reloj («ya está pagado»: lo de la lista). O sacas tú el que el anterior escondió en
+  // la radio que no suena (la del puesto de las cabezas, sin perilla: su hoja 6 la cuenta): eso es torcer
+  enganchar(cosas('ciudad', 'mirar las radios'), (vieja) => {
     const r = vieja();
-    if (f.reloj) return r;
-    f.reloj = true; cuaderno.iniciales = true;
-    return `${r}\nTe lo guardas. Atrás tiene grabadas dos iniciales. Son las tuyas: se te borraron del cuaderno.`;
-  };
-  enganchar(cosas('ciudad', 'mirar las radios'), reloj);
+    if (f.reloj || !cuaderno.visible('reloj')) return r;
+    return `${r}\nLa vendedora tapa el reloj con la mano: «Se lo entrego yo, joven. Ya está pagado».\nEn cada puesto de la feria hay una radio. Una no suena.`;
+  });
+  const muda = lugares?.depurar.radioMuda;
+  if (muda) interaccion.agregar({ zona: 'ciudad', pos: muda, radio: 1.8, prioridad: 1,
+    etiqueta: () => (!f.reloj && cuaderno.visible('reloj') ? 'abrir la radio que no suena' : 'mirar la radio que no suena'),
+    accion: () => {
+      if (f.reloj || !cuaderno.visible('reloj')) return 'Una radio sin perilla, entre las cabezas de muñeca. Quedó un poco más arriba de 31.7.\nNo hay estática: hay silencio. Un silencio limpio, como una pieza vacía.';
+      f.reloj = true; f.relojTomado = true; cuaderno.iniciales = true; audio.tecla?.();
+      torcer('reloj', 'No esperé a que me lo entregaran: saqué el reloj que el anterior escondió en la radio que no suena.');
+      conciencia.pensar('Nadie me lo entregó. Lo saqué yo.\nEs la primera cosa que tengo que no estaba pagada.', { id: 'h:reloj', ya: true });
+      return 'La radio no tiene perilla y no suena: ni estática. La abres por atrás. No hay pilas ni tubos.\nAdentro, envuelto en diario, un reloj igual al del mesón. Atrás, tus dos iniciales y, raspado con un clavo: «0316».\nPor un segundo marca 3:18. Después, 3:17. La vendedora, sin darse vuelta: «Ese no estaba pagado, joven».';
+    } });
   enganchar(cosas('ciudad', 'hablarle a la vendedora'), (vieja) => {
     if (f.reloj || !cuaderno.visible('reloj')) return vieja();
     f.reloj = true; cuaderno.iniciales = true;
@@ -418,8 +437,54 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     if (f.empujes === 2) return 'Empujas más fuerte. «…dos…». Siempre se cortaba aquí.';
     f.columpios = true;
     cuaderno.frecuencia(71.3, 'se', 'frente a la plaza del baño');
-    return 'Empujas una tercera vez. «…¡tres!». Por primera vez llega al tres.\nDespués, en voz baja: «papá, te espero frente al baño, donde se ve la plaza».';
+    return 'Empujas una tercera vez. «…¡tres!». Por primera vez llega al tres.\nDespués, en voz baja: «papá, te espero frente al baño, donde se ve la plaza».\nLa lista ya pasó a lo que sigue. El columpio no se detiene.';
   });
+
+  // quedarse quieto donde la lista dice que sigas (IDEAS_ESCENAS, F): el columpio después del «tres», con 71.3; la sombra,
+  // mirada de frente un buen rato aunque la lista dice «no mirarla mucho». escenaPropia: la sombra que persigue espera (main.js)
+  const ry0 = m0.fija.rotation.y, n0 = new THREE.Vector3(Math.sin(ry0), 0, Math.cos(ry0)), t0 = new THREE.Vector3(Math.cos(ry0), 0, -Math.sin(ry0));
+  const dirCam = new THREE.Vector3(), baseSombra = m0.fija.position.clone();
+  // la sombra del muro da un paso al costado (saliendo de detrás tuyo), se queda de espaldas y vuelve: 4 s
+  function moverSombra(dt) {
+    if (!(f.saludoT > 0)) return;
+    f.saludoT -= dt;
+    const u = 4 - Math.max(0, f.saludoT), k = u < 1 ? u : u > 3 ? 4 - u : 1, e = k * k * (3 - 2 * k);
+    m0.fija.position.copy(baseSombra).addScaledVector(t0, 1.4 * e * (f.saludoLado || 1));
+    m0.fija.material.emissiveIntensity = 1 + 2 * e;   // mientras se mueve, se ve más
+    if (f.saludoT <= 0) { m0.fija.position.copy(baseSombra); m0.fija.scale.x = 1; m0.fija.material.emissiveIntensity = 1; }
+  }
+  function quieto(dt, pj, mira) {
+    juego.escenaPropia = false;
+    moverSombra(dt);
+    if (juego.zona !== 'ciudad' || juego.estado !== 'jugando' || !pj) return;
+    const parado = (juego.quietoT || 0) > 0.25;
+    if (f.columpios && !f.cuatro && P.columpio) {
+      const cerca = Math.hypot(P.columpio.x - pj.x, P.columpio.z - pj.z) < 5 && !juego.radioApagada && Math.abs(juego.dial - 71.3) < 0.4;
+      juego.escenaPropia = cerca;
+      f.colT = cerca && parado ? (f.colT || 0) + dt : 0;
+      const col = lugares?.depurar.columpios;
+      if (f.colT > 0 && col) col.empuje = Math.max(col.empuje || 0, 0.55);   // mientras te quedas, sigue solo
+      if (f.colT > 9) {
+        f.cuatro = true; audio.susurro?.(1);
+        hud.limpiar(); hud.decir('Te quedas. El columpio sigue solo, como si alguien lo empujara.\nEn 71.3, la voz del niño, despacio: «…cuatro». Nunca había llegado al cuatro.', 7);
+        torcer('columpios', 'Me quedé en el columpio después del tres. El niño contó hasta cuatro.');
+      }
+    }
+    if (mision.paso >= 2 && !f.saludo && m0.fija.visible) {
+      const d = Math.hypot(m0.pos.x - pj.x, m0.pos.z - pj.z);
+      if (!parado) f.sombraMovida = true;   // después de la escena: si no, contaría el rato del vómito
+      let mirando = false;
+      if (mira && d < 9) { mira.getWorldDirection(dirCam); mirando = dirCam.x * n0.x + dirCam.z * n0.z < -0.7; }
+      if (f.sombraMovida && mirando) juego.escenaPropia = true;
+      f.sombraT = f.sombraMovida && parado && mirando ? (f.sombraT || 0) + dt : 0;
+      if (f.sombraT > 10) {
+        f.saludo = true; f.saludoT = 4; m0.fija.scale.x = -1; audio.latido?.(0.9);
+        f.saludoLado = (pj.x - m0.pos.x) * t0.x + (pj.z - m0.pos.z) * t0.z > 0 ? -1 : 1;   // hacia donde no la tapas
+        hud.limpiar(); hud.decir('Te quedas mirándola, aunque la lista dice que no.\nTu sombra da un paso al costado y se pone de espaldas. Tú no te moviste.', 6);
+        torcer('sombra', 'Miré mi sombra mucho rato, aunque la lista decía que no. Se movió antes que yo.');
+      }
+    }
+  }
 
   // la boca del cerro espera a la lista (si no, se llega al sanatorio sin el número y no se entiende qué hacer)
   enganchar(cosas('ciudad', 'subir al cerro (el sanatorio)'), (vieja) => {
@@ -525,12 +590,42 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     return 'En todas las pantallas: un niño en este mismo baño, meando en el muro. Eres tú.\nAl final el niño mira a la cámara, se sube el cierre y vuelve a entrar.\nSiempre vuelve.';
   });
   // ------------------------------------------------------------------ antes del portón
+  // la puerta del candado: sacar la foto (lo de la lista) o, antes, apagar las radios una por una y oír tu nombre a medias
+  enganchar(interaccion.depurar.filter((c) => c.zona === 'ciudad' && P.puerta && c.pos === P.puerta), (vieja, c) => {
+    if (etiq(c) !== 'abrir el candado con la llave' || !papeles) return vieja();
+    const encontraste = (r) => String(r || '').split('\n').slice(-2).join('\n');   // «Encontraste: …»
+    papeles.mostrar({ frase: 'El candado cede. Adentro, cientos de radios en el suelo, todas en 31.7, muy fuerte. Sobre una silla, una foto.', escape: 0,
+      html: papelHtml('Sacar la foto.\n(las radios del cuarto suenan todas juntas, en 31.7)', 'candado'),
+      opciones: [
+        { texto: 'Sacar la foto', accion: () => { const r = vieja(); hud.limpiar(); hud.decir(r, 7); } },
+        { texto: 'Apagar las radios primero, una por una', accion: () => {
+          f.radiosApagadas = true;
+          for (let k = 0; k < 6; k++) setTimeout(() => audio.tecla?.(), 250 + k * 420);
+          const r = vieja();
+          torcer('foto', 'Antes de sacar la foto apagué las radios, una por una. Alguien dijo mi nombre a medias: «R…».');
+          hud.limpiar(); hud.decir(`Apagas las radios una por una. Clic. Clic. El cuarto se va quedando callado.\nCon la última, debajo de la estática, una voz de mujer dice tu nombre: «R…». Se corta.\n${encontraste(r)}`, 9);
+        } },
+      ] });
+    return null;
+  });
   enganchar(interaccion.depurar.filter((c) => c.zona === 'ciudad' && ['tocarle el hombro', 'mostrarle la foto', 'mirarla a la cara'].includes(etiq(c))), (vieja, c) => {
     if (!lleva.foto || f.mostrar || etiq(c) !== 'mostrarle la foto') return vieja();
     vieja(); f.mostrar = true;
+    if (en943()) return viejaNombre();
     conciencia.pensar('Me reconoció. No sé si eso es bueno.', { id: 'h:mostrar' });
-    return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica. Tenías otra cara: la tuya».\n«Ya no te va a servir. Llévatela igual».';
+    return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica. Tenías otra cara: la tuya».\n«Ya no te va a servir. Llévatela igual».\nDespués murmura algo más, en un número que tu radio casi encuentra: «noventa y…».';
   });
+  // con la radio en 94.3 (la voz que oías de noche) se le entiende: casi dice tu nombre. Se puede volver a mostrársela
+  const en943 = () => !juego.radioApagada && Math.abs(juego.dial - 94.3) < 0.4;
+  function viejaNombre() {
+    f.vieja943 = true; audio.latido?.(0.8);
+    torcer('mostrar', 'Le mostré la foto con 94.3 puesta. Casi dijo mi nombre: «R…».');
+    conciencia.pensar('Casi. Una letra. Es más de lo que me dejó la lista.', { id: 'h:mostrar943', ya: true });
+    return 'Mira la foto mucho rato. Con tu radio en 94.3 por fin se le entiende: habla con la voz de la radio, la que oías de noche.\n«Ese eres tú. Antes de la fábrica. Te llamabas R…».\nLa radio chilla y se corta justo ahí. «…no se lo digas a la lista».';
+  }
+  for (const v of siniestro.depurar.viejas || []) interaccion.agregar({ zona: 'ciudad', pos: () => v.espalda.position, radio: 2.6, prioridad: 1,
+    activo: () => f.mostrar && !f.vieja943 && !!lleva.foto && !v.girada && v.espalda.visible && en943(),
+    etiqueta: 'mostrarle la foto otra vez', accion: () => viejaNombre() });
   // la capilla: el cura escucha en 13.9 y pide lo que hiciste fuera de la lista. Confesarlo es entregarlo.
   enganchar(cosas('ciudad', 'confesarte'), (vieja) => {
     const propios = cuaderno.desvios.filter((d) => !d.confesado);
@@ -662,6 +757,7 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     if (motivo !== 'final') return;
     // otra vuelta, otro sujeto: lo de los lugares vuelve a estar donde estaba
     for (const k of Object.keys(f)) delete f[k];
+    m0.fija.scale.x = 1; m0.fija.position.copy(baseSombra);
     if (juego.cintaGrabada != null) { juego.cintaAnterior = juego.cintaGrabada; juego.cintaGrabada = null; }
     lleva.cuadernoNino = false; if (alguien?.depurar.cuadernoMalla) alguien.depurar.cuadernoMalla.visible = true;
     // la foto: si se la dejaste al que viene, está entre las hojas; si no, vuelve detrás del candado
@@ -700,6 +796,6 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     const i = hojas.findIndex((h) => h.hasAttribute('data-ahora'));
     pagina(0, i >= 0 ? i : 1);
   }
-  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, entregarFoto, elegirHoja, hojaCercana, objetivoMetro, desbloquear318, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar, radioLugar,
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, pedirUltimaHoja, entregarFoto, elegirHoja, hojaCercana, objetivoMetro, desbloquear318, verNota, verFicha, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar, radioLugar, torcer,
     actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }
