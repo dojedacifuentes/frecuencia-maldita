@@ -48,3 +48,17 @@ test('los finales: los decide la respuesta del núcleo y la última hoja', () =>
   assert.equal(resolverFinal('callar', null, 'X'), 'X');
   assert.equal(resolverFinal(null, null, 'X'), 'X');
 });
+
+test('lo torcido se anota una vez, se puede confesar y se borra en la noche siguiente', () => {
+  const c = crearCuaderno();
+  assert.equal(c.torcer('kumon', 'Llegué a tiempo.'), true);
+  assert.equal(c.torcer('kumon', 'otra vez'), false);
+  c.torcer('metro', 'Me subí al tren.');
+  assert.equal(c.desvios.length, 2);
+  assert.equal(c.confesar('metro'), true); assert.equal(c.confesar('metro'), false);
+  assert.deepEqual(c.desvios.map((d) => d.confesado), [false, true]);
+  assert.ok(c.html({}).includes('Lo que hice yo'));
+  assert.ok(c.html({}).includes('Llegué a tiempo.'));
+  c.reiniciar('captura'); assert.equal(c.desvios.length, 2, 'morir no borra lo que hiciste');
+  c.reiniciar('final'); assert.equal(c.desvios.length, 0);
+});

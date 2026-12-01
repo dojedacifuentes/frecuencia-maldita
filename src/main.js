@@ -746,7 +746,7 @@ function actualizarTodo(dt, t) {
   const cercaDe317 = Math.max(0, 1 - Math.abs(juego.dial - 31.7) / 6);
   const emisora = emisoras.actualizar(dt, tieneRadio ? (juego.radioApagada ? null : juego.dial) : -1, { numeros, vueltas: juego.vueltas, pasos: juego.pasos, halladas: juego.halladas, zona: juego.zona, registrar: director.registrarCanal,
     capitulo: conciencia.capitulo(), muertes: juego.muertes || 0, eco: conciencia.ultimo, mensaje: !!juego.mensaje,
-    pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO, permiteSombra: historia.permite('sombra'), hoja: historia.hojaCercana(pj), trenPasa: !!metro.depurar.tren.corre });
+    pj, enBano, paso: mision.paso, sombra: siniestro.sombra, historial: conciencia.historial, lugares: LUGARES_RADIO, permiteSombra: historia.permite('sombra'), hoja: historia.hojaCercana(pj), trenPasa: !!metro.depurar.tren.corre, especial: historia.radioLugar(pj) });
   historia.actualizar(dt, emisora, pj);   // tacha lo cumplido en el cuaderno y anota lo que se oye limpio
   registro.tick(dt, { capitulo: conciencia.capitulo(), objetivo: document.getElementById('obj-texto')?.textContent, emisora: emisora?.f,
     zona: juego.zona, evidencias: [...director.estado().pruebas, ...alguien.depurar.halladas.keys()] });
@@ -951,6 +951,7 @@ var ahorro = crearAhorro({ escena, camara });
 var guia = crearGuia({ juego, mision, hud, conciencia, jugador, cine, historia });
 hud.mantenerMientras(() => voces.hablando() && !voces.hablando('pensamiento'));   // el subtítulo dura lo que la voz (radio, finales, teléfono)
 var cine = crearCine({ camara, jugador, registro, ajustes, audio });   // var: el bucle puede consultarla antes de esta línea
+metro.conectar({ cine, jugador, hud, alSubir: () => historia.evento('tren') });   // subir al tren (aunque la lista diga que no)
 montarPanel(document.getElementById('ajustes-pausa'));
 document.getElementById('exportar-registro')?.addEventListener('click', () => registro.exportar());
 alCambiar((a) => {

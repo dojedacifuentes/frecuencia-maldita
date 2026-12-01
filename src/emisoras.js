@@ -41,7 +41,8 @@ const ANTERIOR = {
   0: ['Si me oyes, despertaste otra vez en el baño.', 'No les digas lo que recuerdas. Ni siquiera a la radio.'],
   1: ['¿Me oyes? No te muevas tanto, se corta. … Bien. Haz la lista en orden. Si te saltas algo, la ciudad no te reconoce. Primero el niño. Siempre el niño.',
     'En la casa, pon la radio en la misma que tiene la mesa. Hay dibujos que sólo se ven así.',
-    'No te detengas a mirar a las viejas de la pared. Sí, saben cosas. No, no te van a gustar. Yo me detuve.'],
+    'No te detengas a mirar a las viejas de la pared. Sí, saben cosas. No, no te van a gustar. Yo me detuve.',
+    'Lo único tuyo va a ser lo que hagas distinto de la lista. Anótalo con lápiz, que la lista está en tinta.'],
   2: ['En el sanatorio hay una ficha con tu nombre. Sin tu número no la vas a encontrar: lo leen bajo tierra, en el sesenta y seis.',
     'No vayas al cine. … Ya sé que vas a ir. Yo también fui.',
     'Cuando estés en el segundo piso, pon treinta y uno siete. Sigue la respiración. Es la tuya.'],
@@ -93,6 +94,10 @@ export function crearEmisoras(audio, voces) {
 
   // fuerza de la señal (0..1) de cada emisora, según el lugar
   function senal(f, c) {
+    if (c.especial?.[f]) return Math.max(c.especial[f].senal, senalBase(f, c));
+    return senalBase(f, c);
+  }
+  function senalBase(f, c) {
     const pj = c.pj, z = c.zona, L = c.lugares;
     switch (f) {
       case 101.7: return z === 'ciudad' ? 1 : 0.6;
@@ -117,6 +122,7 @@ export function crearEmisoras(audio, voces) {
     return 0;
   }
   function lineas(f, c) {
+    if (c.especial?.[f]?.lineas) return c.especial[f].lineas;   // lo que suena por el lugar (historia.radioLugar)
     const cap = c.capitulo ?? 0, porCap = (o) => { for (let i = cap; i >= 0; i--) if (o[i]) return o[i]; return []; };
     switch (f) {
       case 101.7: return porCap(NOTICIAS);
