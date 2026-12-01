@@ -1,18 +1,10 @@
 import { siguienteRecuerdo } from './guia.js';
 import { voz } from './voces.js';
+import { HOJAS } from './cuaderno.js';
 // Todo lo que se puede examinar con E, con sus textos. Las viejas y el charco revelan dónde está una mancha (queda
 // anotada en el plano); los televisores, el teléfono y los afiches mandan a las emisoras; la basura guarda hojas de un
-// diario que cuentan quién es el hombre del abrigo verde. Además: pilas (basura y autos), el casete (auto de la radio),
+// cuaderno, arrancadas (las escribió el anterior: cuaderno.js, HOJAS). Además: pilas (basura y autos), el casete (auto de la radio),
 // la llave (la boca), la puerta con candado y la foto que hay detrás.
-const DIARIO = [
-  'Otra vez desperté en el baño de la plaza.\nMi reloj marcaba 03:17. El de la pared también.',
-  'La radio estaba en la repisa del baño.\nNo es mía. Alguien le grabó un 31.7 en la tapa.',
-  'Tres recuerdos: mi sombra, el sanatorio, este baño.\nCada uno se acuerda de algo que yo olvidé.',
-  'Las viejas no miran la pared.\nEscuchan algo que hay detrás.',
-  'La vi bajar del muro con un hombro torcido.\nSiguió caminando hasta que le apunté la linterna.',
-  'Dicen que en la fábrica R9 hay una fiesta\ndesde hace treinta años. Nadie ha salido.',
-  'Hoy vi a un hombre igual a mí\nentrando a la fábrica. Iba bailando.',
-];
 const AUTOS = [
   'En el asiento hay un abrigo verde\nigual al tuyo. Está mojado.',
   'El reloj del tablero marca 03:17.\nEl auto no tiene motor.',
@@ -37,7 +29,8 @@ const BAILARINES = [
 ];
 
 export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiesta, plano, pistas, audio, juego, estadoJuego, orinar,
-  inventario, puerta }) {
+  inventario, puerta, avisar, siguiente }) {
+  const sigue = () => siguiente?.() || siguienteRecuerdo(juego.halladas);   // [lugar, frase]: lo que sigue en el cuaderno
   const lleva = inventario.lleva;
   const agregar = interaccion.agregar;
   const sit = ciudad.sitios;
@@ -61,7 +54,9 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
       const meta = juego.metaDicha ? '' : '\nEstá encendida en 101.7. Un locutor: «…tres veces, dicen. La sombra, el sanatorio del cerro, el baño. Y el portón se abre».';
       juego.metaDicha = true;
       juego.dial = 101.7;
-      return inventario.dar('radio') + '\nEn la tapa, grabado con un clavo: 31.7. Está tibia, como si alguien la hubiera tenido en la mano hasta recién.' + meta;
+      avisar?.('radio');   // y en el bolsillo de adentro, el cuaderno (historia.js)
+      return inventario.dar('radio') + '\nEn la tapa, grabado con un clavo: 31.7. Está tibia, como si alguien la hubiera tenido en la mano hasta recién.' + meta
+        + '\nAlgo te pesa en el bolsillo de adentro: un cuaderno mojado. Tiene tu letra.';
     }});
 
   // las tres manchas: con la radio en 31.7 se escuchan (y cuentan); sin ella, no suenan
@@ -90,11 +85,11 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
           fotoMostrada = true;
           fr.forEach((f, i) => { if (!f.hallada) plano.revelar(i); });
           audio.latido(0.8);
-          return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica».\nSabe lo que te falta: ${siguienteRecuerdo(juego.halladas)[1]}';
+          return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica».';
         }
         const r = revelarSiguiente();
         audio.chirrido(); voz('vieja:hombro');   // la primera vez, se le oye
-        return `Murmura contra la pared, sin darse vuelta:\n«${siguienteRecuerdo(juego.halladas)[1]}»`;
+        return `Murmura contra la pared, sin darse vuelta:\n«${sigue()[1]}»`;
       },
     });
   }
@@ -105,7 +100,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     accion: () => {
       const r = revelarSiguiente();
       audio.latido(0.6);
-      return `En el agua no sale tu cara.\nSale ${siguienteRecuerdo(juego.halladas)[0]}.`;
+      return `En el agua no sale tu cara.\nSale ${sigue()[0]}.`;
     },
   });
 
@@ -120,7 +115,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
         const r = revelarSiguiente();
         audio.chirrido();
         return 'En todas las pantallas: un niño en este mismo baño,\nmeando en el muro. Eres tú.\n'
-          + `Al final se ve ${siguienteRecuerdo(juego.halladas)[0]}.`;
+          + `Al final se ve ${sigue()[0]}.`;
       }
       return 'Te ves de espaldas, en vivo.\nEn la vitrina hay una radio vieja\nsintonizada en 94.3.';
     },
@@ -186,7 +181,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
     accion: () => (orinar() ? (juego.vueltas === 0 ? 'Llevo años meando en este muro.\nEl muro se acuerda de mí.' : 'El muro ya sabe mi nombre.') : null),
   });
 
-  // la basura: ratas y hojas del diario
+  // la basura: ratas y hojas arrancadas del cuaderno (se pegan de vuelta: historia.js)
   let hoja = 0, buscadas = 0;
   ciudad.basuras.forEach((b) => {
     let usada = false;
@@ -196,7 +191,7 @@ export function registrarCosas({ interaccion, ciudad, siniestro, detalles, fiest
         usada = true;
         audio.chillidos(b, 4);
         const pilas = buscadas++ % 2 === 0 ? `\n${inventario.dar('pilas')}` : '';
-        if (hoja < DIARIO.length) return `Salen ratas. Abajo hay una hoja de diario:\n«${DIARIO[hoja++]}»${pilas}`;
+        if (hoja < HOJAS.length) { const n = hoja++; avisar?.('hoja', n); return `Salen ratas. Abajo hay una hoja arrancada de un cuaderno. Es tu letra:\n«${HOJAS[n]}»${pilas}`; }
         return `Salen ratas.${pilas || ' No queda nada más.'}`;
       },
     });

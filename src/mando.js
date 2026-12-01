@@ -5,7 +5,7 @@
 //   A / ✕   examinar · aceptar            B / ○  centrar cámara · cerrar / volver
 //   X / □   linterna                       Y / △  plano y pausa
 //   LB RB / L1 R1  dial de la radio        LT RT / L2 R2 o L3  correr
-//   Vista / Share  diario                  Menú / Options  saltar escena o tutorial · entrar
+//   Vista / Share  cuaderno                Menú / Options  saltar escena o tutorial · entrar
 //   R3  pantalla completa
 // El último dispositivo usado decide qué botones se dibujan en las indicaciones (dispositivo(), glifo()).
 import { ajustes } from './ajustes.js';

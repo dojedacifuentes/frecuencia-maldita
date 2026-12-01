@@ -14,13 +14,14 @@ export function siguienteRecuerdo(halladas) {
   ][Math.min(3, halladas)];
 }
 
-export function crearGuia({ juego, mision, hud, conciencia, jugador, cine }) {
+export function crearGuia({ juego, mision, hud, conciencia, jugador, cine, historia }) {
   let clave = null, t = 0, quieto = 0, dadas = new Set(), recordado = 0;
 
   // dónde está el próximo recuerdo, dicho como lo pensaría él: [primera pista, pista detallada]
   function pistas() {
     if (juego.zona === 'sanatorio' && mision.paso === 2) return ['Mi ficha. En el archivo de la planta baja: la segunda puerta del lado norte.', 'La ficha decía pieza 12, segundo piso. Las escaleras están al fondo.'];
     if (juego.zona === 'cerro' && mision.paso === 2) return ['El sanatorio está arriba. Hay que subir los peldaños, o el ascensor.', 'Ciento treinta y siete peldaños, al norte. O el ascensor de la izquierda.'];
+    const h = historia?.pistas(); if (h) return h;   // lo que sigue en la lista del cuaderno (historia.js)
     if (juego.halladas >= 3 && !juego.porton) return null;   // frente al portón, las pistas las da main.js (13.9)
     if (juego.porton) return ['La música viene del norte. El portón de la fábrica está abierto.', 'El portón R9: al norte, cruzando el canal por el puente.'];
     if (mision.paso === 1 && mision.fase === 'ir') return ['Hay una columna de luz roja frente a la plaza del baño.\nAlgo me espera en ese muro.', 'La luz roja está muy cerca del baño. La flecha roja del plano chico apunta hacia ella.'];
@@ -32,7 +33,7 @@ export function crearGuia({ juego, mision, hud, conciencia, jugador, cine }) {
 
   function actualizar(dt, peligro = 0) {
     if (juego.estado !== 'jugando' || cine?.activa) return;
-    const ahora = `${juego.zona}|${mision.paso}|${mision.fase}|${juego.porton}`;
+    const ahora = `${juego.zona}|${mision.paso}|${mision.fase}|${juego.porton}|${historia?.actual()}`;
     if (ahora !== clave) { clave = ahora; t = 0; recordado = 0; dadas = new Set(); return; }
     t += dt;
     quieto = jugador.estado.velocidad > 0.2 ? 0 : quieto + dt;

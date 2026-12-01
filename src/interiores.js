@@ -158,9 +158,7 @@ export function crearInteriores(escena, ciudad) {
     agregar({ zona: 'radio', pos: { x: o.x + 0.3, z: o.z + 0.2 }, radio: 1.8, prioridad: 1, etiqueta: 'hablar por el micrófono', accion: () => {
       estado.radio.hablo++;
       if (ctx.audio) ctx.audio.susurro(1.6);
-      const x = ctx.pistas && ctx.pistas.siguiente(ctx.plano.revelada);
-      if (x && ctx.plano) ctx.plano.revelar(x.i);
-      return `Dices tu nombre. La radio lo repite, un segundo tarde.\nLuego otra voz, que también es la tuya:\n${x ? `«La mancha ${x.i + 1} está ${ctx.pistas.describir(x.f.pos)}». (En el plano)` : '«Ya despertaste todo. Anda al portón».'}`;
+      return 'Dices tu nombre. La radio lo repite, un segundo tarde.\nLuego otra voz, que también es la tuya, lee una lista:\n«…pan… pilas… pieza doce… las tres diecisiete…».';
     } });
     agregar({ zona: 'radio', pos: { x: L.este - 1.2, z: o.z + 1.2 }, radio: 2.0, etiqueta: 'mirar las cintas', accion: () => 'Cientos de cintas, todas con la misma etiqueta:\n«03:17». Algunas con tu letra.' });
     agregar({ zona: 'radio', pos: { x: o.x + 2.6, z: L.norte + 2.4 }, radio: 1.8, etiqueta: 'golpear el vidrio', accion: () => {
@@ -311,7 +309,7 @@ export function crearInteriores(escena, ciudad) {
 
   function objetivo(zona) {
     if (zona === 'depto') return ['Tu departamento. Míralo todo (E) y sal por la puerta cuando quieras.', null];
-    if (zona === 'radio') return ['La radio 31.7. Habla por el micrófono (E): te dirá dónde está la mancha que sigue.', { x: INTERIORES.radio.o.x + 0.3, z: INTERIORES.radio.o.z + 0.2 }];
+    if (zona === 'radio') return ['La radio 31.7. El micrófono está en la consola (E).', { x: INTERIORES.radio.o.x + 0.3, z: INTERIORES.radio.o.z + 0.2 }];
     return ['El cine Rex. Camina hacia la pantalla. Sal por la puerta de atrás.', null];
   }
 

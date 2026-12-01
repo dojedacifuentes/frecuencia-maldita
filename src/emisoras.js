@@ -86,7 +86,7 @@ export function crearEmisoras(audio, voces) {
         if (z === 'sanatorio') return Math.max(0.25, L.pieza12 && pj.y > 7 ? cerca(dist(pj, L.pieza12), 16) : 0);
         if (z === 'ciudad') return Math.max(0.3, cerca(dist(pj, L.bano), 10));
         return 0.3;
-      case 71.3: return z === 'ciudad' && c.paso === 1 ? cerca(dist(pj, L.sombra), 13) : 0;
+      case 71.3: return z === 'ciudad' && c.paso === 1 && c.permiteSombra !== false ? cerca(dist(pj, L.sombra), 13) : 0;
       case 94.3:
         if (z === 'pasillos' || z === 'fiesta') return 1;
         if (z !== 'ciudad') return 0.2;
@@ -146,7 +146,7 @@ export function crearEmisoras(audio, voces) {
     // oírla limpia por primera vez la anota en la libreta
     if (claridad >= 0.85 && claridadAntes < 0.85 && frase) anotar(f, 'oída');
     claridadAntes = claridad;
-    return { f, claridad, senal: s };
+    return { f, claridad, senal: s, frase };
   }
 
   function callar() { if (actual != null) { actual = null; caja.hidden = true; audio.voz(0); voces?.callarRadio(); } }

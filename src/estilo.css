@@ -189,3 +189,44 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
 #llamada button { text-align: left; background: none; border: 1px solid rgba(236, 226, 204, .25); color: inherit; font: inherit;
   font-size: clamp(12px, 1.1vw, 16px); padding: 6px 10px; cursor: pointer; }
 #llamada button:hover, #llamada button:focus-visible { border-color: #c8483c; outline: none; background: rgba(200, 72, 60, .12); }
+
+/* el cuaderno del protagonista (cuaderno.js): papel mojado, renglones, lápiz y otra mano */
+.cuaderno { grid-column: 1 / -1; display: grid; gap: 8px; color: #2b2620; font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", Georgia, serif;
+  font-size: 12.5px; line-height: 1.45; }
+.cu-hoja { position: relative; padding: 8px 12px 10px 26px; transform: rotate(-.4deg);
+  background: radial-gradient(ellipse 38% 28% at 82% 18%, rgba(120, 92, 50, .22), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 12% 88%, rgba(90, 80, 60, .18), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 18px, rgba(70, 90, 120, .2) 18px 19px), #e6dcc2;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
+.cu-hoja::before { content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 1px; background: rgba(170, 50, 40, .35); }
+.cu-hoja:nth-child(even) { transform: rotate(.35deg); }
+.cu-hoja h4 { margin: 0 0 4px; font: bold 11px "Courier New", monospace; letter-spacing: .16em; color: #6a1810; }
+.cu-hoja h4 small { font-weight: normal; letter-spacing: .04em; opacity: .75; }
+.cu-tapa p { margin: 2px 0; }
+.cu-borrado { color: rgba(60, 50, 40, .35); letter-spacing: -1px; }
+.cu-iniciales { filter: blur(1.1px); color: #2a3a6a; }
+.cu-lista { margin: 0; padding-left: 1.1em; }
+.cu-lista li { margin: 1px 0; }
+.cu-lista li.tachada .cu-txt { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: rgba(40, 36, 30, .75); opacity: .62; }
+.cu-lista li.ahora { font-weight: bold; color: #1d1a16; }
+.cu-lista li.ahora::marker { content: '▸ '; color: #8a1c12; }
+.cu-lista li.mojada { color: rgba(60, 55, 48, .38); font-family: "Courier New", monospace; letter-spacing: .02em; }
+.cuaderno .otra { font-family: Georgia, serif; font-style: italic; color: #3d2a1c; }
+.cu-lista li.otra .cu-txt { font-family: Georgia, serif; font-style: italic; }
+.cu-nota, .cu-re { color: #6a2016 !important; }
+.cu-frec { display: grid; grid-template-columns: 3.2em 1fr; gap: 0 6px; margin: 3px 0; }
+.cu-frec b { grid-row: span 3; font: bold 12px "Courier New", monospace; color: #6a1810; }
+.cu-frec span { font-size: 11.5px; }
+.cu-inc p { margin: 2px 0; font-size: 11.5px; }
+.cu-vacio { margin: 2px 0; opacity: .6; font-style: italic; }
+.cu-suelta { margin: 5px 0; padding: 4px 6px; background: rgba(255, 255, 255, .25); border: 1px dashed rgba(60, 50, 40, .3); font-size: 11.5px; }
+.cu-pag { display: block; font: 10px "Courier New", monospace; opacity: .6; }
+.cu-firma { display: block; text-align: right; font-family: Georgia, serif; font-style: italic; opacity: .7; }
+.cu-pie { margin: 0; font: 11px "Courier New", monospace; color: #e9dfc5; opacity: .75; }
+#aviso-cuaderno { position: absolute; left: 2.4%; bottom: 20%; max-width: 40%; z-index: 6; padding: 4px 10px; color: #efe5cc;
+  font-family: Georgia, serif; font-style: italic; font-size: clamp(12px, 1.1vw, 16px); text-shadow: 0 0 4px #000, 1px 1px 0 #000;
+  transition: opacity .5s; }
+#aviso-cuaderno.fuera { opacity: 0; }
+#aviso-cuaderno .cu-lapiz { font-style: normal; color: #d8b26a; }
+#aviso-cuaderno .cu-tachado { text-decoration: line-through; text-decoration-color: rgba(239, 229, 204, .8); }
+#aviso-cuaderno kbd { font-style: normal; }
