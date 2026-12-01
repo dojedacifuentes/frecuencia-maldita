@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { material, textura, ps1Material, videoTextura } from './ps1.js';
 import { azar, lienzoTexto, centroCalle, centroManzana, MANZANA, CALLE, ACERA } from './ciudad.js';
 import { crearSombra } from './sombra.js';
+import { crearTelevidente } from './televidentes.js';
 
 export const FRASES_MURO = [
   'Llevo años meando en este muro.',
@@ -183,9 +184,9 @@ export function crearSiniestro(escena, ciudad, renderer, audio) {
   const tvs = [];
   // filtro de cámara de vigilancia: blanco y negro con contraste, líneas, ruido y un parpadeo
   const matCCTV = new THREE.ShaderMaterial({
-    uniforms: { mapa: { value: objetivoTV.texture }, t: { value: 0 } },
+    uniforms: { mapa: { value: objetivoTV.texture }, t: { value: 0 }, corte: { value: 0 } },   // corte: tu radio en 94.3 les roba la señal (televidentes.js)
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform sampler2D mapa; uniform float t; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D mapa; uniform float t; uniform float corte; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1)) + t * 9.0) * 43758.5); }
       void main(){
         vec3 c = texture2D(mapa, vUv).rgb;
@@ -194,6 +195,7 @@ export function crearSiniestro(escena, ciudad, renderer, audio) {
         g *= 0.82 + 0.18 * sin(vUv.y * 160.0);
         g += (h(floor(vUv * vec2(96.0, 54.0))) - 0.5) * 0.18;
         g *= 0.9 + 0.1 * step(0.97, fract(t * 0.7));
+        g = mix(g, 0.12 + 0.75 * h(floor(vUv * vec2(48.0, 27.0)) + 7.0), corte);   // nieve
         gl_FragColor = vec4(vec3(g * 0.92, g, g * 0.88), 1.0);
       }`,
   });
@@ -207,6 +209,8 @@ export function crearSiniestro(escena, ciudad, renderer, audio) {
   const vitrina = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.6), material('t_vitrina'));
   vitrina.position.copy(marcoTV.pos); vitrina.rotation.y = marcoTV.rot;
   escena.add(vitrina);
+  // el que se mira en la vitrina (y tapa la ranura del casete)
+  const televidente = crearTelevidente({ escena, tvs, matCCTV, colisiones: ciudad.colisiones, material });
 
   // la figura gigante: a veces se ve sobre los techos, entre la niebla
   const gigante = billboard('s_sombra', 70, 32);
@@ -335,12 +339,13 @@ export function crearSiniestro(escena, ciudad, renderer, audio) {
 
   function reiniciar(vueltas) {
     perseguidora.reiniciar(vueltas);
+    televidente.reiniciar();
     perroEstado.activo = false; perro.position.set(0, -50, 0);
 
     telefono.sonando = true;
     for (const v of viejas) { v.girada = false; v.frente.visible = false; v.espalda.visible = true; v.ausente = 0; v.frente.position.copy(v.pos); v.espalda.position.copy(v.pos); }
   }
 
-  return { actualizar, contestar, reiniciar, frecuencias, sombra: sombraEstado, telefono, ojo, gigante,
+  return { actualizar, contestar, reiniciar, frecuencias, sombra: sombraEstado, telefono, ojo, gigante, televidente,
     depurar: { viejas, boca, tvs, perro: perroEstado } };
 }

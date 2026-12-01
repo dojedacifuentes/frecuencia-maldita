@@ -44,7 +44,8 @@ lista de lo que tiene que hacer «hoy». Cambia el canon en tres puntos:
 2. **Recuerdo 2.** Antes del cerro: el teléfono del puente (66.0) → el metro (el número 0317) → el cine (la admisión
    voluntaria). La ficha del archivo sólo aparece con el número.
 3. **Recuerdo 3.** Antes del baño: la radio 31.7 (la cinta del anterior) → los nichos («ir a verme») → el casete en los
-   televisores.
+   televisores. Delante de la vitrina hay uno con tu abrigo pegado al vidrio, mirándose en vivo, que tapa la ranura: la
+   radio vieja de la vitrina está en 94.3, y con 94.3 cerca las pantallas se quedan sin señal y él se va a otra tele.
 4. **Antes del portón:** la foto → mostrársela a una vieja → confesarse (la capilla dice 13.9). Con la lista
    incompleta, 13.9 responde que no está completa.
 5. **Finales** (`resolverFinal` en `cuaderno.js`; reemplaza las condiciones de la sección 9):

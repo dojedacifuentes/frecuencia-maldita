@@ -660,6 +660,8 @@ function actualizarTodo(dt, t) {
   const ctxZonas = { estadoJuego, sustos, hud, siniestro };
   if (juego.zona === 'ciudad') {
     peligro = siniestro.actualizar(dt, t, jugador.estado, camara, estadoJuego).peligro || 0;
+    siniestro.televidente.actualizar(dt, t, jugador.estado, { dial: juego.dial, radioApagada: !!juego.radioApagada, hud, audio });
+    juego.teleBloqueada = siniestro.televidente.bloquea();
     ratas.actualizar(dt, jugador.estado, camara, ciudad.colisiones, jugador.estado.linternaOn, t);
     detalles.actualizar(dt, t, camara);
     puerta.actualizar(dt);
@@ -699,7 +701,9 @@ function actualizarTodo(dt, t) {
     peligro = r9.actualizar(dt, t, jugador.estado, { conciencia, hud, voces, foto: inventario.lleva.foto, radioApagada: !!juego.radioApagada, dial: juego.dial, conoce318: emisoras.conoce(31.8) }).peligro;
     audio.setFiesta(0.12, 260);   // la música de la fiesta, apagada, a través de los muros
   } else if (juego.zona === 'sanatorio') {
-    peligro = sanatorio.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas).peligro;
+    const cs = sanatorio.actualizar(dt, t, jugador.estado, camara, audio, ctxZonas);
+    peligro = cs.peligro;
+    hemi.intensity = 0.35 * (0.3 + 0.7 * cs.luz); ambiente.intensity = 0.45 * (0.3 + 0.7 * cs.luz);   // en los cortes queda una penumbra que se lee
     const k = sanatorio.piso(pj);
     if (k !== juego.pisoSanatorio) { if (juego.pisoSanatorio !== undefined && juego.estado === 'jugando') { hud.limpiar(); hud.decir(sanatorio.NOMBRES[k], 2.2); } juego.pisoSanatorio = k; }
     audio.setFiesta(0, 200);

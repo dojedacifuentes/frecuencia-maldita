@@ -675,3 +675,111 @@ El detalle está en `docs/STORY_BIBLE.md`, secciones 3b (puntos 5 a 9) y 4. Lo q
   bandeja, la última hoja con y sin foto, y la noche siguiente con y sin la foto del anterior);
 - `r1`, `r2`, `r3` y `finales`;
 - `npm test`: 9 de 9.
+
+## La radio en cada escena (Claude Code, PC 1, 01-12-2026) · las cinco primeras de `docs/IDEAS_ESCENAS.md`
+1. **31.8, «un minuto después», es la llave final.** Las siete hojas de 0316 están en los lugares que no tenían función;
+   en 77.3 la señal crece cerca de cada una. Con las siete, el cuaderno anota 31.8. Sintonizada en el núcleo de R9 da
+   RECHAZO DEL PROTOCOLO, en lugar de «arrancar la lista».
+2. **La tinta de 31.7** (`historia.js`, `tinta()`). El dibujo del depto y la letra a lápiz de la lápida sólo se ven en
+   31.7.
+3. **El teléfono del puente pide oír 71.3** (`telefonos.js`, estado `pide`).
+4. **El metro ya no baja solo a 66.0.** Se sintoniza a mano, con pistas a los 8, 22 y 40 s (`historia.js`, `enElMetro`).
+5. **El columpio hay que empujarlo** (E tres veces) con 71.3 puesta (`lugares.js`).
+
+## El sanatorio turbulento y los televidentes (Claude Code, PC 1, 01-12-2026) · `src/sanatorio-terror.js`, `src/televidentes.js`
+El propietario pidió:
+- cortes de luz y uso de linterna en el sanatorio;
+- una pieza con camas y pacientes en el techo;
+- cuerpos incompletos que reaccionan a la luz;
+- habitantes que dependen de los televisores.
+
+Todo sin subir el peso ni bajar el rendimiento, y con la oscuridad legible.
+
+**Qué hay:**
+- **Turbulencia** (`sanatorio-terror.js`).
+  - Frecuencia: cada 25 a 45 s, un episodio. Siguen un orden fijo que nunca pone dos cortes seguidos: parpadeo, corte,
+    temblor, corte, parpadeo, corte.
+  - El corte avisa con 1,3 s de parpadeo y chisporroteo. Dura entre 5 y 8 s. Suena un relé al cortarse y otro al volver,
+    y late un corazón.
+  - El primer corte dice qué hacer: «Enciende la linterna: F (X en el mando). Vuelve en unos segundos».
+  - Nunca hay cortes durante la persecución de la que gatea.
+  - Qué se apaga: las luces del piso, la de la escalera y la tele de la sala bajan con `luz`. `main.js` deja la luz general
+    (hemi y ambiente) en un 30 %.
+  - Queda una penumbra que se lee: el letrero del piso y la marca roja siguen a la vista.
+- **Camas en el techo** (piso 1, dormitorio).
+  - Son tres, y se arman en el lote de `sanatorio.js` con la misma madera y la misma sábana que las del piso. No agregan
+    llamadas de dibujo.
+  - Hay dos pacientes boca abajo. Si la linterna alumbra a uno 1,2 s, se descuelga y queda colgando de los pies, con la
+    cara a la altura de la tuya, y gira para seguirte.
+  - El otro paciente te sigue con la cabeza.
+  - Después de cada corte, uno se cambia de cama y el otro se cuelga o se acuesta.
+- **La sábana** (planta baja, pasillo, x −11): una figura bajo una sábana, en una silla.
+  - Con luz no se mueve.
+  - A oscuras avanza 1,2 m arrastrando la silla, hasta cuatro veces.
+  - Si la alumbras 3 s, gira la cabeza; cuando le quitas la luz, chirría.
+- **El sin cara** (piso 2, pasillo, x 6): le falta el brazo izquierdo y la cara es una placa lisa.
+  - Con la linterna se tapa la cara y se da vuelta.
+  - A oscuras te mira y da pasos.
+  - En los cortes desaparece y vuelve hasta 2,2 m más cerca, pero nunca a menos de 3,5 m.
+- **Ninguno bloquea el paso.** Si llegas a tocarlos (a 1,1 o 1,2 m), ya no están, y vuelven en el próximo corte.
+- **El de la tele** (planta baja, sala de espera): está de rodillas, con las manos en la pantalla.
+  - En un corte se levanta, golpea la tele («¡Vuelve! ¡Vuelve!», en subtítulo) y te mira.
+  - Hay una interacción nueva: «mirar al que mira la tele».
+- **El de la vitrina** (`televidentes.js`): está pegado al vidrio y tapa la ranura del casete.
+  - La pista ya estaba en el juego: «una radio vieja sintonizada en 94.3».
+  - Con 94.3 a menos de 14 m, las pantallas se llenan de nieve (`matCCTV`, uniform `corte`). Él entra en pánico y se va a
+    un televisor chico sobre un cajón, que también te muestra en vivo.
+  - Mientras siga pegado, el casete no entra. El objetivo y la tercera pista explican qué hacer (`juego.teleBloqueada`).
+
+**Qué se reutilizó:**
+- la malla del protagonista (`crearCuerpo3d`), para los pacientes, el sin cara y los dos televidentes;
+- las cuatro luces del sanatorio: no hay luces nuevas;
+- la madera y la sábana de las camas;
+- el filtro de cámara de vigilancia de la vitrina;
+- los sonidos `crujido`, `tecla`, `golpe`, `latido`, `golpes`, `arrastre`, `pasoEn`, `susurro` y `chirrido`;
+- la textura `t_puerta`, para el cajón.
+
+**Qué se añadió:**
+- dos módulos, `sanatorio-terror.js` y `televidentes.js`;
+- cajas sin textura: la sábana, el cajón y el televisor chico;
+- un parámetro de shader (`corte`).
+
+No se agregó ningún archivo de imagen, sonido ni modelo.
+
+**Costo** (toma `rend`, Chrome sin interfaz a 1280×720):
+
+| Lugar | Llamadas de dibujo | Triángulos |
+|---|---|---|
+| Sanatorio, planta baja | 67 → 71 | 46.717 → 47.043 |
+| Sanatorio, piso 1 (dormitorio) | 39 → 37 | 33.171 → 59.796 (los dos pacientes) |
+| Sanatorio, piso 2 (pasillo) | 99 → 102 | 60.227 → 73.607 (el sin cara) |
+| Vitrina | 243 → 239 | 109.096 → 126.067 (el hombre, también en la imagen en vivo) |
+
+- **Tiempo por cuadro:** en Chrome sin interfaz el dibujo lo hace el procesador, y el tiempo varía entre corridas (de 2 a
+  4 ms en el sanatorio y de 6 a 12 ms en la vitrina). La diferencia queda dentro de ese ruido.
+- **Peso del JS:** de 1.259 a 1.273 KB (14 KB más). Comprimido, de 373 a 378 KB.
+- **Para no pagar por lo que no se ve,** cada cuerpo del sanatorio se dibuja sólo en su piso.
+
+**Probado** en Chrome sin interfaz:
+- la toma `terror`:
+  - los cortes, con y sin linterna;
+  - la sábana que avanza;
+  - el de la tele;
+  - el paciente que se descuelga;
+  - el sin cara que se tapa y que vuelve más cerca tras el corte;
+  - el ciclo natural: cinco episodios en 3 min, ninguno durante la persecución;
+- la toma `techo`;
+- la toma `vitrina`: el bloqueo, 94.3, el pánico, el cajón, el casete y el reinicio;
+- el recorrido `cuaderno`, `r1`, `r2`, `r3` y `finales`. Se cambió `r3` para que sintonice 94.3 en la vitrina.
+
+**Para después:**
+- **Malla más liviana para los extras.** Los cuerpos usan la malla completa del protagonista, unos 13 mil triángulos cada
+  uno; una versión simplificada ahorraría la mitad.
+- **Mirar hacia arriba.** La cámara casi no sube (`pitchCam` −0,15), así que los pacientes del techo no se ven bien si
+  estás justo debajo. Si se quiere usar más el techo, se puede abrir ese límite sólo bajo techo.
+- **Voces.** Los gritos son subtítulos. Si se graban voces, «¡Vuelve!» y «¡Me estaba viendo!» son buenos candidatos.
+- **Huellas.** La sábana y el sin cara podrían dejar marcas en el piso que muestren por dónde pasaron.
+- **La noche siguiente.** En la vitrina, el hombre podría no estar: sólo la tele chica, encendida, sobre el cajón.
+- **La sombra sigue cazando frente a la vitrina.** En una prueba, quedarse quieto unos 20 s girando el dial de 31.7 a
+  94.3 y de vuelta dejó que la sombra alcanzara al jugador. Es la regla de siempre, pero si molesta, se puede pausar la
+  persecución mientras el hombre está en pánico.

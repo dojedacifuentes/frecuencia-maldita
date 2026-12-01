@@ -1,7 +1,11 @@
 # Ideas para las escenas · que no sea sólo caminar
 
 Claude Code, PC 1, 01-12-2026. Lo pidió el propietario: revisar las escenas nuevas, darles más historia, que no sea
-sólo ir a lugares, más pistas de qué sintonizar, y que la llave final sea una frecuencia. **Estado: propuesta.**
+sólo ir a lugares, más pistas de qué sintonizar, y que la llave final sea una frecuencia.
+
+**Estado (01-12-2026):** las cinco de «Qué haría primero» están hechas y publicadas (C, A1, A6, el metro y el columpio).
+Después se sumó la sección E (el sanatorio turbulento y los televidentes), también hecha. El resto sigue como propuesta.
+El detalle técnico, el costo y lo que falta están en `docs/HANDOFF.md`.
 
 ## Qué falla hoy
 Casi todas las paradas de la lista funcionan igual:
@@ -87,9 +91,22 @@ juego no se usa.
 - **La radio se gasta como la linterna:** pilas para la radio, y se apaga en el peor momento.
 - **Un mapa de señales en el cuaderno:** se dibuja a mano dónde se oye cada emisora, a medida que se escucha.
 
-## Qué haría primero (si el propietario aprueba)
-1. **C (31.8 y las siete hojas con rastreo en 77.3):** es lo que pidió, y le da sentido a los lugares sin función.
-2. **A1 (la tinta de 31.7) en el depto y los nichos.**
-3. **A6 (el teléfono pide oír la radio) en el puente.**
-4. **El metro sin que la radio baje sola.**
-5. **El columpio que hay que empujar.**
+## Qué haría primero (aprobado y hecho el 01-12-2026)
+1. ✓ **C (31.8 y las siete hojas con rastreo en 77.3):** es lo que pidió, y le da sentido a los lugares sin función.
+2. ✓ **A1 (la tinta de 31.7) en el depto y los nichos.**
+3. ✓ **A6 (el teléfono pide oír la radio) en el puente.**
+4. ✓ **El metro sin que la radio baje sola.**
+5. ✓ **El columpio que hay que empujar.**
+
+## E. El sanatorio turbulento y los televidentes (pedido aparte, hecho el 01-12-2026)
+La pesadilla de lo cotidiano: una institución que se apaga y cuerpos convertidos en rutina. Sin sustos de salto
+genéricos; todo se lee aunque esté oscuro.
+
+| Dónde | Qué pasa | Qué hace el jugador |
+|---|---|---|
+| Todo el sanatorio | Parpadeos, temblores y cortes de luz de 5–8 s, siempre avisados (chisporroteo y relé) | Enciende la linterna; espera a que vuelva la luz |
+| Piso 1, dormitorio | Tres camas pegadas al techo; dos pacientes boca abajo | Si alumbra a uno, se descuelga y queda colgando de los pies, a la altura de su cara |
+| Planta baja, pasillo | Una figura bajo una sábana, en una silla | Mientras la alumbra no se mueve; a oscuras se acerca |
+| Piso 2, pasillo | Uno sin cara y sin un brazo | Con la linterna se tapa y se da vuelta; a oscuras da pasos |
+| Planta baja, sala de espera | Uno de rodillas pegado a la tele | En los cortes se desespera y golpea la pantalla |
+| Ciudad, vitrina | Uno pegado al vidrio, tapando la ranura del casete | Sintoniza 94.3 (la radio vieja de la vitrina): las pantallas se apagan y él se va a otra tele |
