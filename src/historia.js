@@ -89,7 +89,8 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     },
     sombra: {
       cumple: () => mision.paso >= 2,
-      destino: () => m0.pos,
+      // la columna roja, delante del muro y corrida a un lado: así no tapa el número
+      destino: () => { const r = m0.fija.rotation.y; return { x: m0.pos.x + Math.sin(r) * 3 + Math.cos(r) * 2.8, z: m0.pos.z + Math.cos(r) * 3 - Math.sin(r) * 2.8 }; },
       delegar: (pj) => mision.fase === 'revela' || Math.hypot(pj.x - m0.pos.x, pj.z - m0.pos.z) < 11,
       donde: 'Tu sombra está en el muro frente a la plaza del baño. Llévale la radio en 71.3.',
       pistas: ['Mi sombra está en el muro frente a la plaza del baño.\nEl número de la lista es una frecuencia.', 'Hay que mover el dial hasta 71.3, cerca del muro. Con Z y X, o la rueda.'],
@@ -328,6 +329,12 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     return 'Llueve. El columpio está tibio.\nLa radio baja sola a 71.3: una voz de niño cuenta «uno… dos…» y nunca llega al tres.\nEntre la estática: «…frente al baño, donde se ve la plaza…».';
   });
 
+  // la boca del cerro espera a la lista (si no, se llega al sanatorio sin el número y no se entiende qué hacer)
+  enganchar(cosas('ciudad', 'subir al cerro (el sanatorio)'), (vieja) => {
+    if (!cuaderno.tiene || cuaderno.visible('cerro')) return vieja();
+    conciencia.pensar('Todavía no. La lista dice otra cosa primero.', { id: 'h:reja' });
+    return `La reja de la boca está amarrada con alambre. En el fierro, alguien rayó con una llave: «primero lo de la lista».\nTu cuaderno dice: «${cuaderno.actual()?.texto || '…'}».`;
+  });
   // ------------------------------------------------------------------ los lugares del recuerdo 2
   enganchar(cosas('cine', 'mirar la película'), (vieja) => {
     if (!toca('cine')) return vieja();

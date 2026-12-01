@@ -37,8 +37,11 @@ export function crearPapeles({ juego, audio }) {
   addEventListener('keydown', (e) => {
     if (!actual || e.repeat || performance.now() - desde < 300) return;   // la tecla que abrió el papel no lo cierra
     const d = { Digit1: 0, Digit2: 1, Digit3: 2 }[e.code];
+    const botones = [...capa.querySelectorAll('button')], j = botones.indexOf(document.activeElement);
+    if (['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); botones[(j - 1 + botones.length) % botones.length]?.focus(); return; }
+    if (['ArrowDown', 'KeyS', 'ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); botones[(j + 1) % botones.length]?.focus(); return; }
     if (d != null) elegir(d);
-    else if (e.code === 'Enter' || e.code === 'KeyE') { const f = document.activeElement?.closest?.('#papel button'); elegir(f ? +f.dataset.i : 0); }
+    else if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); const f = document.activeElement?.closest?.('#papel button'); elegir(f ? +f.dataset.i : 0); }
     else if (e.code === 'Escape' && actual.escape != null) elegir(actual.escape);
   });
 

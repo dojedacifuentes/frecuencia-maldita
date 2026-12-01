@@ -51,7 +51,7 @@ const ENFOCABLES = 'button, input, [data-enfocable]';
 export function crearMando({ entrada, plano, alConectar }) {
   const apretadas = new Set();   // teclas que el mando tiene «apretadas» ahora
   const antes = new Map();       // estado anterior de cada botón (para detectar pulsaciones, no repeticiones)
-  let conectado = false, tipo = 'xbox', repetirT = 0, actuador = null;
+  let conectado = false, tipo = 'xbox', repetirT = 0, actuador = null, menuAnterior = null;
 
   const tecla = (code, abajo) => {
     if (abajo === apretadas.has(code)) return;
@@ -105,6 +105,8 @@ export function crearMando({ entrada, plano, alConectar }) {
 
     const x = suave(m.axes[0] ?? 0), y = suave(m.axes[1] ?? 0);
     const menu = menuVisible();
+    // al aparecer un menú (la llamada, un papel), lo que ya estaba apretado no cuenta: hay que soltar y volver a apretar
+    if (menu !== menuAnterior) { menuAnterior = menu; if (menu) for (const i of [0, 1, 9]) antes.set(i, b(i)); }
     // en un menú (portada, pausa, final): la cruceta y la palanca recorren, A acepta, B o Y cierran la pausa
     if (menu) {
       for (const c of [...apretadas]) if (c.startsWith('Arrow') || c.startsWith('Shift')) tecla(c, false);

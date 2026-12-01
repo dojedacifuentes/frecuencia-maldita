@@ -51,12 +51,13 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
   // ---------------- la llamada: un panel con lo que dice y tres respuestas (navegable con el mando: .panel-final)
   const panel = document.createElement('div'); panel.id = 'llamada'; panel.className = 'panel-final'; panel.hidden = true;
   document.getElementById('marco')?.append(panel);
-  let enCurso = null;
+  let enCurso = null, abiertaEn = 0;
   function abrirLlamada(c) {
     const L = LLAMADAS[c.k], juego = leerJuego();
-    juego.enLlamada = true; enCurso = c; document.getElementById('objetivo')?.classList.add('oculto');
+    juego.enLlamada = true; enCurso = c; abiertaEn = performance.now(); document.getElementById('objetivo')?.classList.add('oculto');
     panel.innerHTML = `<p class="ll-quien">TELÉFONO · ${L.quien.toUpperCase()}</p><p class="ll-dice">${L.abre}</p>` +
-      L.opciones.map(([t], i) => `<button type="button" data-i="${i}">${i + 1}. ${t}</button>`).join('');
+      L.opciones.map(([t], i) => `<button type="button" data-i="${i}">${i + 1}. ${t}</button>`).join('')
+      + '<p class="ll-ayuda">1 · 2 · 3, o ↑ ↓ y Enter · mando: cruceta y A</p>';
     panel.hidden = false;
     setTimeout(() => panel.querySelector('button')?.focus(), 30);
   }
@@ -74,7 +75,15 @@ export function crearTelefonos({ escena, ciudad, siniestro, audio, hud, interacc
     alTerminar?.(c.k, 'contestada');
   }
   panel.addEventListener('click', (e) => { const i = e.target.dataset?.i; if (i != null) responder(+i); });
-  addEventListener('keydown', (e) => { if (enCurso && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) responder(+e.code.slice(-1) - 1); });
+  addEventListener('keydown', (e) => {
+    if (!enCurso || e.repeat) return;
+    if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) { responder(+e.code.slice(-1) - 1); return; }
+    const botones = [...panel.querySelectorAll('button')], i = botones.indexOf(document.activeElement);
+    if (['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); botones[(i - 1 + botones.length) % botones.length]?.focus(); }
+    if (['ArrowDown', 'KeyS', 'ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); botones[(i + 1) % botones.length]?.focus(); }
+    // Enter / E / Espacio: la marcada. La tecla con que se contestó no cuenta (300 ms)
+    if (['Enter', 'KeyE', 'Space'].includes(e.code)) { e.preventDefault(); if (performance.now() - abiertaEn > 300) responder(i >= 0 ? i : 0); }
+  });
 
   const cabinas = LUGARES.map(([x, z], k) => {
     const g = new THREE.Group();
