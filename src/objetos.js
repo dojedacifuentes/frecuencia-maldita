@@ -119,5 +119,7 @@ export function crearPuerta(escena, ciudad) {
     }
   }
   function abrir() { estado.abierta = true; candado.visible = false; }
-  return { pos, estado, actualizar, abrir };
+  // otra noche (después de un final): la foto vuelve detrás del candado, salvo que se la hayas dejado al que viene
+  function cerrar() { Object.assign(estado, { abierta: false, apertura: 0, fotoDada: false, sola: false }); bisagra.rotation.y = 0; candado.visible = true; }
+  return { pos, estado, actualizar, abrir, cerrar };
 }

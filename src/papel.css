@@ -118,6 +118,9 @@ body.leyendo #objetivo, body.leyendo #emisora, body.leyendo #aviso-cuaderno, bod
 .cu-lista li.mojada { color: rgba(42, 37, 32, .5); }
 .cu-lista li.mojada .cu-txt { filter: blur(1.6px); text-shadow: 0 0 6px rgba(40, 60, 100, .45); }
 .cu-nota, .cu-re { font-size: .92em; transform: rotate(-1deg); display: inline-block; }
+.cu-propia { color: var(--grafito); font-size: .92em; display: inline-block; transform: rotate(-1.5deg); }
+.cu-lista li.maquina .cu-txt { font-family: var(--a-maquina); font-size: .88em; letter-spacing: .03em; color: #22201c; }
+.cu-lista li.maquina.mojada .cu-txt { color: rgba(34, 32, 28, .5); }
 /* las frecuencias */
 .cu-frec { display: grid; grid-template-columns: 3.6em 1fr; column-gap: 8px; margin: 0 0 4px; line-height: 1.25; }
 .cu-frec .num { grid-row: span 2; align-self: start; font-size: 1.35em; font-weight: 700; padding: 0 .1em; justify-self: start; }
@@ -214,3 +217,4 @@ body.leyendo #objetivo, body.leyendo #emisora, body.leyendo #aviso-cuaderno, bod
 .ficha.mini .circulo-grande { top: 64px; right: 70px; font-size: 1.8em; padding: 2px 10px; }
 .ficha.mini .nota-roja { right: 12px; bottom: 12px; font-size: 1.15em; }
 .ficha.mini .sello { right: 10px; font-size: 1em; }
+.cu-pagina.oreja .margen-arriba { top: 46px; }

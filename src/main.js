@@ -332,7 +332,7 @@ const juego = {
   captura: 0, pasos: 0, afuera: false, latidoT: 0, porton: false, final: 0, transicion: 0, destino: null, bipT: 0,
 };
 
-const director = crearDirector({escena, ciudad, camara, audio, hud, leerJuego: () => juego, leerJugador: () => jugador.estado, luces, lluvia, post, interaccion, volverAlBano: () => {
+const director = crearDirector({alPrueba: (id) => historia?.evento('prueba', id), escena, ciudad, camara, audio, hud, leerJuego: () => juego, leerJugador: () => jugador.estado, luces, lluvia, post, interaccion, volverAlBano: () => {
   const b = ciudad.sitios.bano;
   jugador.estado.pos.copy(b.inicio);
   jugador.estado.rumbo = 0; jugador.estado.yawCam = 0;
@@ -569,7 +569,7 @@ function despertar() {
   cerro.reiniciar(); sanatorio.reiniciar(); barrio.reiniciar(); sustos.limpiar();
   juego.r9Hecho = false; juego.eleccion = null; juego.ultimaHoja = null; r9.reiniciar();
   juego.tiempoAfuera = 0; juego.afuera = false; juego.modo317 = false; juego.dial = 101.7; juego.halladas = 0; juego.porton = false; juego.portonEspera = 0; juego.pistaPorton = 0; juego.avisoApagada = false; juego.radioApagada = false;
-  if (juego.motivo === 'final') juego.portonAutorizado = false;
+  if (juego.motivo === 'final') { juego.portonAutorizado = false; juego.fotoEntregada = false; }
   ciudad.sitios.porton.position.y = 3;
   for (const f of siniestro.frecuencias) f.hallada = false;
   siniestro.reiniciar(juego.vueltas);
@@ -908,9 +908,11 @@ const papeles = crearPapeles({ juego, audio });   // la nota, la ficha y la últ
 var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles, papeles });
 telefonos.conectar({ alTerminar: (k, como) => historia.evento('telefono', { k, como }) });
 mision.conectar({ permite: (q) => historia.permite(q) });
+conciencia.conectar({ historia });   // los capítulos siguen la lista
 // R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
 const r9 = crearR9({ escena, ciudad, sangre, escenas });
-r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien, ultimaHoja: () => historia.pedirUltimaHoja() });
+r9.registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien, ultimaHoja: () => historia.pedirUltimaHoja(),
+  tieneFoto: () => !!inventario.lleva.foto, entregarFoto: () => historia.entregarFoto(), fotoEntregada: () => !!juego.fotoEntregada });
 
 // ajustes de la pausa (volúmenes, sacudidas, distorsión, sustos, sangre, cuerpo) y registro de partida para las pruebas
 const registro = crearRegistro(juego);

@@ -12,7 +12,7 @@
 // Este módulo no toca el DOM: devuelve HTML (los tests lo importan en Node).
 
 // la lista, en orden. otra: letra de otra mano · hecha: ya tachada al despertar · opcional: no cierra el paso ·
-// pag: empieza otra página
+// pag: empieza otra página · maquina: escrita a máquina (el protocolo)
 export const LINEAS = [
   { id: 'despertar', texto: 'despertar', otra: true, hecha: true },
   { id: 'pan', texto: 'pan', otra: true, hecha: true },
@@ -38,6 +38,10 @@ export const LINEAS = [
   { id: 'mostrar', texto: 'Mostrarle la foto a alguien que me conozca' },
   { id: 'confesarme', texto: 'Confesarme' },
   { id: 'porton', texto: 'Fábrica. Portón norte. Canal 13.9' },
+  // en la fábrica: las últimas líneas no están escritas a mano, sino a máquina (el protocolo). Se pueden desobedecer.
+  { id: 'bailar', texto: 'Bailar con el que tiene tu cara.', maquina: true, opcional: true },
+  { id: 'entregar', texto: 'Entregar la fotografía en la bandeja. Es un molde.', maquina: true, opcional: true },
+  { id: 'si', texto: 'Contestar que sí.', maquina: true, opcional: true },
 ];
 
 // las hojas arrancadas (en la basura, en este orden). Las escribió 0316 con la misma letra.
@@ -144,13 +148,13 @@ export function notaHtml(i) {
     + `<p class="nota-texto">${encerrar(esc(HOJAS[i])).replace(/\n/g, '<br>')}</p><span class="firma">— 0316</span>${cafe('n' + i)}</div></div>`;
 }
 // la última hoja, en el núcleo de R9 (las casillas para responder las pone papeles.js debajo)
-export function ultimaHojaHtml({ todas = false } = {}) {
+export function ultimaHojaHtml({ falta = '' } = {}) {
   return `<div class="hoja-final">${ESTRELLA}<span class="margen-arriba">94.3<br>94.3<br>94.3</span>`
     + `<h3>LA ÚLTIMA HOJA ${SUBRAYA}</h3>`
     + '<p>Abrí el cuaderno al final otra vez.<br>Está en blanco. El lápiz casi no tiene punta. <span class="borrado corto"></span></p>'
     + '<span class="margen-nota otra">¿es otro<br>yo?<br>↘</span><span class="exclama otra">!!!</span>'
     + '<div class="recuadro">Contesta cuando llame. Pon la <span class="circulo">94.3</span>.<br>No le digas lo que recuerdas.</div>'
-    + (todas ? '' : '<p class="otra falta">Faltan hojas. Alguien arrancó el final de este cuaderno.</p>')
+    + (falta ? `<p class="otra falta">${esc(falta)}</p>` : '')
     + `<span class="borrado largo"></span>${SIGILO}${cafe('ultima')}<i class="huella"></i></div>`;
 }
 
@@ -158,7 +162,7 @@ export function ultimaHojaHtml({ todas = false } = {}) {
 export function crearCuaderno() {
   const inicial = () => LINEAS.filter((l) => l.hecha).map((l) => l.id);
   const tachadas = new Set(inicial());
-  const notas = new Map(), reescritas = new Map(), frec = new Map(), hojas = new Set();
+  const notas = new Map(), reescritas = new Map(), propias = new Map(), frec = new Map(), hojas = new Set();
   const e = { tiene: false, iniciales: false, ficha: null };
   const linea = (id) => LINEAS.find((l) => l.id === id);
 
@@ -189,12 +193,14 @@ export function crearCuaderno() {
   function reiniciar(motivo) {
     if (motivo !== 'final') return;
     tachadas.clear(); inicial().forEach((id) => tachadas.add(id));
-    notas.clear(); reescritas.clear(); frec.clear(); e.iniciales = false; e.ficha = null;
+    notas.clear(); reescritas.clear(); propias.clear(); frec.clear(); e.iniciales = false; e.ficha = null;
   }
 
   // las páginas, de a una: se pasan hacia el lado (historia.js, pagina). Cada una cabe sin desplazarse.
   function paginas({ conocidas = [], inconsistencias = [], perdidas = [], halladas = 0, legado = false, ultima = null, vueltas = 1 } = {}) {
     const v = visibles(), ahora = actual(), out = [];
+    // la página que se abre con J: la de lo que toca; con la lista terminada, la de las líneas a máquina
+    const foco = ahora || LINEAS.find((l) => l.maquina && v.has(l.id) && !tachadas.has(l.id));
     const pagina = (id, titulo, cuerpo, extra = {}) => out.push({ id, titulo, html: cuerpo, ...extra });
     pagina('tapa', 'tapa', `<div class="cu-tapa">${ESTRELLA}<p class="cu-de">Este cuaderno es de:</p>`
       + `<p class="cu-nombre"><span class="borrado"></span>${e.iniciales ? ' <span class="iniciales">R. M.</span>' : ''}</p>`
@@ -207,12 +213,13 @@ export function crearCuaderno() {
     for (const l of LINEAS) { if (l.pag && tramos.at(-1).length) tramos.push([]); tramos.at(-1).push(l); }
     tramos.forEach((tramo, k) => {
       const filas = tramo.map((l) => {
-        if (!v.has(l.id)) return `<li class="mojada"><span class="casilla"></span><span class="cu-txt">${esc(tapar(l.texto, l.id))}</span></li>`;
+        if (!v.has(l.id)) return `<li class="mojada${l.maquina ? ' maquina' : ''}"><span class="casilla"></span><span class="cu-txt">${esc(tapar(l.texto, l.id))}</span></li>`;
         const hecha = tachadas.has(l.id);
-        const cls = [hecha ? 'tachada' : l === ahora ? 'ahora' : '', l.otra ? 'otra' : ''].filter(Boolean).join(' ');
-        const re = reescritas.get(l.id), no = notas.get(l.id);
+        const cls = [hecha ? 'tachada' : l === ahora ? 'ahora' : '', l.otra ? 'otra' : '', l.maquina ? 'maquina' : ''].filter(Boolean).join(' ');
+        const re = reescritas.get(l.id), no = notas.get(l.id), pr = propias.get(l.id);
         return `<li class="${cls}">${l === ahora ? '<span class="flecha-roja">→</span>' : ''}<span class="casilla${hecha ? ' marcada' : ''}"></span>`
-          + `<span class="cu-txt">${esc(l.texto)}</span>` + (re ? ` <span class="otra cu-re">${esc(re)}</span>` : '') + (no ? ` <span class="otra cu-nota">— ${esc(no)}</span>` : '') + '</li>';
+          + `<span class="cu-txt">${esc(l.texto)}</span>` + (re ? ` <span class="otra cu-re">${esc(re)}</span>` : '') + (no ? ` <span class="otra cu-nota">— ${esc(no)}</span>` : '')
+          + (pr ? ` <span class="cu-propia">— ${esc(pr)}</span>` : '') + '</li>';
       }).join('');
       const conOtra = tramo.some((l) => notas.has(l.id) || reescritas.has(l.id));
       pagina('hoy' + k, k ? 'hoy (sigue)' : 'hoy',
@@ -220,7 +227,7 @@ export function crearCuaderno() {
         + '<span class="margen-arriba lapiz">3:17<br>3:17<br>3:17</span>'
         + (k === 1 && conOtra ? '<span class="margen-nota otra">¿es otro<br>yo?<br>↓</span>' : '')
         + `<ul class="cu-lista">${filas}</ul>${k === 0 ? ESTRELLA : ''}`,
-        { ahora: !!ahora && tramo.includes(ahora), oreja: k === 2 ? 6 : 0 });
+        { ahora: !!foco && tramo.includes(foco), oreja: k === 2 ? 6 : 0 });
     });
     const fs = [...new Set([...conocidas.map((f) => +(+f).toFixed(1)), ...frec.keys()])].sort((a, b) => a - b);
     const frecs = fs.length ? fs.map((f) => {
@@ -261,8 +268,10 @@ export function crearCuaderno() {
     get tiene() { return e.tiene; }, dar() { const nuevo = !e.tiene; e.tiene = true; return nuevo; },
     set iniciales(v) { e.iniciales = !!v; }, get iniciales() { return e.iniciales; },
     guardarFicha(vueltas) { e.ficha = vueltas; }, get ficha() { return e.ficha; },
+    // una nota suya (lápiz) junto a una línea, sin tacharla: lo que hizo en vez de obedecer
+    anotar(id, texto) { if (linea(id)) propias.set(id, texto); },
     visibles, visible: (id) => visibles().has(id), hecho: (id) => tachadas.has(id), actual, tachar, frecuencia, hoja,
     get hojas() { return hojas.size; }, reiniciar, html, paginas, linea,
-    depurar: { tachadas, notas, reescritas, frec, hojas },
+    depurar: { tachadas, notas, reescritas, propias, frec, hojas },
   };
 }

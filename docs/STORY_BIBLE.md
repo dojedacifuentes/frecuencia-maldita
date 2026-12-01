@@ -52,19 +52,39 @@ lista de lo que tiene que hacer «hoy». Cambia el canon en tres puntos:
    - callar y escribirle al que viene → RECONOCIMIENTO;
    - callar y dejar la última hoja en blanco → RECONSTRUCCIÓN;
    - callar y arrancar la lista → RECHAZO DEL PROTOCOLO. Esta opción sólo aparece con las siete hojas sueltas de la
-     basura, que escribió 0316.
+     basura, que escribió 0316, **y con la foto en el bolsillo**: las dos cosas que no fabricaron ellos.
+6. **La foto en R9** (desde el 01-12). En la línea de producción hay una bandeja que dice MOLDES. Las dos voces tiran
+   de la foto:
+   - 13.9 dice «Toda fotografía es un molde. Entréguela»;
+   - 94.3 dice «No es un molde. Es una prueba. No la entregues».
 
-## 4. Capítulos (lo que ve el jugador)
+   Si el jugador la entrega, la cinta vuelve a andar y una cara se termina de hacer: la de la foto, más joven. Con la
+   foto entregada, ya no se puede arrancar la lista. Si la guarda, al final puede dejársela al que viene entre las
+   hojas, y la noche siguiente empieza con ella. Si no, la foto vuelve detrás del candado.
+7. **Las últimas líneas de la lista están escritas a máquina:** son el protocolo. Aparecen al abrirse el portón:
+   - «Bailar con el que tiene tu cara»;
+   - «Entregar la fotografía en la bandeja. Es un molde»;
+   - «Contestar que sí».
 
-| # | Título | Cuándo empieza (estado del juego) | Pregunta |
+   Se pueden desobedecer. Lo que hace en cambio queda anotado a lápiz, por ejemplo «— me callé» o «— no se la di».
+8. **La mujer llama primero** desde la cabina de la plaza del baño, apenas sale con la radio. Habla del niño («sale del
+   Kumon a las tres y cuarto. Anda tú, que a mí ya no me lo entregan»), de 94.3 y del pan: el «~~pan~~» tachado de la
+   lista. Si no contesta, nada lo castiga: la mujer vuelve a llamar una vez.
+9. **Las pruebas del director de terror** (la puerta que no estaba, el cadáver, el registro, la cámara, el muro que
+   respira, el eco) ya no deciden el final. Quedan anotadas en «lo que no cuadra».
+
+## 4. Capítulos (lo que ve el jugador) · desde el 01-12-2026 siguen la lista del cuaderno
+
+| # | Título | Cuándo empieza | Pregunta |
 |---|---|---|---|
-| 0 | El hombre desaparecido | Al despertar | ¿Qué me ocurrió? |
-| 1 | Tu sombra | Al ver la sombra en el muro (`mision.fase === 'sombra'`) | ¿Por qué mi sombra sabe algo que yo no recuerdo? |
-| 2 | Una ciudad que te recuerda | Tras el recuerdo 1 (`mision.paso === 2`, en la ciudad) | ¿Quién era yo antes de despertar? |
-| 3 | Pieza 12 | Al llegar al cerro o al sanatorio con `paso === 2` | ¿Cuál de nosotros es el verdadero? |
-| 4 | La ciudad era una mancha | `paso === 3` | ¿Estoy dentro de la ciudad o la ciudad está dentro de mí? |
-| 5 | Protocolo de nacimiento | Portón R9 abierto, fiesta o pasillos | ¿Para qué me fabricaron? |
-| 6 | 03:18 | El final | ¿Puedo dejar de repetir lo que hicieron los anteriores? |
+| 0 | El hombre desaparecido | Al despertar (el baño, la radio, el Kumon) | ¿Qué me ocurrió? |
+| 1 | Una casa con la mesa puesta | Al tachar el Kumon: la casa, la feria, los columpios y la sombra | ¿Quién era yo antes de despertar? |
+| 2 | Una ciudad que te recuerda | Tras la sombra: el teléfono, el metro y el cine | ¿Qué me hicieron? ¿O lo pedí yo? |
+| 3 | Pieza 12 | En el cerro o el sanatorio | ¿Cuál de nosotros es el verdadero? |
+| 4 | La ciudad era una mancha | Tras la pieza 12: la radio, los nichos, el casete y el baño | ¿Estoy dentro de la ciudad o la ciudad está dentro de mí? |
+| 5 | Lo único que no fabricaron | Tras el baño: la foto, la vieja y la capilla | ¿Qué hago con lo que sé? |
+| 6 | Protocolo de nacimiento | Portón abierto, fiesta, R9 y pasillos | ¿Para qué me fabricaron? |
+| 7 | 03:18 | El final | ¿Puedo dejar de repetir lo que hicieron los anteriores? |
 
 ## 5. La conciencia (etapas del monólogo interior)
 Va de la mano de los capítulos:

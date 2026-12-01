@@ -11,12 +11,14 @@ import { cine } from './cine.js';
 import { SO } from './sanatorio.js';
 import { CO } from './cerro.js';
 
+// los capítulos siguen la lista del cuaderno (01-12-2026): la casa, lo que le hicieron, lo que es, la foto, la fábrica
 export const CAPITULOS = [
   ['El hombre desaparecido', '¿Qué me ocurrió?'],
-  ['Tu sombra', '¿Por qué mi sombra sabe algo que yo no recuerdo?'],
-  ['Una ciudad que te recuerda', '¿Quién era yo antes de despertar?'],
+  ['Una casa con la mesa puesta', '¿Quién era yo antes de despertar?'],
+  ['Una ciudad que te recuerda', '¿Qué me hicieron? ¿O lo pedí yo?'],
   ['Pieza 12', '¿Cuál de nosotros es el verdadero?'],
   ['La ciudad era una mancha', '¿Estoy dentro de la ciudad, o la ciudad está dentro de mí?'],
+  ['Lo único que no fabricaron', '¿Qué hago con lo que sé?'],
   ['Protocolo de nacimiento', '¿Para qué me fabricaron?'],
   ['03:18', '¿Puedo dejar de repetir lo que hicieron los anteriores?'],
 ];
@@ -57,11 +59,14 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
   juego.muertes = juego.muertes ?? 0;
 
   // --------------------------------------------------- capítulos
+  let historia = null;   // conectar(): el cuaderno dice cuándo empieza la casa
   function capitulo() {
-    if (juego.estado === 'final' || juego.estado === 'epilogo') return 6;
-    if (juego.porton || juego.zona === 'fiesta' || juego.zona === 'pasillos' || juego.zona === 'r9') return 5;
-    if (mision.paso >= 3) return 4;
+    if (juego.estado === 'final' || juego.estado === 'epilogo') return 7;
+    if (juego.porton || juego.zona === 'fiesta' || juego.zona === 'pasillos' || juego.zona === 'r9') return 6;
+    if (mision.paso >= 4) return 5;   // después del baño: la foto, la vieja, la capilla
+    if (mision.paso === 3) return 4;
     if (mision.paso === 2) return juego.zona === 'cerro' || juego.zona === 'sanatorio' ? 3 : 2;
+    if (historia) return historia.cuaderno.hecho('kumon') ? 1 : 0;   // después del Kumon: la casa
     return mision.fase === 'sombra' || mision.fase === 'revela' ? 1 : 0;
   }
   // etapa de la conciencia: va con el capítulo, pero la desconfianza puede llegar antes (radio que anticipa, la ficha)
@@ -251,5 +256,5 @@ export function crearConciencia({ ciudad, jugador, juego, mision, audio, hud, vo
     antes.paso = mision.paso; antes.fase = mision.fase;
   }
 
-  return { actualizar, despertar, capitulo, pensar, get ultimo() { return ultimo; }, historial, get estadoCuerpo() { return estadoCuerpo; }, depurar: { vistos, cola } };
+  return { conectar: (o) => { historia = o.historia ?? historia; }, actualizar, despertar, capitulo, pensar, get ultimo() { return ultimo; }, historial, get estadoCuerpo() { return estadoCuerpo; }, depurar: { vistos, cola } };
 }

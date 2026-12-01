@@ -8,7 +8,9 @@ import { cine } from './cine.js';
 //   3 Archivo de iteraciones monitores: tu foto de esta noche y lo que hiciste en Llolleo, hecho por «otro».
 //   4 Sala de nacimiento    cinco baños iguales con cinco cuerpos, cada uno más deteriorado. El 0317, vacío.
 //   5 Núcleo                «¿Confirma la continuidad del sujeto 0317?»: contestar «sí» (Reconstrucción) o callar
-//                           (el final lo deciden las pruebas, como siempre).
+//                           (después de callar, el final lo decide la última hoja del cuaderno: historia.js).
+// En la línea de producción hay una bandeja de MOLDES (01-12-2026): 13.9 pide la foto, 94.3 pide guardarla. Entregarla
+// termina una cara en la cinta; guardarla es la prueba que permite arrancar la lista al final.
 // Zona aparte en RO = (300, 0, -300). Todo quieto va en un lote; sólo se mueven la cinta y las pantallas.
 import * as THREE from 'three';
 import { crearLote } from './lote.js';
@@ -152,10 +154,11 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   // la pantalla de la consola: el núcleo «lee» el cuerpo del sujeto (estado 0–5) y espera la respuesta
   const lienzoNucleo = document.createElement('canvas'); lienzoNucleo.width = 208; lienzoNucleo.height = 40;
   const texNucleo = new THREE.CanvasTexture(lienzoNucleo); texNucleo.magFilter = THREE.NearestFilter; texNucleo.minFilter = THREE.NearestFilter; texNucleo.colorSpace = THREE.SRGBColorSpace;
+  let leerMolde = () => false;   // registrar(): ¿la foto quedó en la bandeja?
   function pintarNucleo(cuerpo = 0, respuesta = 'PENDIENTE') {
     const c = lienzoNucleo.getContext('2d'); c.fillStyle = '#2a120e'; c.fillRect(0, 0, 208, 40);
     c.fillStyle = '#ffc28c'; c.font = 'bold 9px monospace';
-    c.fillText('SUJETO 0317', 6, 12);
+    c.fillText('SUJETO 0317 · MOLDE ' + (leerMolde() ? 'RECIBIDO' : 'PENDIENTE'), 6, 12);
     c.fillText('DETERIORO ' + '#'.repeat(cuerpo) + '.'.repeat(5 - cuerpo) + (cuerpo >= 4 ? '  NO INVALIDA' : '  APTO'), 6, 24);
     c.fillStyle = respuesta === 'PENDIENTE' ? '#d66b4f' : '#ffc28c'; c.fillText('CONTINUIDAD: ' + respuesta, 6, 36);
     texNucleo.needsUpdate = true;
@@ -165,6 +168,12 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
 
   // luces: pocas, cálidas y rojas
   for (const [x, z, c, i] of [[0, -4, 0xa95642, 6], [0, -22, 0x5e96a1, 4.5], [0, -38, 0x7e9c55, 4], [-4, -56, 0xcbcdb7, 4.5], [4, -56, 0xa0b3ac, 4.5], [0, -72, 0xd66b4f, 7]]) { const l = new THREE.PointLight(c, i * 2.9, 24, 1.1); l.position.set(RO.x + x, 4.2, RO.z + z); grupo.add(l); }
+  // la bandeja de los moldes (línea de producción, a la izquierda de la cinta)
+  caja(M.metal, 1.1, 0.95, 0.7, -3.3, 0.475, -4.2, { color: 0x3a3632 }); caja(M.metal, 1.0, 0.08, 0.62, -3.3, 0.99, -4.2, { color: 0x7a746a });
+  choque(-3.9, -2.7, -4.6, -3.8);
+  { const letrero = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.22), new THREE.MeshBasicMaterial({ map: lienzo(96, 26, (g, w, h) => {
+      g.fillStyle = '#c9bfa0'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a0402'; g.font = 'bold 16px monospace'; g.textAlign = 'center'; g.fillText('MOLDES', w / 2, 19); }) }));
+    letrero.position.set(RO.x - 3.3, 0.72, RO.z - 3.84); grupo.add(letrero); }
   lote.construir(grupo);
 
   // ---------------------------------------------------------------- vivo
@@ -181,7 +190,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     // en el núcleo, apagar la radio (C / LB+RB) es la respuesta: callar
     if (est.salas.has(4) && !est.decision && ctx.radioApagada) { est.silencioT = (est.silencioT || 0) + dt; if (est.silencioT > 1.5) est.callar?.(); } else est.silencioT = 0;
     if (sala >= 0 && !est.salas.has(sala)) { est.salas.add(sala); if (sala === 3) nacimiento();
-      if (sala === 0 && ctx.foto) { est.cintaQuieta = true; audioR9?.golpe?.(0.5); ctx.conciencia?.pensar('La cinta se detuvo cuando entré.\nLlevo la foto. La estaban esperando.', { id: 'r9:foto', ya: true }); }
+      if (sala === 0 && ctx.foto) { est.cintaQuieta = true; audioR9?.golpe?.(0.5); ctx.conciencia?.pensar('La cinta se detuvo cuando entré.\nLlevo la foto. Hay una bandeja que dice MOLDES. La estaban esperando.', { id: 'r9:foto', ya: true }); }
       if (sala === 4) pintarNucleo(Math.min(5, ctx.conciencia?.estadoCuerpo ?? 0)); ctx.conciencia?.pensar(PENSAMIENTOS[sala], { id: 'r9:' + sala, ya: true }); if (sala === 4) { ctx.hud?.limpiar(); ctx.hud?.decir('La radio de la consola, en 13.9:\n«¿Confirma la continuidad del sujeto 0317?»', 6); ctx.hud?.decir('«Le recordamos: su identidad llega hasta donde llega su memoria. Hemos extendido la suya hasta esta noche.\nPuede responder transmitiendo en este canal. O puede no responder. Ambas respuestas quedan registradas».', 8); ctx.voces?.decir('nucleo:pregunta', { forzar: true }); } }
     return { peligro: 0 };
   }
@@ -194,12 +203,22 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
   ];
 
   function abrir() { est.abierta = true; puertaFondo.visible = false; const i = col.indexOf(choquePuerta); if (i >= 0) col.splice(i, 1); }
-  function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien, ultimaHoja }) {
+  function registrar(interaccion, { irA, juego, hud, audio, conciencia, alguien, ultimaHoja, tieneFoto, entregarFoto, fotoEntregada }) {
+    if (fotoEntregada) leerMolde = fotoEntregada;
     audioR9 = audio; const ctx_conciencia = conciencia;
     est.listo = () => est.decision === 'si' || !ultimaHoja || !!juego.ultimaHoja;   // después de callar, primero la última hoja
     const en = (c) => interaccion.agregar({ zona: Z, radio: 2.4, ...c });
     en({ pos: A(0, -2), etiqueta: 'mirar la cinta', accion: () => 'Bajo las sábanas hay hombres sin terminar.\nUno tiene la boca. Otro, las manos. Ninguno los ojos.' });
     en({ pos: A(3.2, -2), etiqueta: 'mirar los abrigos', accion: () => `Abrigos verdes, cada uno con un número: 0301, 0302…\nEl último que cuelga dice 03${String(17 + (juego.vueltas || 0)).padStart(2, '0')}.` });
+    // la bandeja: entregar la foto (lo que pide la lista a máquina y 13.9) o guardarla (lo que pide 94.3)
+    en({ pos: A(-3.3, -3.3), etiqueta: () => (tieneFoto?.() && !leerMolde() ? 'entregar la foto en la bandeja' : 'mirar la bandeja'), accion: () => {
+      if (tieneFoto?.() && !leerMolde() && entregarFoto?.()) {
+        est.cintaQuieta = false; pintarNucleo(); audio.golpe?.(0.4);
+        return 'La dejas en la bandeja. No hace ruido. La cinta vuelve a andar.\nBajo la sábana del primero que pasa, una cara se termina de hacer: la de la foto. Más joven que tú.\nEn 13.9, una voz amable: «Molde recibido. Gracias, sujeto».';
+      }
+      return leerMolde() ? 'Tu foto, encima de muchas otras. Todas del mismo hombre.\nNinguna es igual.'
+        : 'Una bandeja de metal. La etiqueta dice MOLDES.\nAdentro hay fotos de un mismo hombre, ninguna igual. Falta una.';
+    } });
     en({ pos: A(2.6, -21), etiqueta: 'mirar la maqueta', accion: () => 'Es la ciudad. El casco, el canal, la plaza del ojo.\nEn el baño hay una figurita con abrigo verde. Parpadea.\nLa maqueta del sanatorio era una copia de esta. O al revés.' });
     en({ pos: A(0, -38), etiqueta: 'mirar los monitores', accion: () => {
       const h = alguien?.depurar.halladas || new Map();

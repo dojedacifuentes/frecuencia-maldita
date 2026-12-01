@@ -6,7 +6,8 @@ test('la lista: ids únicos, lo hecho al despertar viene tachado y la última l�
   assert.equal(new Set(LINEAS.map((l) => l.id)).size, LINEAS.length);
   const c = crearCuaderno();
   for (const l of LINEAS.filter((x) => x.hecha)) assert.ok(c.hecho(l.id));
-  assert.equal(LINEAS.at(-1).id, 'porton');
+  assert.equal(LINEAS.filter((l) => !l.opcional).at(-1).id, 'porton', 'lo último obligatorio es el portón');
+  assert.ok(LINEAS.filter((l) => l.maquina).every((l) => l.opcional), 'lo escrito a máquina se puede desobedecer');
   assert.equal(HOJAS.length, 7);
 });
 
