@@ -5,7 +5,10 @@
 //   · FRECUENCIAS: cada número con sus tres preguntas: de dónde salió, dónde se oye y qué dice.
 //   · LO QUE NO CUADRA: las inconsistencias (alguien.js).
 //   · HOJAS SUELTAS: siete hojas arrancadas que aparecen en la basura. Las escribió el anterior, 0316.
-// Qué se tacha y cuándo lo decide historia.js. Este módulo no toca el DOM: los tests lo importan en Node.
+// Se lee de a una página, que se pasa hacia el lado (pedido del propietario, 01-12-2026: «no debe deslizarse hacia
+// abajo, sino pasar de página hacia el lado»): tapa, HOY (en dos), frecuencias, lo que no cuadra, hojas sueltas (de a
+// tres) y la última hoja. Qué se tacha y cuándo lo decide historia.js. Este módulo no toca el DOM: los tests lo
+// importan en Node.
 
 // la lista, en orden. otra: letra de otra mano · hecha: ya tachada al despertar · opcional: no cierra el paso
 export const LINEAS = [
@@ -19,7 +22,7 @@ export const LINEAS = [
   { id: 'columpios', texto: 'Llevarlo a los columpios si no llueve' },
   { id: 'sombra', texto: '71.3 · frente al baño. No mirarla mucho', otra: true },
   // recuerdo 2 · ¿qué me hicieron? (el centro y el norte)
-  { id: 'telefono', texto: 'Contestar el teléfono del puente. Es para mí' },
+  { id: 'telefono', texto: 'Contestar el teléfono del puente. Es para mí', pag: true },
   { id: 'metro', texto: 'Bajar al metro. NO subir al tren' },
   { id: 'cine', texto: 'NO ir al cine' },
   { id: 'cerro', texto: 'Control en el sanatorio. Pieza 12. No faltar' },
@@ -96,39 +99,60 @@ export function crearCuaderno() {
     notas.clear(); reescritas.clear(); frec.clear(); e.iniciales = false;
   }
 
-  function html({ conocidas = [], inconsistencias = [], perdidas = [], halladas = 0, legado = false } = {}) {
-    const v = visibles(), ahora = actual();
-    const lista = LINEAS.map((l) => {
-      if (!v.has(l.id)) return `<li class="mojada">${esc(tapar(l.texto, l.id))}</li>`;
-      const cls = [tachadas.has(l.id) ? 'tachada' : l === ahora ? 'ahora' : '', l.otra ? 'otra' : ''].filter(Boolean).join(' ');
-      const re = reescritas.get(l.id), no = notas.get(l.id);
-      return `<li class="${cls}"><span class="cu-txt">${esc(l.texto)}</span>`
-        + (re ? ` <span class="otra cu-re">${esc(re)}</span>` : '') + (no ? ` <span class="otra cu-nota">— ${esc(no)}</span>` : '') + '</li>';
-    }).join('');
+  // las páginas del cuaderno, de a una: se pasan hacia el lado (historia.js, pagina). Cada una cabe sin desplazarse:
+  // la lista se parte donde una línea dice pag (el recuerdo 2) y las hojas sueltas van de a tres.
+  function paginas({ conocidas = [], inconsistencias = [], perdidas = [], halladas = 0, legado = false } = {}) {
+    const v = visibles(), ahora = actual(), out = [];
+    const pagina = (id, titulo, cuerpo, extra = {}) => out.push({ id, titulo, html: cuerpo, ...extra });
+    pagina('tapa', 'tapa', `<div class="cu-tapa"><p>Este cuaderno es de:</p><p class="cu-nombre"><span class="cu-borrado">▒▒▒▒▒▒▒▒</span>${e.iniciales ? ' <span class="cu-iniciales">R. M.</span>' : ''}</p>`
+      + `<p>Si lo encuentra, devolver a: <span class="cu-borrado">▒▒▒▒</span> 317</p>${legado ? '<p class="otra cu-legado">Contesta cuando llame. Pon la 94.3.</p>' : ''}</div>`);
+    // la lista, en una o más páginas
+    const tramos = [[]];
+    for (const l of LINEAS) { if (l.pag && tramos.at(-1).length) tramos.push([]); tramos.at(-1).push(l); }
+    let n = 1;
+    tramos.forEach((tramo, k) => {
+      const filas = tramo.map((l) => {
+        const num = n++;
+        if (!v.has(l.id)) return `<li class="mojada" value="${num}">${esc(tapar(l.texto, l.id))}</li>`;
+        const cls = [tachadas.has(l.id) ? 'tachada' : l === ahora ? 'ahora' : '', l.otra ? 'otra' : ''].filter(Boolean).join(' ');
+        const re = reescritas.get(l.id), no = notas.get(l.id);
+        return `<li class="${cls}" value="${num}"><span class="cu-txt">${esc(l.texto)}</span>`
+          + (re ? ` <span class="otra cu-re">${esc(re)}</span>` : '') + (no ? ` <span class="otra cu-nota">— ${esc(no)}</span>` : '') + '</li>';
+      }).join('');
+      pagina('hoy' + k, k ? 'hoy (sigue)' : 'hoy', `<h4>${k ? 'HOY <small>(sigue)</small>' : 'HOY'} <small>· recuerdos ${halladas}/3</small></h4><ol class="cu-lista">${filas}</ol>`,
+        { ahora: !!ahora && tramo.includes(ahora) });
+    });
     const fs = [...new Set([...conocidas.map((f) => +(+f).toFixed(1)), ...frec.keys()])].sort((a, b) => a - b);
     const frecs = fs.length ? fs.map((f) => {
       const r = frec.get(f) || {};
       return `<div class="cu-frec"><b>${f.toFixed(1)}</b><span>salió de: ${esc(r.de || '¿?')}</span><span>se oye: ${esc(r.se || '¿?')}</span><span>dice: ${esc(r.dice ? `«${r.dice}»` : '¿?')}</span></div>`;
     }).join('') : '<p class="cu-vacio">Ninguna todavía. Los números están escritos en la ciudad.</p>';
+    pagina('frecuencias', 'frecuencias', `<h4>FRECUENCIAS</h4>${frecs}`
+      + (perdidas.length ? `<p class="cu-al-pie">Llamadas perdidas: ${esc(perdidas.join(', '))}</p>` : '')
+      + '<p class="cu-al-pie">C (o LB + RB): apagar o encender la radio</p>');
     const inc = inconsistencias.length ? inconsistencias.slice(-5).reverse().map((t) => `<p>${esc(t)}</p>`).join('') : '<p class="cu-vacio">Todavía nada que no cuadre. Todavía.</p>';
-    const sueltas = hojas.size ? [...hojas].sort((a, b) => a - b).map((i) => `<div class="cu-suelta"><span class="cu-pag">pág. ${PAGINAS[i]}</span>${esc(HOJAS[i]).replace(/\n/g, '<br>')}<span class="cu-firma">— 0316</span></div>`).join('')
-      : '<p class="cu-vacio">Faltan hojas. Alguien las arrancó.</p>';
-    return `<div class="cuaderno" id="cuaderno">`
-      + `<div class="cu-hoja cu-tapa"><p>Este cuaderno es de: <span class="cu-borrado">▒▒▒▒▒▒▒▒</span>${e.iniciales ? ' <span class="cu-iniciales">R. M.</span>' : ''}</p>`
-      + `<p>Si lo encuentra, devolver a: <span class="cu-borrado">▒▒▒▒</span> 317</p>${legado ? '<p class="otra">Contesta cuando llame. Pon la 94.3.</p>' : ''}</div>`
-      + `<div class="cu-hoja"><h4>HOY <small>· recuerdos ${halladas}/3</small></h4><ol class="cu-lista">${lista}</ol></div>`
-      + `<div class="cu-hoja"><h4>FRECUENCIAS</h4>${frecs}</div>`
-      + `<div class="cu-hoja"><h4>LO QUE NO CUADRA</h4><div class="cu-inc">${inc}</div></div>`
-      + `<div class="cu-hoja"><h4>HOJAS SUELTAS <small>${hojas.size}/${HOJAS.length}</small></h4>${sueltas}</div>`
-      + (perdidas.length ? `<p class="cu-pie">Llamadas perdidas: ${esc(perdidas.join(', '))}</p>` : '')
-      + '<p class="cu-pie">C (o LB + RB): apagar o encender la radio</p></div>';
+    pagina('nocuadra', 'lo que no cuadra', `<h4>LO QUE NO CUADRA</h4><div class="cu-inc">${inc}</div>`);
+    const lasHojas = [...hojas].sort((a, b) => a - b);
+    const suelta = (i) => `<div class="cu-suelta"><span class="cu-pag">pág. ${PAGINAS[i]}</span>${esc(HOJAS[i]).replace(/\n/g, '<br>')}<span class="cu-firma">— 0316</span></div>`;
+    if (!lasHojas.length) pagina('sueltas0', 'hojas sueltas', `<h4>HOJAS SUELTAS <small>0/${HOJAS.length}</small></h4><p class="cu-vacio">Faltan hojas. Alguien las arrancó.</p>`);
+    for (let k = 0; k < lasHojas.length; k += 3)
+      pagina('sueltas' + k, 'hojas sueltas', `<h4>HOJAS SUELTAS <small>${hojas.size}/${HOJAS.length}</small></h4>${lasHojas.slice(k, k + 3).map(suelta).join('')}`);
+    pagina('ultima', 'la última hoja', '<h4>LA ÚLTIMA HOJA</h4><p class="cu-vacio">En blanco.</p>');
+    return out;
+  }
+  function html(ctx) {
+    const ps = paginas(ctx);
+    return '<div class="cuaderno" id="cuaderno"><div class="cu-libro">'
+      + ps.map((p, i) => `<div class="cu-pagina" data-i="${i}" data-titulo="${p.titulo}"${p.ahora ? ' data-ahora' : ''} hidden>${p.html}</div>`).join('')
+      + '</div><div class="cu-controles"><button type="button" class="cu-flecha" data-paso="-1" aria-label="Página anterior">‹</button>'
+      + '<span class="cu-num"></span><button type="button" class="cu-flecha" data-paso="1" aria-label="Página siguiente">›</button></div></div>';
   }
 
   return {
     get tiene() { return e.tiene; }, dar() { const nuevo = !e.tiene; e.tiene = true; return nuevo; },
     set iniciales(v) { e.iniciales = !!v; }, get iniciales() { return e.iniciales; },
     visibles, visible: (id) => visibles().has(id), hecho: (id) => tachadas.has(id), actual, tachar, frecuencia, hoja,
-    get hojas() { return hojas.size; }, reiniciar, html, linea,
+    get hojas() { return hojas.size; }, reiniciar, html, paginas, linea,
     depurar: { tachadas, notas, reescritas, frec, hojas },
   };
 }

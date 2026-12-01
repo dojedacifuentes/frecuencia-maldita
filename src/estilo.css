@@ -190,22 +190,34 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
   font-size: clamp(12px, 1.1vw, 16px); padding: 6px 10px; cursor: pointer; }
 #llamada button:hover, #llamada button:focus-visible { border-color: #c8483c; outline: none; background: rgba(200, 72, 60, .12); }
 
-/* el cuaderno del protagonista (cuaderno.js): papel mojado, renglones, lápiz y otra mano */
-.cuaderno { grid-column: 1 / -1; display: grid; gap: 8px; color: #2b2620; font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", Georgia, serif;
+/* el cuaderno del protagonista (cuaderno.js): una página a la vez, que se pasa hacia el lado; papel mojado, lápiz, otra mano */
+.cuaderno { grid-column: 1 / -1; display: grid; gap: 6px; color: #2b2620; font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", Georgia, serif;
   font-size: 12.5px; line-height: 1.45; }
-.cu-hoja { position: relative; padding: 8px 12px 10px 26px; transform: rotate(-.4deg);
+.cu-libro { position: relative; height: min(58vh, 440px); perspective: 1200px; transform: rotate(-.5deg); }
+/* el espiral, a la izquierda */
+.cu-libro::before { content: ''; position: absolute; left: -7px; top: 10px; bottom: 10px; width: 14px; z-index: 2;
+  background: radial-gradient(circle at 7px 7px, #1a1714 0 3px, #9a9284 3.5px 5px, transparent 5.5px) 0 0 / 14px 22px repeat-y; }
+.cu-pagina { position: absolute; inset: 0; overflow: hidden; padding: 12px 14px 12px 34px; backface-visibility: hidden;
   background: radial-gradient(ellipse 38% 28% at 82% 18%, rgba(120, 92, 50, .22), transparent 70%),
     radial-gradient(ellipse 30% 22% at 12% 88%, rgba(90, 80, 60, .18), transparent 70%),
     repeating-linear-gradient(180deg, transparent 0 18px, rgba(70, 90, 120, .2) 18px 19px), #e6dcc2;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
-.cu-hoja::before { content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 1px; background: rgba(170, 50, 40, .35); }
-.cu-hoja:nth-child(even) { transform: rotate(.35deg); }
-.cu-hoja h4 { margin: 0 0 4px; font: bold 11px "Courier New", monospace; letter-spacing: .16em; color: #6a1810; }
-.cu-hoja h4 small { font-weight: normal; letter-spacing: .04em; opacity: .75; }
-.cu-tapa p { margin: 2px 0; }
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .6), inset 10px 0 14px -10px rgba(40, 30, 20, .45); }
+.cu-pagina::before { content: ''; position: absolute; left: 26px; top: 0; bottom: 0; width: 1px; background: rgba(170, 50, 40, .35); }
+.cu-pagina[hidden] { display: none; }
+.cu-pagina.pasa-ad { animation: cu-pasa-ad .45s cubic-bezier(.2, .7, .3, 1); transform-origin: left center; }
+.cu-pagina.pasa-at { animation: cu-pasa-at .45s cubic-bezier(.2, .7, .3, 1); transform-origin: left center; }
+@keyframes cu-pasa-ad { from { transform: rotateY(-78deg); filter: brightness(.6); } to { transform: none; filter: none; } }
+@keyframes cu-pasa-at { from { transform: translateX(-6%) rotateY(28deg); opacity: .2; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cu-pagina.pasa-ad, .cu-pagina.pasa-at { animation: none; } }
+.cu-pagina h4 { margin: 0 0 6px; font: bold 11px "Courier New", monospace; letter-spacing: .16em; color: #6a1810; }
+.cu-pagina h4 small { font-weight: normal; letter-spacing: .04em; opacity: .75; }
+.cu-tapa { display: grid; align-content: center; height: 100%; gap: 6px; text-align: center; }
+.cu-tapa p { margin: 0; }
+.cu-nombre { font-size: 20px; }
+.cu-legado { margin-top: 18px !important; font-size: 14px; }
 .cu-borrado { color: rgba(60, 50, 40, .35); letter-spacing: -1px; }
 .cu-iniciales { filter: blur(1.1px); color: #2a3a6a; }
-.cu-lista { margin: 0; padding-left: 1.1em; }
+.cu-lista { margin: 0; padding-left: 1.3em; }
 .cu-lista li { margin: 1px 0; }
 .cu-lista li.tachada .cu-txt { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: rgba(40, 36, 30, .75); opacity: .62; }
 .cu-lista li.ahora { font-weight: bold; color: #1d1a16; }
@@ -214,15 +226,22 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
 .cuaderno .otra { font-family: Georgia, serif; font-style: italic; color: #3d2a1c; }
 .cu-lista li.otra .cu-txt { font-family: Georgia, serif; font-style: italic; }
 .cu-nota, .cu-re { color: #6a2016 !important; }
-.cu-frec { display: grid; grid-template-columns: 3.2em 1fr; gap: 0 6px; margin: 3px 0; }
+.cu-frec { display: grid; grid-template-columns: 3.2em 1fr; gap: 0 6px; margin: 3px 0 5px; }
 .cu-frec b { grid-row: span 3; font: bold 12px "Courier New", monospace; color: #6a1810; }
-.cu-frec span { font-size: 11.5px; }
-.cu-inc p { margin: 2px 0; font-size: 11.5px; }
+.cu-frec span { font-size: 11.5px; line-height: 1.3; }
+.cu-inc p { margin: 3px 0; font-size: 11.5px; }
 .cu-vacio { margin: 2px 0; opacity: .6; font-style: italic; }
-.cu-suelta { margin: 5px 0; padding: 4px 6px; background: rgba(255, 255, 255, .25); border: 1px dashed rgba(60, 50, 40, .3); font-size: 11.5px; }
+.cu-al-pie { margin: 8px 0 0; font: 10.5px "Courier New", monospace; opacity: .7; }
+.cu-suelta { margin: 6px 0; padding: 5px 8px; background: rgba(255, 255, 255, .25); border: 1px dashed rgba(60, 50, 40, .3); font-size: 11.5px; transform: rotate(.6deg); }
+.cu-suelta:nth-of-type(even) { transform: rotate(-.8deg); }
 .cu-pag { display: block; font: 10px "Courier New", monospace; opacity: .6; }
 .cu-firma { display: block; text-align: right; font-family: Georgia, serif; font-style: italic; opacity: .7; }
-.cu-pie { margin: 0; font: 11px "Courier New", monospace; color: #e9dfc5; opacity: .75; }
+.cu-controles { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #e9dfc5; font: 11px "Courier New", monospace; letter-spacing: .08em; }
+.cu-flecha { min-width: 2.4em; padding: 2px 10px; font: bold 16px Georgia, serif; color: #e9dfc5; background: rgba(233, 223, 197, .08);
+  border: 1px solid rgba(233, 223, 197, .35); cursor: pointer; }
+.cu-flecha:hover:not(:disabled), .cu-flecha:focus-visible { border-color: #c8483c; background: rgba(200, 72, 60, .15); outline: none; }
+.cu-flecha:disabled { opacity: .25; cursor: default; }
+.cu-num { text-transform: uppercase; opacity: .8; }
 #aviso-cuaderno { position: absolute; left: 2.4%; bottom: 20%; max-width: 40%; z-index: 6; padding: 4px 10px; color: #efe5cc;
   font-family: Georgia, serif; font-style: italic; font-size: clamp(12px, 1.1vw, 16px); text-shadow: 0 0 4px #000, 1px 1px 0 #000;
   transition: opacity .5s; }

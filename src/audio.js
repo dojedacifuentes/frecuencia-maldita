@@ -289,6 +289,15 @@ export function crearAudio() {
     s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 0.06);
   }
 
+  // pasar la hoja del cuaderno: un roce de papel (ruido que baja de agudo a medio, sin archivo)
+  function papel() {
+    const s = fuenteRuido(false); const f = filtro('bandpass', 3200, 0.9); const g = ganancia(0);
+    const t = ctx.currentTime;
+    f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(1100, t + 0.3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    s.connect(f).connect(g).connect(buses.ambiente); disparo(s, 0.36);
+  }
+
   function pulsos3() {
     for (let k = 0; k < 3; k++) {
       const t = ctx.currentTime + k * 0.5;
@@ -519,6 +528,6 @@ export function crearAudio() {
   }
 
   return { lechosLlolleo, ladrido, bocinaPuerto, buses, volumenes, atenuar, costa, pasoEn, obturador, silencioAnomalo, ctx, iniciar, setOyente, radio, bano, paso, chillido, chillidos, timbre, golpe, chirrido, crujido, rechinar,
-    tecla, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
+    tecla, papel, pulsos3, latido, sirena, espectro, setFiesta, silencioFiesta, rugido, chorro, voz, bip, susurro, golpes, arrastre, radioLejana, patitas, hilo, bocina, claxon, arcada, tos, jadeo, respirar,
     lechoCiudad(v) { if (lechos.ok) { lechos.viento.gain.setTargetAtTime(0.07 * v, ctx.currentTime, 0.4); } } };
 }

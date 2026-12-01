@@ -223,6 +223,10 @@ addEventListener('keydown', (e) => {
   // el plano: Tab o Q lo abren y lo cierran (Esc también lo cierra); mientras está abierto, el juego se detiene
   if ((e.code === 'Tab' || e.code === 'KeyQ' || e.code === 'KeyJ') && !e.repeat && juego.estado === 'jugando') { abrirPlano(!plano.abierto, e.code === 'KeyJ'); return; }
   if (e.code === 'Escape' && plano.abierto) { abrirPlano(false); return; }
+  // el cuaderno abierto: las flechas (o A / D; en el mando, LB / RB o la cruceta) pasan la hoja hacia el lado
+  if (plano.abierto && ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'PageUp', 'PageDown'].includes(e.code) && document.activeElement?.type !== 'range') {
+    historia.pagina(['ArrowLeft', 'KeyA', 'PageUp'].includes(e.code) ? -1 : 1); return;
+  }
   if (e.code === 'Enter' && cine?.activa) { cine.saltar(); audio.tecla(); return; }
   if (e.code === 'Enter' && tutorial.activo) { tutorial.terminar(); audio.tecla(); return; }
   if (plano.abierto || juego.enLlamada) return;

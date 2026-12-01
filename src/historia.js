@@ -294,8 +294,34 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     ultimaActual = cuaderno.actual();
   }
 
-  // con la pausa abierta, el aviso del lápiz no tapa el cuaderno
-  function pausa(v) { if (caja) caja.style.visibility = v ? 'hidden' : ''; }
-  return { cuaderno, objetivoInterior, actualizar, evento, pausa, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
+  // ------------------------------------------------------------------ las páginas: de a una, hacia el lado
+  let pag = 0;
+  function pagina(paso, abrirEn) {
+    const libro = typeof document !== 'undefined' && document.getElementById('cuaderno');
+    if (!libro) return false;
+    const hojas = [...libro.querySelectorAll('.cu-pagina')], n = hojas.length;
+    const antes = pag;
+    pag = Math.max(0, Math.min(n - 1, abrirEn ?? pag + paso));
+    if (abrirEn == null && pag === antes) return false;
+    hojas.forEach((h, i) => { h.hidden = i !== pag; h.classList.remove('pasa-ad', 'pasa-at'); });
+    const h = hojas[pag];
+    if (abrirEn == null) { void h.offsetWidth; h.classList.add(pag > antes ? 'pasa-ad' : 'pasa-at'); (audio.papel || audio.tecla)?.(); }
+    libro.querySelector('.cu-num').textContent = `${pag + 1} / ${n} · ${h.dataset.titulo}`;
+    const [atras, adelante] = libro.querySelectorAll('.cu-flecha');
+    atras.disabled = pag === 0; adelante.disabled = pag === n - 1;
+    return true;
+  }
+  if (typeof document !== 'undefined') document.getElementById('inventario-pausa')?.addEventListener('click', (e) => {
+    const b = e.target.closest?.('.cu-flecha'); if (b) pagina(+b.dataset.paso);
+  });
+  // con la pausa abierta: el cuaderno se abre en la página de lo que toca, y el aviso del lápiz no lo tapa
+  function pausa(v) {
+    if (caja) caja.style.visibility = v ? 'hidden' : '';
+    if (!v || typeof document === 'undefined') return;
+    const hojas = [...document.querySelectorAll('#cuaderno .cu-pagina')];
+    const i = hojas.findIndex((h) => h.hasAttribute('data-ahora'));
+    pagina(0, i >= 0 ? i : 1);
+  }
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
     actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }
