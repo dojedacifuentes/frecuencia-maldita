@@ -74,7 +74,28 @@ export function crearRarezas({ escena, ciudad, camara, audio, hud, interaccion, 
   // a saltos: el reflejo se renueva cuatro veces por segundo
   const reflejar = espejo.onBeforeRender;
   let ultimoReflejo = 0;
+  // (01-12-2026) y sólo si se puede ver: el baño tiene techo y muros, así que desde afuera el espejo se ve únicamente
+  // por el vano de la puerta (2,4 m en el muro norte). Antes se redibujaba la ciudad entera cada vez que el espejo
+  // quedaba dentro del campo de la cámara, aunque hubiera un muro delante.
+  const vano = { z: b.puerta.z, x0: b.puerta.x - 1.2 - 0.25, x1: b.puerta.x + 1.2 + 0.25 };
+  const puntas = [[0, 0], [-0.475, -0.6], [0.475, -0.6], [-0.475, 0.6], [0.475, 0.6]].map(([u, v]) => new THREE.Vector3(u, v, 0));
+  const punta = new THREE.Vector3();
+  function espejoALaVista(cam) {
+    const c = cam.matrixWorld.elements, cx = c[12], cz = c[14];
+    // adentro del baño (o en el umbral). Al sur del muro de la puerta pero fuera de la caja (a los lados o detrás), los
+    // muros lo tapan entero.
+    if (cz > vano.z - 0.4) return Math.abs(cx - b.centro.x) < b.W / 2 + 0.3 && cz < b.muroSur + 0.3;
+    for (const p of puntas) {
+      punta.copy(p).applyMatrix4(espejo.matrixWorld);
+      const k = (vano.z - cz) / (punta.z - cz);
+      if (k <= 0 || k >= 1) continue;
+      const x = cx + (punta.x - cx) * k;
+      if (x > vano.x0 && x < vano.x1) return true;
+    }
+    return false;
+  }
   espejo.onBeforeRender = function (...args) {
+    if (!espejoALaVista(args[2])) return;
     const ahora = performance.now();
     if (ahora - ultimoReflejo < 250) return;
     ultimoReflejo = ahora;
@@ -336,5 +357,5 @@ export function crearRarezas({ escena, ciudad, camara, audio, hud, interaccion, 
     if (dCarro < 24 && carro.sonido <= 0) { audio.radioLejana(carrito.position, dCarro); carro.sonido = 0.7 + Math.random() * 0.5; }
   }
 
-  return { actualizar, reiniciar, depurar: { espejo, mujer, nino, relojes, ventanas, puertasAltas, carrito, kiosco: kiosco.position } };
+  return { actualizar, reiniciar, depurar: { espejo, espejoALaVista, mujer, nino, relojes, ventanas, puertasAltas, carrito, kiosco: kiosco.position } };
 }

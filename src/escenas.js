@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { SO } from './sanatorio.js';
 import { CO } from './cerro.js';
+import { mostrarTodo } from './ahorro.js';
 
 export function crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, juego, mision, interaccion, estadoJuego, sustos }) {
   const e = { regreso: false, foto: false, fotoVista: false, huellasAviso: false, cielo: false };
@@ -34,6 +35,7 @@ export function crearEscenas({ escena, renderer, ciudad, jugador, hud, audio, ju
     camFoto.position.set(p.x - Math.sin(r) * 3.2, p.y + 2.3, p.z - Math.cos(r) * 3.2);
     camFoto.lookAt(p.x + Math.sin(r) * 4, p.y + 0.9, p.z + Math.cos(r) * 4);
     const antes = renderer.getRenderTarget();
+    mostrarTodo({ luces: false });   // las copias que la niebla tapa para la cámara principal (ahorro.js)
     renderer.setRenderTarget(rt); renderer.render(escena, camFoto); renderer.setRenderTarget(antes);
     marco.visible = foto.visible = true; e.foto = true;
   }

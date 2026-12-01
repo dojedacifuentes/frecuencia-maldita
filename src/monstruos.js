@@ -163,13 +163,19 @@ export function crearGatea(padre) {
   pieza(provisoria, bata, 0, 0.7, 0, 0.4, 0.3, 0.9);
   pieza(provisoria, negro, 0, 0.62, 0.55, 0.26, 0.3, 0.3);
   for (const [x, z] of [[-0.22, 0.4], [0.22, 0.4], [-0.22, -0.4], [0.22, -0.4]]) pieza(provisoria, piel, x, 0.35, z, 0.08, 0.7, 0.08);
-  cargarMonstruo('gatea').then((m) => {
-    if (!m) return;
-    const malla = new THREE.Mesh(m.geometria, m.mat);
-    malla.rotation.y = GATEA_GIRO;
-    cuerpo.remove(provisoria); cuerpo.add(malla);
-  });
+  // (01-12-2026) el modelo pesa 722 kB y sólo aparece en el piso 2 del sanatorio: se pide al subir al cerro
+  // (sanatorio.precargar), no al abrir el juego. Si todavía no llega, queda la figura de cajas, como antes.
+  let pedida = false;
   const ga = { g, fase: 0, sacudida: 0 };
+  ga.cargar = () => {
+    if (pedida) return; pedida = true;
+    cargarMonstruo('gatea').then((m) => {
+      if (!m) return;
+      const malla = new THREE.Mesh(m.geometria, m.mat);
+      malla.rotation.y = GATEA_GIRO;
+      cuerpo.remove(provisoria); cuerpo.add(malla);
+    });
+  };
   // animación de cuerpo rígido: cabeceo, balanceo y tirones (como un muñeco mal hecho)
   ga.animar = (dt, vel) => {
     ga.fase += dt * (1.5 + vel * 2.6);
