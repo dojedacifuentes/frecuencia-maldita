@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ps1Material } from './ps1.js';
+import { inscribirCuerpo } from './ahorro.js';
 
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -60,6 +61,7 @@ export function crearCuerpo3d() {
   // una esfera fija que alcanza cualquier pose (al caer o bailar sale de su caja original): así sólo se dibuja si
   // está a la vista; antes todas las copias (testigos, el que duerme, el doble) se dibujaban siempre
   malla.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.1);
+  inscribirCuerpo(malla);   // si la niebla la tapa entera, tampoco se dibuja (ahorro.js)
   const alturaCadera = huesos.cadera.position.y;
 
   // la brasa del cigarro, en la mano izquierda

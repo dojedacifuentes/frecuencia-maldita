@@ -17,6 +17,7 @@ import { crearRegistro } from './registro.js';
 import { crearCine } from './cine.js';
 import { crearComienzo } from './comienzo.js';
 import { crearEcos } from './ecos.js';
+import { crearAhorro } from './ahorro.js';
 import { crearGuia } from './guia.js';
 import { breve } from './hud.js';
 import { crearHud } from './hud.js';
@@ -445,6 +446,7 @@ function irA(zona, lado) {
           : zona === 'fiesta' ? { pasillo: { x: ORIGEN.x, z: fiesta.zona.zNorte - 1.5, rumbo: Math.PI } } : interiores.llegadas[zona])[lado];
     if (interiores.tiene(desde)) interiores.salir(desde);
     if (desde === 'sanatorio') sanatorio.salir();
+    if (zona === 'cerro' || zona === 'sanatorio') sanatorio.precargar();   // la que gatea se baja recién aquí (antes, al abrir el juego)
     if (zona === 'sanatorio') sanatorio.entrar();
     ponerZona(zona);
     if (zona === 'metro') metro.reiniciar();
@@ -916,6 +918,7 @@ function actualizarTodo(dt, t) {
   interaccion.actualizar(jugador.estado, juego.zona, juego.estado === 'jugando');
   tutorial.actualizar(dt, { pos: jugador.estado.pos, yaw: jugador.estado.yawCam, linterna: jugador.estado.linternaOn,
     dial: juego.dial, afuera: juego.afuera, tieneRadio, corriendo: jugador.estado.corriendo });
+  ahorro?.actualizar(t);
 }
 
 const costura = crearCostura(escena, ciudad);   // charcos que reflejan el horizonte y la orilla de tierra del casco
@@ -943,6 +946,8 @@ const registro = crearRegistro(juego);
 var comienzo = crearComienzo({ ciudad, jugador, audio, conciencia, juego, mision, alguien, velo: document.getElementById('velo') });
 comienzo.registrar(interaccion);
 var ecos = crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, audio, interiores, escenas, renderer, r9Grupo: r9.grupo, alguien, registro });
+// lo que no se ve no se calcula: luces de otras zonas y copias tapadas por la niebla (ahorro.js)
+var ahorro = crearAhorro({ escena, camara });
 var guia = crearGuia({ juego, mision, hud, conciencia, jugador, cine, historia });
 hud.mantenerMientras(() => voces.hablando() && !voces.hablando('pensamiento'));   // el subtítulo dura lo que la voz (radio, finales, teléfono)
 var cine = crearCine({ camara, jugador, registro, ajustes, audio });   // var: el bucle puede consultarla antes de esta línea
@@ -965,7 +970,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { historia, papeles, abrirCuaderno, estadoJuego, emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { ahorro, historia, papeles, abrirCuaderno, estadoJuego, emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

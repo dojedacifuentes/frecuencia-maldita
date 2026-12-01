@@ -920,3 +920,9 @@ También la toma `sillas` (de cerca) y el recorrido `cuaderno`, `r1`, `r2`, `r3`
   - `main.js`: el objetivo nuevo del teléfono, con el objetivo del metro de esa tanda;
   - `siniestro.js`: sin el teléfono viejo, con el televidente de la vitrina;
   - este archivo: las secciones de las dos ramas, una tras otra.
+
+## Rendimiento sin cambio visible (01-12-2026) · rama `perf/sin-cambio-visible` · ver `docs/RENDIMIENTO.md`
+Luces de otras zonas escondidas por distancia, copias del protagonista tapadas por la niebla (`src/ahorro.js`), el
+espejo del baño sólo si se ve y la que gatea se carga al subir al cerro. Integrado con una corrección (la niebla usa
+la profundidad, no la distancia); las comparaciones de píxeles y las mediciones con tarjeta gráfica están en ese
+documento.

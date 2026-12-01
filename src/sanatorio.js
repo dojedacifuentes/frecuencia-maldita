@@ -486,7 +486,7 @@ export function crearSanatorio(escena, suelo) {
 
   const llegadas = { sanatorio: { entrada: { x: SO.x - 18.4, z: SO.z, y: 0, rumbo: Math.PI / 2 } } };
   return {
-    col, objetivo, registrar, reiniciar, entrar, salir, llegadas,
+    col, objetivo, registrar, reiniciar, entrar, salir, llegadas, precargar: () => gatea.cargar(),
     actualizar: (dt, t, jugador, camara, audio, ctx) => { ctxUltimo.y = jugador.pos.y - 0.15; prepararDoble(); return actualizar(dt, t, jugador, camara, audio, ctx); },
     piso: (pj) => pisoDe(pj.y - 0.15), NOMBRES,
     depurar: { s, gatea, silla, esperan, MIRILLAS, terror: terror.depurar },

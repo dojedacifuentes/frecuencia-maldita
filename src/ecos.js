@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { cuerpoListo, crearCuerpo3d } from './cuerpo.js';
 import { centroCalle } from './ciudad.js';
 import { RO } from './r9.js';
+import { mostrarTodo } from './ahorro.js';
 
 const CALLES = [0, 1, 2, 3, 4, 5].map(centroCalle);
 
@@ -123,6 +124,7 @@ export function crearEcos({ escena, ciudad, jugador, camara, juego, conciencia, 
     const grupos = v.visible === 'r9' && r9Grupo ? [r9Grupo] : [];
     const antes = grupos.map((g) => g.visible); grupos.forEach((g) => { g.visible = true; });
     const niebla = escena.fog.density; escena.fog.density = 0.02;
+    mostrarTodo();   // esta cámara está lejos del jugador: necesita las luces y las copias de allá (ahorro.js)
     const rtAntes = renderer.getRenderTarget(); renderer.setRenderTarget(rtCine); renderer.render(escena, camCine); renderer.setRenderTarget(rtAntes);
     escena.fog.density = niebla; grupos.forEach((g, i) => { g.visible = antes[i]; });
     pant.material.map = rtCine.texture; pant.material.needsUpdate = true; cineMostrado = v.id;
