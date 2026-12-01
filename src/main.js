@@ -220,16 +220,19 @@ const teclas = new Set();
 addEventListener('keydown', (e) => {
   teclas.add(e.code);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
-  // el plano: Tab o Q lo abren y lo cierran (Esc también lo cierra); mientras está abierto, el juego se detiene
-  if ((e.code === 'Tab' || e.code === 'KeyQ' || e.code === 'KeyJ') && !e.repeat && juego.estado === 'jugando') { abrirPlano(!plano.abierto, e.code === 'KeyJ'); return; }
+  // el plano (Tab o Q) y el cuaderno (J) se abren por separado; Esc cierra el que esté abierto. Con uno abierto, el
+  // juego se detiene; desde uno se pasa al otro
+  if ((e.code === 'Tab' || e.code === 'KeyQ') && !e.repeat && juego.estado === 'jugando') { if (cuadernoAbierto) abrirCuaderno(false); abrirPlano(!plano.abierto); return; }
+  if (e.code === 'KeyJ' && !e.repeat && juego.estado === 'jugando') { if (plano.abierto) abrirPlano(false); abrirCuaderno(!cuadernoAbierto); return; }
   if (e.code === 'Escape' && plano.abierto) { abrirPlano(false); return; }
+  if (e.code === 'Escape' && cuadernoAbierto) { abrirCuaderno(false); return; }
   // el cuaderno abierto: las flechas (o A / D; en el mando, LB / RB o la cruceta) pasan la hoja hacia el lado
-  if (plano.abierto && ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'PageUp', 'PageDown'].includes(e.code) && document.activeElement?.type !== 'range') {
+  if (cuadernoAbierto && ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'PageUp', 'PageDown'].includes(e.code)) {
     historia.pagina(['ArrowLeft', 'KeyA', 'PageUp'].includes(e.code) ? -1 : 1); return;
   }
   if (e.code === 'Enter' && cine?.activa) { cine.saltar(); audio.tecla(); return; }
   if (e.code === 'Enter' && tutorial.activo) { tutorial.terminar(); audio.tecla(); return; }
-  if (plano.abierto || juego.enLlamada) return;
+  if (plano.abierto || cuadernoAbierto || juego.enLlamada) return;
   if (e.code === 'KeyF' && juego.estado === 'jugando') {
     // sin batería y sin pilas, no enciende
     if (!jugador.estado.linternaOn && inventario.bateria <= 0 && !inventario.cambiarPilas()) {
@@ -258,16 +261,14 @@ addEventListener('mousemove', (e) => {
   // con el ratón capturado (clic en la imagen) o arrastrando con el botón apretado
   if (document.pointerLockElement === canvas || (e.buttons & 1)) { entrada.ratonX += e.movementX; entrada.ratonY += e.movementY; }
 });
-addEventListener('wheel', (e) => { if (juego.estado === 'jugando' && inventario.lleva.radio && !plano.abierto) juego.dial = Math.max(0, Math.min(108, juego.dial - Math.sign(e.deltaY) * 0.4)); });
+addEventListener('wheel', (e) => { if (juego.estado === 'jugando' && inventario.lleva.radio && !plano.abierto && !cuadernoAbierto) juego.dial = Math.max(0, Math.min(108, juego.dial - Math.sign(e.deltaY) * 0.4)); });
 function capturarRaton() { try { const r = canvas.requestPointerLock?.(); r?.catch?.(() => {}); } catch { /* el navegador no lo permite aquí */ } }
 canvas.addEventListener('click', () => { if (juego.estado === 'jugando') capturarRaton(); });
 
-function abrirPlano(v, alDiario = false) {
+function abrirPlano(v) {
   director.pausa(v);
-  // el cuaderno (la lista de hoy, las frecuencias, lo que no cuadra, las hojas sueltas) y lo que llevas
-  if (v) document.getElementById('inventario-pausa').innerHTML = historia.html() + inventario.listaPausa();
+  if (v) document.getElementById('inventario-pausa').innerHTML = inventario.listaPausa();   // lo que llevas
   historia.pausa(v);
-  if (v && alDiario) document.querySelector('#inventario-pausa .cuaderno')?.scrollIntoView({ block: 'start' });
   if (!v) hud.recordarObjetivo(4);
   if (!v) document.activeElement?.blur?.();
   plano.abrir(v, jugador.estado, juego.zona);
@@ -275,6 +276,23 @@ function abrirPlano(v, alDiario = false) {
   audio.tecla();
   entrada.ratonX = 0; entrada.ratonY = 0;   // que la cámara no salte al cerrarlo
   if (!v) tutorial.planoCerrado();
+}
+
+// el cuaderno, aparte del plano (pedido del propietario, 01-12-2026): se abre con J, una página a la vez (historia.js,
+// cuaderno.js); mientras está abierto, el juego se detiene
+let cuadernoAbierto = false;
+function abrirCuaderno(v) {
+  if (v === cuadernoAbierto) return;
+  cuadernoAbierto = v;
+  director.pausa(v);
+  if (v) { document.getElementById('libreta-cuerpo').innerHTML = historia.html(); if (document.pointerLockElement) document.exitPointerLock?.(); }
+  document.getElementById('libreta').hidden = !v;
+  historia.pausa(v);
+  if (v) historia.abrirPagina();
+  plano.mostrarMini(!v && ajustes.minimapa);
+  if (!v) { hud.recordarObjetivo(4); document.activeElement?.blur?.(); }
+  (audio.papel || audio.tecla)();
+  entrada.ratonX = 0; entrada.ratonY = 0;
 }
 
 function leerTeclas(dt) {
@@ -564,6 +582,7 @@ function despertar() {
   audio.pulsos3();
   juego.estado = 'jugando';
   if (plano.abierto) abrirPlano(false);
+  if (cuadernoAbierto) abrirCuaderno(false);
   tutorial.terminar();
   director.reiniciar(juego.vueltas);
 }
@@ -587,7 +606,7 @@ function cuadro() {
   const dt = Math.min(0.05, reloj.getDelta());
   mando.actualizar(dt);
   tiempoJuego += dt;
-  if (!plano.abierto && !juego.enLlamada) actualizarTodo(dt, tiempoJuego);   // con el plano abierto o en una llamada, todo se detiene
+  if (!plano.abierto && !cuadernoAbierto && !juego.enLlamada) actualizarTodo(dt, tiempoJuego);   // con el plano, el cuaderno o una llamada, todo se detiene
   dibujar(escena, camara, tiempoJuego);
 }
 
@@ -875,7 +894,7 @@ telefonos.conectar({ conciencia });
 // «Alguien te esperaba»: siete pistas optativas en Llolleo, interiores reescritos y el registro de inconsistencias (alguien.js)
 const alguien = crearAlguien({ escena, ciudad, jugador, hud, audio, juego, interaccion, conciencia, plano, director, voces });
 // la historia principal, contada por el cuaderno del protagonista: qué se tacha, adónde ir, qué deja pasar (historia.js)
-var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos });
+var historia = crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles });
 telefonos.conectar({ alTerminar: (k, como) => historia.evento('telefono', { k, como }) });
 mision.conectar({ permite: (q) => historia.permite(q) });
 // R9 por dentro: cinco salas entre la fiesta y los pasillos, y la pregunta del núcleo (r9.js)
@@ -909,7 +928,7 @@ jugador.estado.yawCam = 0.4;
 cuadro();
 
 // para pruebas: window.__juego
-window.__juego = { historia, emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
+window.__juego = { historia, abrirCuaderno, emisoras, despertar, puerta, irA, interiores, ecos, comienzo, hud, cine, audio, registro, ajustes, voces, r9, alguien, conciencia, escenas, casasPareadas, costura, cielo, paletas, llolleo, mando, mision, manzanas, sangre, vomito, dano, renderer, juego, jugador, ciudad, siniestro, ratas, fiesta, hud, camara, THREE, escena, despertar, entrarFiesta, post, manchas, orinar,
   plano, tutorial, abrirPlano, pistas, interaccion, emisoras, inventario, puerta, detalles, rarezas, telefonos, calles, bichos, canal, lugares, metro, irA, interiores, director, cerro, sanatorio, barrio, suelo, sustos,
   // adelanta la simulación (para probar aunque el navegador vaya lento) y dibuja una vez
   avanzar(seg, pasoDt = 1 / 30) { for (let k = 0; k < seg / pasoDt; k++) { tiempoJuego += pasoDt; actualizarTodo(pasoDt, tiempoJuego); } dibujar(escena, camara, tiempoJuego); } };

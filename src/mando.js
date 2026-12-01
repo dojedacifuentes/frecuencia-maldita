@@ -41,7 +41,7 @@ addEventListener('keydown', (e) => { if (e.isTrusted) usar('teclado'); }, true);
 addEventListener('mousedown', (e) => { if (e.isTrusted) usar('teclado'); }, true);
 
 // lo que se puede recorrer con la cruceta en un menú visible
-const MENUS = ['#portada', '#plano', '.panel-final'];
+const MENUS = ['#portada', '#plano', '#libreta', '.panel-final'];
 function menuVisible() {
   for (const s of MENUS) for (const el of document.querySelectorAll(s)) if (!el.hidden && el.offsetParent !== null) return el;   // varios .panel-final (llamada, epílogo)
   return null;
@@ -77,7 +77,7 @@ export function crearMando({ entrada, plano, alConectar }) {
     if (dir.y) { i = i < 0 ? 0 : (i + dir.y + lista.length) % lista.length; lista[i].focus(); lista[i].scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); lista[i].closest('.plano-lado')?.scrollTo?.({ left: 0 }); return; }
     const el = document.activeElement;
     if (dir.x && el?.type === 'range') { el.value = String(Math.min(+el.max, Math.max(+el.min, +el.value + dir.x * (+el.step || 0.1)))); el.dispatchEvent(new Event('input', { bubbles: true })); }
-    else if (dir.x && menu.id === 'plano') pasarHoja(dir.x);   // la cruceta, hacia el lado: otra página del cuaderno
+    else if (dir.x && menu.id === 'libreta') pasarHoja(dir.x);   // la cruceta, hacia el lado: otra página del cuaderno
   }
   function aceptar(menu) {
     let el = document.activeElement;
@@ -116,11 +116,11 @@ export function crearMando({ entrada, plano, alConectar }) {
       const a = pulso(0), menuB = pulso(9);
       if (menu.id === 'portada' && (a || menuB)) { document.getElementById('empezar')?.click(); apretadas.add('portada'); return; }
       if (a) aceptar(menu);
-      if (menu.id === 'plano') {
+      if (menu.id === 'plano' || menu.id === 'libreta') {
         if (pulso(1)) tecla('Escape', true), tecla('Escape', false);
         tecla('Tab', b(3)); tecla('KeyJ', b(8));
-        if (pulso(4)) pasarHoja(-1); if (pulso(5)) pasarHoja(1);   // LB / RB: pasar la hoja del cuaderno
       }
+      if (menu.id === 'libreta') { if (pulso(4)) pasarHoja(-1); if (pulso(5)) pasarHoja(1); }   // LB / RB: pasar la hoja del cuaderno
       pulso(1); pulso(3); pulso(8);
       return;
     }

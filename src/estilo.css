@@ -249,3 +249,19 @@ body.en-cine #minimapa, body.en-cine #accion, body.en-cine #ayuda, body.en-cine 
 #aviso-cuaderno .cu-lapiz { font-style: normal; color: #d8b26a; }
 #aviso-cuaderno .cu-tachado { text-decoration: line-through; text-decoration-color: rgba(239, 229, 204, .8); }
 #aviso-cuaderno kbd { font-style: normal; }
+
+/* el cuaderno abierto (J), aparte del plano: centrado y más grande */
+#libreta { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: .7rem; background: rgba(0, 0, 0, .9); }
+#libreta-cuerpo { width: min(92vw, 560px); }
+#libreta .cuaderno { font-size: 15px; }
+#libreta .cu-libro { height: min(74vh, 600px); }
+#libreta .cuaderno { line-height: 22px; }
+#libreta .cu-pagina { padding: 18px 20px 16px 42px;
+  background: radial-gradient(ellipse 38% 28% at 82% 18%, rgba(120, 92, 50, .22), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 12% 88%, rgba(90, 80, 60, .18), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 21px, rgba(70, 90, 120, .2) 21px 22px), #e6dcc2; }
+#libreta .cu-pagina::before { left: 32px; }
+#libreta .cu-pagina h4 { font-size: 12.5px; }
+#libreta .cu-frec span, #libreta .cu-inc p, #libreta .cu-suelta { font-size: 13.5px; }
+#libreta .cu-controles { font-size: 12px; }
+#libreta > p { margin: 0; font-size: clamp(11px, 1.1vw, 14px); opacity: .75; }

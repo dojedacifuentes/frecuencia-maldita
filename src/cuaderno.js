@@ -26,7 +26,15 @@ export const LINEAS = [
   { id: 'metro', texto: 'Bajar al metro. NO subir al tren' },
   { id: 'cine', texto: 'NO ir al cine' },
   { id: 'cerro', texto: 'Control en el sanatorio. Pieza 12. No faltar' },
+  // recuerdo 3 · ¿qué soy? (de vuelta al sur)
+  { id: 'mensaje', texto: 'Grabar el mensaje para la casa (radio 31.7)', pag: true },
+  { id: 'papa', texto: 'Ir a ver a papá. Llevar flores' },
+  { id: 'casete', texto: 'Devolver el casete' },
   { id: 'bano', texto: '3:17 · baño' },
+  // antes del portón (el norte)
+  { id: 'foto', texto: 'Sacar la foto. La llave la tiene la boca' },
+  { id: 'mostrar', texto: 'Mostrarle la foto a alguien que me conozca' },
+  { id: 'confesarme', texto: 'Confesarme' },
   { id: 'porton', texto: 'Fábrica. Portón norte. Canal 13.9' },
 ];
 

@@ -12,7 +12,7 @@ const DE = { texto: 'escrita en alguna parte', 'oída': 'moviendo el dial', 'tel
 const LUGAR_ZONA = { metro: 'bajo tierra, en el metro', sanatorio: 'en el sanatorio', cerro: 'en el cerro', r9: 'dentro de la fábrica',
   fiesta: 'en la fiesta', pasillos: 'en los pasillos', depto: 'en la casa', radio: 'en la radio 31.7', cine: 'en el cine' };
 
-export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos }) {
+export function crearHistoria({ juego, mision, inventario, interaccion, hud, audio, conciencia, emisoras, siniestro, ciudad, alguien, pistas, telefonos, puerta, detalles }) {
   const cuaderno = crearCuaderno();
   const f = {};   // lo que ya pasó en los lugares (se tacha cuando su línea se puede leer)
   const lleva = inventario.lleva;
@@ -28,7 +28,20 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     columpio: posDe(cosas('ciudad', 'tocar el columpio')[0]),
     cabina: telefonos?.depurar.cabinas[1]?.pos, metro: posDe(cosas('ciudad', 'bajar al metro')[0]),
     cine: posDe(cosas('ciudad', 'entrar al cine')[0]), pantalla: posDe(cosas('cine', 'mirar la película')[0]),
+    radio: posDe(cosas('ciudad', 'entrar a la radio')[0]), micro: posDe(cosas('radio', 'hablar por el micrófono')[0]),
+    lapida: posDe(cosas('ciudad', 'leer la lápida')[0]), autoCasete: detalles?.autos[3], tvs: siniestro.depurar.tvs?.[0]?.position,
+    boca: siniestro.depurar.boca?.position, puerta: puerta?.pos, capilla: posDe(cosas('ciudad', 'confesarte')[0]),
   };
+  // la vieja más cercana que se ve (se mueven: una se da vuelta)
+  function viejaCercana(pj) {
+    let mejor = null, dm = Infinity;
+    for (const v of siniestro.depurar.viejas || []) {
+      if (!(v.espalda.visible || v.frente.visible)) continue;
+      const p = v.girada ? v.frente.position : v.espalda.position, d = Math.hypot(p.x - pj.x, p.z - pj.z);
+      if (d < dm) { dm = d; mejor = p; }
+    }
+    return mejor;
+  }
   const sitios = ciudad.sitios;
   const m0 = siniestro.frecuencias[0];
   const porElPuente = (pj, d) => { const c = sitios.canal; return pj.z > c.z1 - 0.2 && d.z < c.z0 ? { x: c.puente.x, z: (c.z0 + c.z1) / 2 } : d; };
@@ -107,6 +120,27 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       lugar: 'el sanatorio del cerro', frase: 'Sube al sanatorio del cerro, por la boca del muro este. Pieza 12.',
       nota: 'ahí duermo yo',
     },
+    // ---- recuerdo 3 · ¿qué soy?
+    mensaje: {
+      cumple: () => f.mensaje, destino: () => P.radio,
+      donde: 'La radio 31.7 está al noreste, antes del canal. Adentro, el micrófono.',
+      lugar: 'la radio 31.7, al noreste', frase: 'En la radio 31.7 hay una cinta con tu nombre. Al noreste, antes del canal.',
+      pistas: ['La radio 31.7. Al noreste, en la calle que corre junto al canal.', 'La puerta dice RADIO 31.7. Adentro, el micrófono de la consola.'],
+      interior: { radio: () => ['Cuaderno: «Grabar el mensaje para la casa». El micrófono, en la consola (E).', P.micro] },
+    },
+    papa: {
+      cumple: () => f.papa, destino: () => P.lapida,
+      donde: 'Los nichos del muro oeste. Uno tiene flores frescas.',
+      lugar: 'los nichos del muro oeste', frase: 'Tu papá está en los nichos del muro oeste. El de las flores frescas.',
+      pistas: ['Los nichos. Todo el muro del oeste está lleno de tumbas.', 'En el muro oeste, un nicho con flores rojas, frescas. Hay que leer la lápida.'],
+      reescribe: 'Ir a verme',
+    },
+    casete: {
+      cumple: () => f.casete, destino: () => (lleva.casete ? P.tvs : P.autoCasete),
+      donde: () => (lleva.casete ? 'Los televisores de la vitrina, al suroeste del baño.' : 'El casete está en un auto, al oeste del baño, cerca del Depto 317.'),
+      lugar: 'la vitrina de los televisores, al suroeste', frase: 'El casete está en un auto, al oeste del baño. Los televisores de la vitrina lo esperan.',
+      pistas: ['Un casete. Estaba en la radio de un auto, cerca de la casa.', 'Los televisores de la vitrina, al suroeste del baño. Hay que ponerles el casete.'],
+    },
     bano: {
       cumple: () => mision.paso >= 4,
       destino: () => sitios.bano.centro,
@@ -115,6 +149,28 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
       lugar: 'el baño donde despertaste', frase: 'Vuelve al baño donde despertaste. Al muro de los urinarios.',
       nota: 'siempre vuelvo al mismo muro',
       alTachar: () => cuaderno.frecuencia(31.7, 'dice', 'La ciudad era la mancha del baño'),
+    },
+    // ---- antes del portón
+    foto: {
+      cumple: () => !!lleva.foto || !!puerta?.estado.fotoDada,
+      destino: () => (lleva.llave || puerta?.estado.abierta ? P.puerta : P.boca),
+      donde: () => (lleva.llave ? 'La puerta con candado, frente a la plaza central.' : 'La boca del muro, al oeste de la plaza central, tiene la llave.'),
+      lugar: 'la boca del muro, al oeste de la plaza central', frase: 'La boca del muro muerde, pero tiene la llave. Detrás del candado está tu foto.',
+      pistas: ['La boca del muro tiene la llave. Al oeste de la plaza central.', 'Hay que meter la mano en la boca. La llave abre la puerta con candado, frente a la plaza.'],
+      nota: 'antes de la fábrica',
+    },
+    mostrar: {
+      cumple: () => f.mostrar, destino: (pj) => viejaCercana(pj),
+      donde: 'Las viejas que miran la pared. Cualquiera de ellas.',
+      lugar: 'una de las viejas que miran la pared', frase: 'Muéstrale la foto a una de nosotras. Sabemos quién eras.',
+      pistas: ['Las viejas que miran la pared saben quién era yo.', 'Una vieja de espaldas, contra un muro. Hay que mostrarle la foto (E).'],
+    },
+    confesarme: {
+      cumple: () => f.confeso, destino: () => P.capilla,
+      donde: 'La capilla, al norte del canal, camino al portón. El confesionario.',
+      lugar: 'la capilla, al norte del canal', frase: 'Confiésate en la capilla, al norte del canal. Siempre a las tres diecisiete.',
+      pistas: ['La capilla está al otro lado del canal, cerca del portón.', 'Cruzando el puente, al norte: la capilla. El confesionario, a la izquierda del altar.'],
+      nota: 'de algo que hizo otro',
     },
     porton: { cumple: () => !!juego.porton, destino: () => sitios.porton.position, delegar: () => true,
       lugar: 'el portón R9, al norte', frase: 'El portón R9 ya te espera. Al norte, pasando el puente. Trece nueve.' },
@@ -270,6 +326,48 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     conciencia.pensar('Cero tres uno siete. Lo dijo como se dice el número de un bulto.', { id: 'h:metro' });
   }
 
+  // ------------------------------------------------------------------ los lugares del recuerdo 3
+  enganchar(cosas('radio', 'hablar por el micrófono'), (vieja) => {
+    const r = vieja();
+    if (!toca('mensaje')) return r;
+    f.mensaje = true;
+    cuaderno.frecuencia(31.7, 'dice', 'la transmito yo');
+    alguien?.anotar('radio', 'En la radio 31.7, una cinta «0316 → 0317»: el anterior lee la misma lista, con su voz cansada.');
+    conciencia.pensar('La frecuencia muerta soy yo, hablando solo.\nY alguien lo graba.', { id: 'h:mensaje' });
+    return 'Dices tu nombre. La radio lo repite un segundo tarde, con tu voz.\nEn la consola hay una cinta puesta: «0316 → 0317». La pones.\nEs tu voz, más cansada, leyendo esta misma lista: «…buscar al niño… el reloj… los columpios… ir a ver a papá…».';
+  });
+  const papa = (vieja) => {
+    const r = vieja();
+    if (!toca('papa')) return r;
+    f.papa = true;
+    cuaderno.frecuencia(31.7, 'se', 'en el baño de la plaza sur');
+    alguien?.anotar('nichos', 'Los nichos: «ir a ver a papá» lleva a un nicho con su nombre raspado y flores frescas. Abajo, a lápiz: «Baño Plaza Sur · 03:17».');
+    conciencia.pensar('Vine a ver a mi papá. Traje las flores que ya estaban.', { id: 'h:papa' });
+    return `${r}\nNo hay ningún papá. El nombre está raspado. Abajo, a lápiz: «Baño Plaza Sur · 03:17».`;
+  };
+  enganchar(cosas('ciudad', 'leer la lápida'), papa);
+  enganchar(cosas('ciudad', 'mirar los nichos'), papa);
+  // los televisores: con el casete, el niño que vuelve al baño (cuenta aunque su línea no toque todavía)
+  enganchar(cosas('ciudad', 'mirar los televisores'), (vieja) => {
+    const tenia = !!lleva.casete, r = vieja();
+    if (!tenia || lleva.casete) return r;
+    f.casete = true;
+    return 'En todas las pantallas: un niño en este mismo baño, meando en el muro. Eres tú.\nAl final el niño mira a la cámara, se sube el cierre y vuelve a entrar.\nSiempre vuelve.';
+  });
+  // ------------------------------------------------------------------ antes del portón
+  enganchar(interaccion.depurar.filter((c) => c.zona === 'ciudad' && ['tocarle el hombro', 'mostrarle la foto', 'mirarla a la cara'].includes(etiq(c))), (vieja, c) => {
+    if (!lleva.foto || f.mostrar || etiq(c) !== 'mostrarle la foto') return vieja();
+    vieja(); f.mostrar = true;
+    conciencia.pensar('Me reconoció. No sé si eso es bueno.', { id: 'h:mostrar' });
+    return 'Mira la foto mucho rato, sin darse vuelta.\n«Ese eres tú. Antes de la fábrica. Tenías otra cara: la tuya».\n«Ya no te va a servir. Llévatela igual».';
+  });
+  enganchar(cosas('ciudad', 'confesarte'), (vieja) => {
+    const r = vieja();
+    f.confeso = true;
+    if (!toca('confesarme')) return r;
+    return `${r}\nAntes de que te pares, detrás de la rejilla: «Ellos escuchan en el trece nueve. Como yo».`;
+  });
+
   function pistasDeAhora() { const a = cuaderno.actual(); return (a && L[a.id]?.pistas) || null; }
 
   function html() {
@@ -311,17 +409,18 @@ export function crearHistoria({ juego, mision, inventario, interaccion, hud, aud
     atras.disabled = pag === 0; adelante.disabled = pag === n - 1;
     return true;
   }
-  if (typeof document !== 'undefined') document.getElementById('inventario-pausa')?.addEventListener('click', (e) => {
+  if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
     const b = e.target.closest?.('.cu-flecha'); if (b) pagina(+b.dataset.paso);
   });
-  // con la pausa abierta: el cuaderno se abre en la página de lo que toca, y el aviso del lápiz no lo tapa
-  function pausa(v) {
-    if (caja) caja.style.visibility = v ? 'hidden' : '';
-    if (!v || typeof document === 'undefined') return;
+  // con el plano o el cuaderno abiertos, el aviso del lápiz no va encima
+  function pausa(v) { if (caja) caja.style.visibility = v ? 'hidden' : ''; }
+  // al abrir el cuaderno (J): en la página de lo que toca
+  function abrirPagina() {
+    if (typeof document === 'undefined') return;
     const hojas = [...document.querySelectorAll('#cuaderno .cu-pagina')];
     const i = hojas.findIndex((h) => h.hasAttribute('data-ahora'));
     pagina(0, i >= 0 ? i : 1);
   }
-  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
+  return { cuaderno, objetivoInterior, actualizar, evento, pausa, pagina, abrirPagina, objetivo, numeros, permite, pistas: pistasDeAhora, siguiente, html, reiniciar,
     actual: () => cuaderno.actual()?.id || null, depurar: { L, f, P } };
 }

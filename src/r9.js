@@ -202,7 +202,7 @@ export function crearR9({ escena, ciudad, sangre, escenas }) {
     en({ pos: A(2.6, -21), etiqueta: 'mirar la maqueta', accion: () => 'Es la ciudad. El casco, el canal, la plaza del ojo.\nEn el baño hay una figurita con abrigo verde. Parpadea.\nLa maqueta del sanatorio era una copia de esta. O al revés.' });
     en({ pos: A(0, -38), etiqueta: 'mirar los monitores', accion: () => {
       const h = alguien?.depurar.halladas || new Map();
-      const vistos = [['tel', 'contesta el teléfono de la plaza'], ['cartel', 'mira un cartel dos veces'], ['cuaderno', 'recoge un cuaderno de niño'], ['libro', 'lee un libro de pasajeros'], ['laguna', 'se agacha frente a una laguna']].filter(([k]) => h.has(k)).map(([, t]) => t);
+      const vistos = [['cuaderno', 'recoge un cuaderno de niño'], ['feria', 'pregunta por un reloj en la feria'], ['cine', 'firma su admisión en una película'], ['nichos', 'lee su propia lápida'], ['metro', 'mira un tren de carga'], ['radio', 'pone una cinta con su voz']].filter(([k]) => h.has(k)).map(([, t]) => t);
       return vistos.length ? `En los monitores, un hombre con tu abrigo ${vistos.slice(0, 3).join(', ')}.\nLo hiciste tú esta noche. La fecha de las grabaciones es de hace años.`
         : 'En los monitores, un hombre con tu abrigo sale de un baño.\nLuego otro. Luego otro. La fecha de cada grabación es distinta.';
     } });
